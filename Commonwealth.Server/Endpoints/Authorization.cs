@@ -1,10 +1,7 @@
 using System.IdentityModel.Tokens.Jwt;
 using System.Security.Claims;
 using System.Text;
-using Azure.Core.Cryptography;
-using Commonwealth.Server.Data;
 using Commonwealth.Server.Endpoints.ExceptionHandling;
-using Commonwealth.Server.Utilities;
 using Commonwealth.Shared.EndpointDTOs;
 using Identity.Client.Service;
 using IdentityProvider.EndpointDTOs;
@@ -48,15 +45,15 @@ public static class Authorization
         string? eMail = claims.FirstOrDefault(c => c.Type == JwtRegisteredClaimNames.Email)?.Value.ToString();
         string? familyName = claims.FirstOrDefault(c => c.Type == JwtRegisteredClaimNames.FamilyName)?.Value.ToString();
         string? givenName = claims.FirstOrDefault(c => c.Type == JwtRegisteredClaimNames.GivenName)?.Value.ToString();
-        string? rolestring = claims.FirstOrDefault(c => c.Type == CustomClaims.AuthorityLevel)?.Value.ToString();
-        int roleLevel = Convert.ToInt32(rolestring);
+        string? authorityString = claims.FirstOrDefault(c => c.Type == CustomClaims.AuthorityLevel)?.Value.ToString();
+        int authorityLevel = Convert.ToInt32(authorityString);
         return new PlayerProfile()
         {
             UserName = userName,
             Email = eMail,
             FamilyName = familyName,
             GivenName = givenName,
-            RoleLevel = roleLevel
+            AuthorityLevel = authorityLevel
         };
     }
 

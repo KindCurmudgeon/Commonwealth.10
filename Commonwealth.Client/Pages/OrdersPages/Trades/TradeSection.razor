@@ -1,5 +1,8 @@
-﻿@using Commonwealth.Client.ClientEconomics
-@using Commonwealth.Economics
+﻿@using System.Diagnostics
+@using System.Reflection.Metadata
+@using Commonwealth.Client.ClientEconomics
+@using Commonwealth.Client.Pages.OrdersPages.Trades
+@using Commonwealth.Shared.Common
 @using Commonwealth.Shared.EconomicMgrs
 @using Commonwealth.Shared.EndpointDTOs
 
@@ -11,7 +14,7 @@
     {
         <li>
             <span class="clicktext" onclick="@(() => EditTradeClick(tradeMgr))">
-                @tradeMgr.Order?.Summary()
+                @tradeMgr.Order.Summary()
             </span>
             <span class="ms-1 clicktext text-danger" onclick="@(() => RemoveTrade(tradeMgr))">&#x274C</span>
         </li>
@@ -19,7 +22,7 @@
 </ul>
 <div>
     <span class="ps-2">
-        <button class="btn btnsave" onclick="@(() => AddTradeClick(TRADETYPE.DISTRICT))">Add Trade with a District</button>
+        <button class="btn btnsave" onclick="@NewDistrictTrade">Add Trade with a District</button>
     </span>
     @if (InfoPackage.NationTradeTargets is not null)
     {
@@ -31,35 +34,56 @@
         <button class="btn btnsave" onclick="@(() => AddTradeClick(TRADETYPE.MARKET))">Add Market Trade</button>
     </span>
 </div>
+<div>@Debug</div>
+@if (ShowDistrictTradePopup) {
+<DistrictTradePopup
+    tradeMgr="SelectedMgr" 
+    OwnedDistricts="InfoPackage.OwnedDistrictNames"
+    ConnectedDistricts="InfoPackage.ConnectedDistrictNames"
+    MgrPackage = "MgrPackage"
+    InfoPackage="InfoPackage"
+    EconMath = "EconMath"
+    SubmitCallback="@(()=>HandleTradeSubmit())"
+    CloseCallback =  "()=>ShowDistrictTradePopup = false"
+    />
+}
 
-<TradePopup @ref="TradePopup"
-            EconomicsMgr="EconomicsUpdater"
-            InfoPackage="InfoPackage"
-            SubmitCallback="SubmitCallBack"
-            MgrPackage="MgrPackage" />
 
 @code {
     [Parameter, EditorRequired] public InfoPackage InfoPackage { get; set; } = default!;
     [Parameter, EditorRequired] public ClientEconomicMgr EconomicsUpdater { get; set; } = default!;
     [Parameter, EditorRequired] public MgrPackage MgrPackage { get; set; } = default!;
+    [Parameter, EditorRequired] public required EconMath EconMath {get;set;}
     [Parameter, EditorRequired] public Action RefreshOrders { get; set; } = default!;
     private List<TradeMgr> TradeMgrs { get; set; } = default!;
-
-    private TradePopup TradePopup = new();
+        
+    private bool ShowDistrictTradePopup = false;
+    TradeMgr? SelectedMgr {get;set;}
+    private string Debug = "Debug: ";
 
     protected override void OnParametersSet()
     {
         TradeMgrs = MgrPackage.TradeMgrs;
     }
 
+    private void NewDistrictTrade()
+    {
+        SelectedMgr = TradeMgrFactory.Create(TRADETYPE.DISTRICT);
+        SelectedMgr.Order.Send = [];
+        foreach (string goodName in InfoPackage.DistrictGoodNames ?? [])
+        {
+            SelectedMgr.Order.Send.Add(new Shared.Common.Asset(goodName, 0));
+        }
+        ShowDistrictTradePopup = true;
+    }
+
     public void EditTradeClick(TradeMgr mgr)
     {
-
-        TradePopup.Show(mgr);
+        
     }
     public void AddTradeClick(TRADETYPE tradeType)
     {
-        TradeMgr mgr = TradeMgrFactory.Create(tradeType) ;//new TradeMgr(new TradeOrder(tradeType, MgrPackage.NationMgr.Identity.NationCode));
+        TradeMgr mgr = TradeMgrFactory.Create(tradeType);
         EditTradeClick(mgr);
     }
     public void RemoveTrade(TradeMgr mgr)
@@ -67,14 +91,15 @@
         TradeMgrs.Remove(mgr);
         RefreshOrders.Invoke();
     }
-    public void SubmitCallBack(TradeMgr mgr)
+    private void HandleTradeSubmit()
     {
-        mgr.HasChanged = true;
-        TradeMgr? match = TradeMgrs.Find(t => t.Id == mgr.Id);
-        if (match is null) { TradeMgrs.Add(mgr); }
-        else match = mgr;
-        TradePopup.Close();
+    Debug += $"HSz; {SelectedMgr!.Order!.Send!.AssetString()}";
+        SelectedMgr!.HasChanged = true;
+        int index = TradeMgrs.FindIndex(t => t.Id == SelectedMgr.Id);
+        if (index < 0) TradeMgrs.Add(SelectedMgr);
+        else TradeMgrs[index] = SelectedMgr;
+    Debug += "TM; ";    
+        ShowDistrictTradePopup = false;
         RefreshOrders.Invoke();
     }
-
 }

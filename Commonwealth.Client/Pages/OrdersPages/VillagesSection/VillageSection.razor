@@ -16,10 +16,10 @@
             @{
                 int rowCount = 0;
             }
-                @foreach (DistrictMgr mgr in MgrPackage.DistrictMgrs)
+                @foreach (DistrictMgr mgr in MgrPackage.OwnedDistrictMgrs)
             {
                 rowCount++;
-                List<VillageMgr> villagesHere = MgrPackage.VillageMgrs.Here(mgr.Name).ToList();
+                List<VillageMgr> villagesHere = MgrPackage.OwnedVillageMgrs.Here(mgr.Name).ToList();
                 <VillageRow DistrictMgr="mgr" 
                              ShowAdjust="ShowAdjust"
                              DistrictLeftClick="DistrictLeftClick"
@@ -31,7 +31,7 @@
             @foreach (DistrictMgr mgr in MgrPackage.ExpansionDistrictMgrs)
             {
                 rowCount++;
-                List<VillageMgr> villagesHere = MgrPackage.VillageMgrs.Here(mgr.Name).ToList();
+                List<VillageMgr> villagesHere = MgrPackage.OwnedVillageMgrs.Here(mgr.Name).ToList();
                 <VillageRow DistrictMgr="mgr"
                             ShowAdjust="ShowAdjust"
                             RemoveExpansionDistrict="RemoveExpansion"
@@ -117,7 +117,7 @@
     private void RemoveExpansion(DistrictMgr mgr)
     {
         if (mgr.Owner == MgrPackage.NationMgr.NationCode) return;
-        MgrPackage.VillageMgrs.RemoveAll(vm => vm.Identity.District == mgr.Name);
+        MgrPackage.OwnedVillageMgrs.RemoveAll(vm => vm.Identity.District == mgr.Name);
         MgrPackage.TradeMgrs.RemoveAll(tm => tm.Order.DistrictName == mgr.Name);
         InfoPackage.UpdateExpansionTargets(MgrPackage.ExpansionDistrictMgrs);
         RefreshOrders.Invoke();
@@ -153,8 +153,8 @@
     public void VillageSubmitCallBack(VillageMgr villageMgr)
     {
         villageMgr.HasChanged = true;
-        VillageMgr? match = MgrPackage.VillageMgrs.Find(v => villageMgr.Identity.Equals(v.Identity));
-        if (match is null) { MgrPackage.VillageMgrs.Add(villageMgr); }
+        VillageMgr? match = MgrPackage.OwnedVillageMgrs.Find(v => villageMgr.Identity.Equals(v.Identity));
+        if (match is null) { MgrPackage.OwnedVillageMgrs.Add(villageMgr); }
         else { match = villageMgr; }
         VillagePopup.Close();
         TakeVillageCensus();
@@ -163,7 +163,7 @@
     public void TakeVillageCensus()
     {
         VillageCensus = [];
-        foreach (VillageMgr villageMgr in MgrPackage.VillageMgrs)
+        foreach (VillageMgr villageMgr in MgrPackage.OwnedVillageMgrs)
         {
             VillageMgr? existing = VillageCensus.Find(d => d.Identity!.Name == villageMgr.Identity.Name);
             if (existing == null)

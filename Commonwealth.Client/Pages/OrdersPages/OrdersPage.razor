@@ -1,10 +1,11 @@
 ﻿@page "/orders"
-@using Commonwealth.Shared.EndpointDTOs;
-@using Commonwealth.Shared.EconomicMgrs;
-@using Commonwealth.Shared.Common;
-@using Commonwealth.Client.Services;
-@using Commonwealth.Client.Components;
+@using System.Diagnostics
 @using Commonwealth.Client.ClientEconomics;
+@using Commonwealth.Client.Components;
+@using Commonwealth.Client.Services;
+@using Commonwealth.Shared.Common;
+@using Commonwealth.Shared.EconomicMgrs;
+@using Commonwealth.Shared.EndpointDTOs;
 
 @namespace Commonwealth.Client.Pages
 
@@ -64,11 +65,15 @@ else
     <hr />
     <GoodsSection InfoPackage="@InfoPackage" MgrPackage="@MgrPackage" />
     <hr />
-    <TradeSection MgrPackage="@MgrPackage" InfoPackage="@InfoPackage" EconomicsUpdater="@ClientEconomicMgr" RefreshOrders="@RefreshOrders" />
+    <TradeSection MgrPackage="@MgrPackage" InfoPackage="@InfoPackage" EconomicsUpdater="@ClientEconomicMgr"
+                  EconMath="@ClientEconomicMgr.EconMath" RefreshOrders="@RefreshOrders" />
     <hr />
     <SpySection MgrPackage="@MgrPackage" InfoPackage="@InfoPackage" RefreshOrders="@RefreshOrders" />
     <hr />
-    <ConfirmPopup @ref="ConfirmPopupRef" TextTrue="Exit without Saving" TextFalse="Cancel Exit" CallbackAsync="@ConfirmCallback" />
+    <ConfirmPopup @ref="ConfirmPopupRef" TextTrue="Exit without Saving" TextFalse="Cancel Exit"
+                  CallbackAsync="@ConfirmCallback" />
+
+                  <div>@debug</div>
 }
 
 @code {
@@ -79,6 +84,8 @@ else
     public OrderStatus Status { get; set; }
     public bool IsVisible { get; set; } = false;
     public ClientEconomicMgr ClientEconomicMgr { get; set; } = default!;
+
+    public string debug = "Debug:";
 
     ConfirmPopup ConfirmPopupRef = new();
 
@@ -136,20 +143,22 @@ else
         return false;
     }
     
-         public List<U> ExtractChangedMgrs<U, T>(List<U> mgrs) where U : IOrderMgr<T> where T : class
-     {
-          List<U> changedMgrs = [];
-          foreach (IOrderMgr<T> mgr in mgrs)
-          {
-               if (mgr.Order is null) continue;
-               if (mgr.HasChanged) changedMgrs.Add((U)mgr);
-          }
-          return changedMgrs;
-     }
-        public void RefreshOrders()
+    public List<U> ExtractChangedMgrs<U, T>(List<U> mgrs) where U : IOrderMgr<T> where T : class
     {
+        List<U> changedMgrs = [];
+        foreach (IOrderMgr<T> mgr in mgrs)
+        {
+            if (mgr.Order is null) continue;
+            if (mgr.HasChanged) changedMgrs.Add((U)mgr);
+        }
+        return changedMgrs;
+    }
+    public void RefreshOrders()
+    {
+        debug += "OrdersPage";
         Status = OrderStatus.Changed;
         ClientEconomicMgr?.DetermineResults();
+                debug += "; Results";
         StateHasChanged();
     }
 

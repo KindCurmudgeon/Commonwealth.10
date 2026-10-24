@@ -21,7 +21,7 @@ public partial class GameStatus
             WorldNews = new Report("World News - Last Season"),
             GameNews = new Report("Game News - Last Season")
         };
-        CreateDistrictStatuses();
+      //  CreateDistrictStatuses();
         // CreateWorldNews();
         CreateGameNews();
         //   AssignResources();
@@ -29,16 +29,16 @@ public partial class GameStatus
         InitializeMarket();
         return gameStatus;
 
-        void CreateDistrictStatuses()
-        {
-            gameStatus.DistrictStatuses = [];
-            List<DistrictStatus> stati = gameStatus.DistrictStatuses;
-            foreach (DistrictSetup setup in worldSetup.Districts)
-            {
-                //        int owner = nations.Find(n => n.HomeDistrict == setup.Name)?.Naming.NationCode ?? 0;
-                stati.Add(new DistrictStatus(setup, initParms));
-            }
-        }
+        // void CreateDistrictStatuses()
+        // {
+        //     gameStatus.DistrictStatuses = [];
+        //     List<DistrictStatus> stati = gameStatus.DistrictStatuses;
+        //     foreach (DistrictSetup setup in worldSetup.Districts)
+        //     {
+        //         //        int owner = nations.Find(n => n.HomeDistrict == setup.Name)?.Naming.NationCode ?? 0;
+        //         gameStatus.DistrictStatuses.Add(new DistrictStatus(setup, initParms));
+        //     }
+        // }
         // List<District> CreateDistricts()
         // {
         //     List<District> districts = [];
@@ -323,7 +323,7 @@ public partial class GameStatus
     // }
     public void SeasonUpdate(List<String> worldNewsItems, GameSetup gameSetup, WorldStatus worldStatus)
     {
-        OrdersDueDate = DateTime.UtcNow.Add(gameSetup.OrdersPeriod);
+        OrdersDueDate = DateTime.UtcNow.Add(new TimeSpan(gameSetup.OrdersPeriodDays, 0, 0, 0));
         WorldReports();
         GameReports();
 

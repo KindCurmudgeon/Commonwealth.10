@@ -108,6 +108,14 @@ public static class AssetExtenstions
         foreach (Asset asset in assets) newList.Add(new Asset(asset.Name, asset.Amount));
         return newList;
     }
+    public static void MapAssetAmounts(this List<Asset> target, List<Asset>? source)
+    {
+        foreach (Asset asset in target)
+        {
+            Asset? found = source?.Find(a=>a.Name == asset.Name);
+            asset.Amount = found?.Amount ?? 0;
+        }
+    }
     public static bool IsSufficient(this List<Asset> source, List<Asset>? proposedConsume)
     {
         foreach (Asset consumeAsset in proposedConsume ?? [])
@@ -182,6 +190,12 @@ public static class AssetExtenstions
         foreach (Asset asset in source) if (asset.Amount > 0) zeroed.Add(asset);
         return zeroed;
     }
+    public static List<Asset> ExtractNegatives(this List<Asset> source)
+    {
+        List<Asset> extracted = [];
+        foreach (Asset asset in source) if (asset.Amount < 0) extracted.Add(new Asset(asset.Name, -asset.Amount));
+        return extracted;
+    }
 
 
     public static List<Asset> GetNegative(this List<Asset> source)
@@ -209,6 +223,17 @@ public static class AssetExtenstions
         }
         if (stringBuilder.Length > 0) stringBuilder.Length -= 2; // Remove the last comma and space
         return (stringBuilder.Length == 0) ? "(none)" : stringBuilder.ToString();
+    }
+    public static bool ValidAsset(this List<Asset> assets)
+    {
+        if (assets.Count == 0) return true;
+        int positive = 0;
+        foreach (Asset asset in assets)
+        {
+            if (asset.Amount < 0) return false;
+            if (asset.Amount > 0) positive++;
+        }
+        return (positive > 0) ? true : false;
     }
 
 }

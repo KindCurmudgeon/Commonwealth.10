@@ -1,4 +1,5 @@
 
+using System.Data.SqlTypes;
 using Commonwealth.Server.Utilities;
 using Commonwealth.Shared.EndpointDTOs;
 
@@ -7,11 +8,11 @@ namespace Commonwealth.Server.Parameters;
 public partial class EconParmsFile : IBlobObject
 {
     public const string ParmTypeIndicator = ".econ";
-    private static string FullFileName(string rootName) { return rootName + ParmTypeIndicator + BlobNaming.Json; }
-    public string BlobPath() { return BlobService.CreateBlobPath(Folders.Parms, null, ParmFileInfo.FileName()); }
-    public static string BlobPath(ParmFileInfo info)
+    private static string FullFileName(string rootName) { return rootName + BlobNaming.Json; }
+    public string BlobPath() { return BlobService.CreateBlobPath(Folders.Parms, null, FullFileName("_Econ")); }
+    public static string BlobPath(string baseFileName)
     {
-        return BlobService.CreateBlobPath(Folders.Parms, null, info.FileName());
+        return BlobService.CreateBlobPath(Folders.Parms, null, FullFileName(baseFileName));
     }
 
     // private string BlobPath() { return BlobService.CreateBlobPath(Folders.Parms, null, ParmFileInfo.FileName()); }
@@ -26,9 +27,17 @@ public partial class EconParmsFile : IBlobObject
         BlobDescriptor descriptor = new(BlobPath(), this);
         return blobService.SaveAsync(descriptor);
     }
-    public static async Task<EconParmsFile?> RetrieveAsync(ParmFileInfo? info, BlobService blobService)
+    public static async Task<EconParmsFile> RetrieveAsync(string baseFileName, BlobService blobService)
     {
-        if (info is null) return null;
-        return await blobService.RetrieveIfExistAsync<EconParmsFile>(BlobPath(info));
+        return await blobService.RetrieveAsync<EconParmsFile>(BlobPath(baseFileName));
+    }
+    public static async Task<EconParmsFile?> RetrieveIfExistsAsync(string? baseFileName, BlobService blobService)
+    {
+        if (baseFileName is null) return null;
+        try
+        {
+            return await RetrieveAsync(baseFileName, blobService);
+        }
+        catch { return null; }
     }
 }

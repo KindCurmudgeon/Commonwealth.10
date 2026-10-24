@@ -1,9 +1,6 @@
-using Commonwealth.Server.Data;
 using Commonwealth.Server.Endpoints.ExceptionHandling;
 using Commonwealth.Server.Utilities;
 using Commonwealth.Shared.EndpointDTOs;
-using Identity.Client.Service;
-using IdentityProvider.EndpointDTOs;
 
 namespace Commonwealth.Server.Endpoints;
 
@@ -13,7 +10,7 @@ public static partial class GamemasterEndpoints
     {
         app.MapPost("/", async (
             GamemasterRequest request, IConfiguration configuration,
-            BlobService blobService, IdentityService identityService) =>
+            BlobService blobService) =>
         {
             GamemasterResponse response = new();
             try
@@ -24,17 +21,20 @@ public static partial class GamemasterEndpoints
                 switch (request.RequestType)
                 {
                     case GM_RequestType.Create:
-                        await CreateAsync(request.GameDTO!, request.LineupDTOs, requestor, blobService, identityService, response);
+                        await CreateGameResponseAsync(request.GameDTO!, requestor, blobService, response);
                         break;
                     case GM_RequestType.Update:
-                        await UpdateAsync(request.GameDTO!, request.LineupDTOs, requestor, blobService, identityService, response);
+                        await UpdateAsync(request.GameDTO!, requestor, blobService, response);
                         break;
                     case GM_RequestType.Activate:
-                    bool prescribedNations = configuration["GameDevelopment:PrescribedNationAssignment"] == "true";
+                        bool prescribedNations = configuration.GetValue<bool>("GameDevelopment:PrescribedNationAssignments");
                         await ActivateAsync(request.GameName!, requestor, prescribedNations, blobService, response);
                         break;
                     case GM_RequestType.SeasonUpdate:
                         await SeasonUpdateAsync(request.GameName!, requestor, request.UseHistory, blobService, response);
+                        break;
+                    case GM_RequestType.GetTemplate:
+                        GetTemplateResponse(requestor.UserName, response);
                         break;
                     case GM_RequestType.Get:
                         await GetGameResponseAsync(request.GameName!, requestor, blobService, response);
@@ -56,8 +56,10 @@ public static partial class GamemasterEndpoints
                         bool confirm = Util.IsLegalWindowsFilename(request.GameDTO?.GameName);
                         if (confirm is false) throw new AppException(ExceptionType.Endpoint, EndpointFailType.Invalid, "Illegal GameName");
                         break;
+                    case GM_RequestType.GetTemplate:
+                        break;
                     case GM_RequestType.Update:
-                        if (request.GameDTO is null) throw new AppException(ExceptionType.Endpoint, EndpointFailType.MissingData, "Game DTO is missing");
+                        if (request.GameDTO is null || request.GameDTO.GameName is null) throw new AppException(ExceptionType.Endpoint, EndpointFailType.MissingData, "Game DTO is missing");
                         break;
                     case GM_RequestType.Activate:
                     case GM_RequestType.SeasonUpdate:

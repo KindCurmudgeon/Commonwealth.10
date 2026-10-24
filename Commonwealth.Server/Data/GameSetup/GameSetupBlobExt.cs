@@ -22,5 +22,16 @@ public partial class GameSetup : GameAuthority, IBlobObject
         GameSetup setup = await blobService.RetrieveAsync<GameSetup>(BlobPath(gameName));
         return setup;
     }
+    public static async Task<GameSetup?> RetrieveIfExistsAsync(string gameName, BlobService blobService)
+    {
+        try
+        {
+            return await RetrieveAsync(gameName, blobService);
+        }
+        catch
+        {
+            return null;
+        }
+    }
 
 }

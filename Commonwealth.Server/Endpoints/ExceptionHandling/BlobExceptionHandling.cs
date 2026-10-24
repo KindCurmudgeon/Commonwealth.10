@@ -1,6 +1,5 @@
 using System.Diagnostics;
 using Commonwealth.Shared.EndpointDTOs;
-using Commonwealth.Server.Endpoints;
 
 namespace Commonwealth.Server.Endpoints.ExceptionHandling;
 

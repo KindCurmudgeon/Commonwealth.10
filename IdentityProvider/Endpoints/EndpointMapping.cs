@@ -1,5 +1,3 @@
-using IdentityProvider.EndpointDTOs;
-
 namespace IdentityProvider.Endpoints;
 
 public static class EndpointMapping

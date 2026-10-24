@@ -1,6 +1,8 @@
 ﻿@using Commonwealth.Client.Services;
 @using Commonwealth.Shared.EndpointDTOs;
 @using Commonwealth.Client.Components;
+@using Microsoft.AspNetCore.Components.Web
+
 
 @inherits LayoutComponentBase
 
@@ -23,6 +25,8 @@
             <div class="col text-start">
                 <span class="text-warning">User ID:</span>
                 <span class="text-info"><b>@DataService.PlayerProfile.UserName</b></span>
+                <span class="text-warning">Debug:</span>
+                <span class="text-warning">@Debug</span>
             </div>
             <div class="col text-center">
                 <div class="text-center text-warning clicktext" @onclick="Reshow">Show Last Alert</div>
@@ -32,6 +36,15 @@
             </div>
             }
         </div>
+        @if (DataService.ManagingAs is not null)
+        {
+            <div class="row px-2 py-0 my-0" style="background-color:black">
+                <div class="col text-start">
+                    <span class="text-warning">Managing As:</span>
+                    <span class="text-info"><b>@DataService.ManagingAs</b></span>
+                </div>
+            </div>
+        }
     }
     <article class="content px-2">
         @Body
@@ -47,7 +60,7 @@
     protected override void OnInitialized()
     {
         DataService.SetMainLayout(this);
-     DataService.SetApiService(ApiService);
+        DataService.SetApiService(ApiService);
         ApiService.SetDataService(DataService);
         DataService.NavMgr = NavMgr;
     }
@@ -88,12 +101,18 @@
     // if (response is null || response.Response.Status is false) return null;
     // return response.UserDTO;
     // }
+
+    string Debug = "0";
     private void ForDev()
     {
-        @* if (DataService.UserDTO?.IsDeveloper is true)
+        Debug += "; 1";
+        string level = (DataService.PlayerProfile?.AuthorityLevel ?? -1).ToString();
+        Debug += level;
+        if (DataService.PlayerProfile?.AuthorityLevel >= RoleLevel.Admin)
         {
+            Debug += "; 2";
             NavMgr.NavigateTo(PageLink.Admin);
-        } *@
+        }
     }
     // private async Task UserAccountSubmit(UserDTO userDTO)
     // {

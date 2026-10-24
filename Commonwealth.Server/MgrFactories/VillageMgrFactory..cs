@@ -1,4 +1,3 @@
-using System.Text.Json.Serialization;
 using Commonwealth.Server.Data;
 using Commonwealth.Shared.EconomicMgrs;
 
@@ -17,12 +16,12 @@ public static class VillageMgrFactory
      }
      public static List<VillageMgr> AssembleVillageMgrs(this Nation nation)
      {
-          List<VillageMgr> mgrs = [];
+          List<VillageMgr> villageMgrs = [];
           foreach (Village village in nation.Villages ?? [])
           {
-               mgrs.Add(village.CreateMgr());
+               villageMgrs.Add(village.CreateMgr());
           }
-          return mgrs;
+          return villageMgrs;
      }
      public static VillageMgr CreateMgr(this Village village)
      {

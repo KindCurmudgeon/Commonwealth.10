@@ -2,17 +2,16 @@ namespace Commonwealth.Shared.EndpointDTOs;
 
 public class AdminRequest : RequestBase
 {
-    public required string Action { get; set; }
-    public string? Arg1 { get; set; }
-    public string? Arg2 { get; set; }
+    public Actions Action { get; set; }
+    public List<string>? Args {get;set;}
+    // public string? Arg1 { get; set; }
+    // public string? Arg2 { get; set; }
 }
 
 public class AdminResponse : ResponseBase
 {
-    public required string Action { get; set; }
-    public string? Type { get; set; }
-    public string? Arg1 { get; set; }
-    public string? Arg2 { get; set; }
+    public Actions Action { get; set; }
+    public List<string>? Args {get;set;}
     public List<string>? Items { get; set; }
     public string? JsonString { get; set; }
 }
@@ -27,24 +26,47 @@ public class ParmUploadResponse : ResponseBase
 {
 
 }
-public static class Actions
+public enum Actions
 {
-    public const string UpdateParms = "updateParms";
-
-    public const string GetList = "getList";
-    public const string ViewFile = "viewFile";
-    public const string RemoveFile = "removeFile";
-    public const string MakeAdmin = "makeAdmin";
-    public const string MakeDev = "makeDev";
-    public const string GetGames = "getGames";
-
-    public const string GetPlayerGames = "playerGames";
-    public const string GetGamePlayers = "GamePlayers";
-    public const string RemoveGame = "removeGame";
-    public const string RemoveGameFromPlayer = "removeGamePlayer";
-
-
+    NONE = 0,
+    ListGamesOfPlayer = 10, // Arg=UserName
+    EditGame = 100, // Arg = GameName
+    EditNation = 200, // Arg = GameName, NationCode
+    // GetPlayersInGame = 100, // Arg = GameName
+    // GetGamesOfPlayer = 200, // Arg = UserName
+    // RemoveGame = 500, // Arg = GameName
+    // MakeGamemaster = 1000, // Arg = GameName, UserName
+    // RemoveGameaster = 1100 // Arg = GameName, UserName
 }
+//                     case Actions.GetList: await GetList(request.Arg1); break;
+//                     // case Actions.RemoveFile: await RemoveFile(request.Arg1); break;
+//                     // case Actions.ViewFile: await ViewFile(request.Arg1); break;
+//                     case Actions.GetPlayerGames: await GetUserGames(request.Arg1); break;
+//                     case Actions.GetGamePlayers: await GetGameUsers(request.Arg1); break;
+//                     case Actions.RemoveGameFromPlayer: await RemoveGameFromUser(request.Arg1); break;
+//                     // case Actions.MakeAdmin: await MakeAdmin(request.Arg1); break;
+//                     // case Actions.MakeDev: await MakeDev(request.Arg1); break;
+//                     case Actions.GetGames: await GetGames(); break;
+//                     case Actions.RemoveGame: await RemoveGame(request.Arg1); break;
+// }
+// public static class Actions
+// {
+//     public const string UpdateParms = "updateParms";
+
+//     public const string GetList = "getList";
+//     public const string ViewFile = "viewFile";
+//     public const string RemoveFile = "removeFile";
+//     public const string MakeAdmin = "makeAdmin";
+//     public const string MakeDev = "makeDev";
+//     public const string GetGames = "getGames";
+
+//     public const string GetPlayerGames = "playerGames";
+//     public const string GetGamePlayers = "GamePlayers";
+//     public const string RemoveGame = "removeGame";
+//     public const string RemoveGameFromPlayer = "removeGamePlayer";
+
+
+// }
 public static class FileTypes
 {
     public const string Game = "Game";

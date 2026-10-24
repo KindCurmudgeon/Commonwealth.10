@@ -1,4 +1,3 @@
-using System.Text.Json.Serialization;
 using Commonwealth.Shared.Common;
 using Commonwealth.Shared.EconomicMgrs;
 
@@ -22,9 +21,9 @@ public class OrdersResponse : ResponseBase
 public class MgrPackage
 {
     public NationMgr NationMgr { get; set; } = default!;
-    public List<DistrictMgr> DistrictMgrs { get; set; } = default!;
+    public List<DistrictMgr> OwnedDistrictMgrs { get; set; } = default!;
     public List<DistrictMgr> ExpansionDistrictMgrs { get; set; } = default!;
-    public List<VillageMgr> VillageMgrs { get; set; } = default!;
+    public List<VillageMgr> OwnedVillageMgrs { get; set; } = default!;
     //  public List<VillageMgr> ForeignVillageMgrs { get; set; } = default!;
     public List<SpyMgr> SpyMgrs { get; set; } = default!;
     public List<TradeMgr> TradeMgrs { get; set; } = default!;
@@ -43,8 +42,8 @@ public class InfoPackage
     public List<string> OwnedDistricts { get; set; } = default!;
     public List<string> OwnedDistrictConnections { get; set; } = default!;
     public List<string> ExpansionTargets { get; set; } = default!;
-    public List<string> SpyTargets { get; set; } = default!;
-    public List<string?> DistrictTradeTargets { get; set; } = default!;
+    public List<string> ConnectedDistrictNames { get; set; } = default!;
+    public List<string>? OwnedDistrictNames { get; set; } = default!;
     public List<string>? NationTradeTargets { get; set; } = default!;
     public string? GameName { get; set; }
     public string? SeasonString { get; set; }

@@ -1,5 +1,3 @@
-using Commonwealth.Shared.EndpointDTOs;
-
 namespace Commonwealth.Server.Endpoints;
 
 public static class EndpointGroups
@@ -20,7 +18,7 @@ public static class EndpointGroups
 
     var adminGroup = app.MapGroup(Shared.EndpointDTOs.Endpoints.Admin);
     adminGroup.AdminAction();
-    adminGroup.AdminUpdateParms();
+ //   adminGroup.AdminUpdateParms();
   }
 }
 

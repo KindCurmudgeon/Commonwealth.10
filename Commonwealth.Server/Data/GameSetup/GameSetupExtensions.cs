@@ -8,7 +8,7 @@ namespace Commonwealth.Server.Data;
 
 public partial class GameSetup : GameAuthority
 {
-    public static GameSetup Create(GameDTO dto, PlayerProfile creator, EconParms econParms, GeographyFile geogParmsFile, InitParms initParms)
+    public static GameSetup Create(GameDTO dto, PlayerProfile creator, EconParms econParms)
     {
         GameSetup setup = new GameSetup()
         {
@@ -18,12 +18,12 @@ public partial class GameSetup : GameAuthority
             Creator = creator.UserName,
             CreationDate = DateTime.UtcNow,
             Gamemasters = [],
-            OrdersPeriod = dto.OrdersPeriod ?? new TimeSpan(7, 0, 0, 0),
+            OrdersPeriodDays = dto.OrdersPeriodDays, 
   //          Districts = CreateDistricts(),
             EconParms = econParms,
-            GeogFileInfo = dto.GeogFileInfo ?? GeographyFile.DefaultFileInfo,
-            InitFileInfo = dto.InitFileInfo,
-            EconFileInfo = dto.EconFileInfo,
+            GeogFileInfo = dto.GeogFileName,
+            InitFileInfo = dto.InitFileName,
+            EconFileInfo = dto.EconFileName,
             //   WorldNews = new Report("World News - Last Season"),
             //  GameNews = new Report("Game News - Last Season")
         };
@@ -57,49 +57,50 @@ public partial class GameSetup : GameAuthority
     }
     
 
-    public static async Task Remove(GameSetup gameSetup, BlobService blobService)
-    {
-        await gameSetup.RemoveGameFromPlayers(blobService);
-        await blobService.RemoveWithPrefix(Folders.Games, gameSetup.GameName, gameSetup.GameName);
-    }
-    public async Task RemoveGameFromPlayers(BlobService blobService)
-    {
-        List<BlobDescriptor> descriptors = [];
+    // public static async Task Remove(GameSetup gameSetup, BlobService blobService)
+    // {
+    //     await gameSetup.RemoveGameFromAllParticipants(blobService);
+    //     await blobService.RemoveWithPrefix(Folders.Games, gameSetup.GameName, gameSetup.GameName);
+    // }
+    // public async Task RemoveGameFromAllParticipants(BlobService blobService)
+    // {
+    //     List<BlobDescriptor> descriptors = [];
 
-        List<Nation> nations = await GatherNationsAsync(blobService);
-        List<string> playerNames = nations.Select(n => n.PlayerName).ToList();
-        playerNames.AddIfNotDuplicate(Creator);
-        foreach (string gm in Gamemasters) playerNames.AddIfNotDuplicate(gm);
-        foreach (string playerName in playerNames)
-        {
-            Player player = await Player.RetrieveAsync(playerName, blobService);
-            player.RemoveAllGames(GameName);
-            descriptors.Add(player.BlobDescriptor());
-        }
-        await blobService.SaveGroupAsync(descriptors);
-    }
+    //     List<Nation> nations = await GatherNationsAsync(blobService);
+    //     List<string> playerNames = nations.Select(n => n.PlayerName).ToList();
+    //     playerNames.AddIfNotDuplicate(Creator);
+    //     foreach (string gm in Gamemasters) playerNames.AddIfNotDuplicate(gm);
+    //     foreach (string playerName in playerNames)
+    //     {
+    //         Player player = await Player.RetrieveAsync(playerName, blobService);
+    //         player.RemoveGame(GameName);
+    //         descriptors.Add(player.BlobDescriptor());
+    //     }
+    //     await blobService.SaveGroupAsync(descriptors);
+    // }
 
-    public async Task<List<Nation>> GatherNationsAsync(BlobService blobService)
-    {
-        List<string> fileNames = await blobService.GetFileNamesWithPrefix(Nation.BlobPrefix(GameName));
-        List<string> fileErrors = [];
-        List<Nation> nations = [];
-        foreach (string fileName in fileNames)
-        {
-            try
-            {
-                Nation nation = await blobService.RetrieveAsync<Nation>(fileName);
-                nations.Add(nation);
-            }
-            catch { fileErrors.Add($"Error retrieving {fileName}."); }
-        }
-        if (fileErrors.Count > 0)
-        {
-            string message = $"Errors found in nation files for game '{GameName}': {string.Join("; ", fileErrors)}";
-            throw new AppException(ExceptionType.Blob, BlobFailType.FileContent, message);
-        }
-        return nations;
-    }
+    // public async Task<List<Nation>> GatherNationsAsync(BlobService blobService)
+    // {
+    //     List<string> fileNames = await blobService.GetFileNamesWithPrefix(Nation.BlobPrefix(GameName));
+    //     List<string> fileErrors = [];
+    //     List<Nation> nations = [];
+    //     foreach (string fileName in fileNames)
+    //     {
+    //         try
+    //         {
+    //             Nation nation = await blobService.RetrieveAsync<Nation>(fileName);
+    //             nations.Add(nation);
+    //         }
+    //         catch { fileErrors.Add($"Error retrieving {fileName}."); }
+    //     }
+    //     if (fileErrors.Count > 0)
+    //     {
+    //         string message = $"Errors found in nation files for game '{GameName}': {string.Join("; ", fileErrors)}";
+    //         throw new AppException(ExceptionType.Blob, BlobFailType.FileContent, message);
+    //     }
+    //     return nations;
+    // }
+
 
  
 

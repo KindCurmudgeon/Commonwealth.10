@@ -47,6 +47,11 @@
 
     <FormEntryErrorMessages ErrorMessages="Errors" />
     <UserPopup @ref="UserPopupRef" OnSubmit="RegisterSubmit" />
+    <ConfirmPopup @ref="ConfirmPopupRef" TextTrue="Continue" TextFalse=null Callback="ConfirmCallback" />""
+</div>
+<div>
+    <span>Debug:</span>
+    <span>@DebugString</span>
 </div>
 
 @code {
@@ -56,6 +61,8 @@
     private bool isFastLogin = true;
     private List<string>? Errors { get; set; }
     private UserPopup UserPopupRef = new();
+    private ConfirmPopup? ConfirmPopupRef { get; set; }
+private string DebugString = "0";
 
 
     protected override void OnInitialized()
@@ -63,28 +70,42 @@
         AuthProfileDTO = new() { UserName = string.Empty, Password = string.Empty };
         if (isFastLogin)
         {
-            AuthProfileDTO.UserName = "creator";
+            AuthProfileDTO.UserName = "mrg";
             AuthProfileDTO.Password = "123";
         }
     }
 
     async Task OnSigninSubmit()
     {
+        DebugString += "; 1";
         if (IsSubmissionReady() is false) return;
+        DebugString += "; 2";
         string? token = await IdentityService.GetToken(AuthProfileDTO!.UserName, AuthProfileDTO.Password);
+        DebugString += "; 3";
         if (token is null)
         {
+                    DebugString += "; 3-null";
             DataService.ShowErrorAlert("Trouble with Credentials.");
             return;
         }
+        DebugString += "; 4";
+        bool success = await SetProfile(token);
+               DebugString += $"; {success}";
+        if (success) NavMgr.NavigateTo(PageLink.Portfolio);
+    }
+    private async Task<bool> SetProfile(string? token)
+    {
         PlayerRequest request = new PlayerRequest() { RequestType = PlayerRequestType.GetProfile, Token = token };
         PlayerResponse? response = await ApiService.SendRequest<PlayerRequest, PlayerResponse>(Endpoints.Player, request);
+                DebugString += "; 5";
         if (response?.Response.Status is true)
         {
+                    DebugString += "; 6";
             DataService?.SetToken(token);
             DataService?.SetPlayerProfile(response.PlayerProfile!);
-            NavMgr.NavigateTo(PageLink.Portfolio);
+            return true;
         }
+        return false;
     }
 
     @* async Task SigninSubmitAsync()
@@ -119,23 +140,28 @@
             return;
         }
         UserPopupRef.Close();
+
         PlayerRequest request = new()
         {
             RequestType = PlayerRequestType.NewPlayer,
             Token = token
         };
+        DebugString += "; R1";
         PlayerResponse? response = await ApiService.SendRequest<PlayerRequest, PlayerResponse>(Endpoints.Player, request);
         if (response?.Response.Status is true)
         {
-            DataService?.SetToken(token);
-            DataService?.SetPlayerProfile(response.PlayerProfile);
-            NavMgr.NavigateTo(PageLink.Portfolio);
+            bool success = await SetProfile(token);
+            ConfirmPopupRef?.Show($"We bid you a fine Welcome, {response.PlayerProfile?.UserName}");
         }
         @* SigninRequest request = new() { RequestType = SigninRequestType.REGISTER, UserDTO = dto };
         SigninResponse? response = await ApiService.SendRequest<SigninRequest, SigninResponse>(Endpoints.Signin, request);
         if (response is null || response.Response.Status == false) return;
 
         Signin(response.UserDTO, response.Token); *@
+    }
+    void ConfirmCallback(bool disposition, object _)
+    {
+        NavMgr.NavigateTo(PageLink.Portfolio);
     }
     @* void Signin(PlayerDTO? userIdentity, string? Token)
     {

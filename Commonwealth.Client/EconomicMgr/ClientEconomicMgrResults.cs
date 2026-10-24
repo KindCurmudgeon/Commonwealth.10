@@ -1,4 +1,5 @@
 ﻿
+using Commonwealth.Shared.Common;
 using Commonwealth.Shared.EconomicMgrs;
 
 namespace Commonwealth.Client.ClientEconomics;
@@ -7,44 +8,48 @@ public partial class ClientEconomicMgr
     public void DetermineResults()
     {
         ResetEconomics();
-        HandleTradeSends();
-        HandleTradeReceives();
-        foreach (DistrictMgr districtMgr in AllDistrictMgrs) HandleFoodConsumption(districtMgr);
-        foreach (DistrictMgr districtMgr in AllDistrictMgrs) HandleVillagesHere(districtMgr);
-        HandleSpies();
+        HandleTradeTransactions();
+    //    HandleTradeReceives();
+        foreach (DistrictMgr districtMgr in AllDistrictMgrs) districtMgr.HandlePopulationConsumption(EconMath);
+        foreach (DistrictMgr districtMgr in AllDistrictMgrs) districtMgr.HandleVillageTransactions(this, EconMath);
+        HandleSpyTransactions();
     }
     private void ResetEconomics()
     {
         NationMgr.Reset();
         foreach (DistrictMgr mgr in AllDistrictMgrs) mgr.Reset();
     }
-    private void HandleVillagesHere(DistrictMgr districtMgr)
+    // private void HandleVillagesHere(DistrictMgr districtMgr)
+    // {
+    //     List<VillageMgr> vMgrHere = AllVillageMgrs.Here(districtMgr.Name).OrderByDescending(vm => vm.Order.PremiumWages).ToList();
+    //     foreach (VillageMgr mgr in vMgrHere) VillageActivation(mgr, districtMgr, NationMgr);
+    //     foreach (VillageMgr mgr in vMgrHere) VillageOperation(mgr, districtMgr, NationMgr);
+    //     foreach (VillageMgr mgr in vMgrHere) VillageConstruction(mgr, districtMgr, NationMgr);
+    //     foreach (VillageMgr mgr in vMgrHere) VillageProduction(mgr, NationMgr);
+    // }
+    
+    private void HandleTradeTransactions()
     {
-        List<VillageMgr> vMgrHere = AllVillageMgrs.Here(districtMgr.Name).OrderByDescending(vm => vm.Order.PremiumWages).ToList();
-        foreach (VillageMgr mgr in vMgrHere) VillageActivation(mgr, districtMgr, NationMgr);
-        foreach (VillageMgr mgr in vMgrHere) VillageOperation(mgr, districtMgr, NationMgr);
-        foreach (VillageMgr mgr in vMgrHere) VillageConstruction(mgr, districtMgr, NationMgr);
-        foreach (VillageMgr mgr in vMgrHere) VillageProduction(mgr, NationMgr);
-    }
-    private void HandleTradeSends()
-    {
-        foreach (TradeMgr mgr in AllTradeMgrs)
+        foreach (TradeMgr tradeMgr in AllTradeMgrs)
         {
-            HandleTradeSend(mgr, NationMgr);
+            tradeMgr.HandleTransaction(NationMgr, AllNationMgrs, AllDistrictMgrs, AllVillageMgrs, EconMath);
         }
     }
-    private void HandleTradeReceives()
+    // private void HandleTradeReceives()
+    // {
+    //     foreach (TradeMgr mgr in AllTradeMgrs)
+    //     {
+    //    //     HandleTradeReceive(mgr, NationMgr);
+    //    mgr.HandleEconReceive(NationMgr, EconMath);
+    //     }
+    // }
+    private void HandleSpyTransactions()
     {
-        foreach (TradeMgr mgr in AllTradeMgrs)
+        foreach (SpyMgr spyMgr in AllSpyMgrs)
         {
-            HandleTradeReceive(mgr, NationMgr);
+      //      HandleSpy(spyMgr, NationMgr);
+            spyMgr.HandleTransaction(NationMgr, EconParms.SpyParms, EconMath);
         }
     }
-    private void HandleSpies()
-    {
-        foreach (SpyMgr mgr in AllSpyMgrs)
-        {
-            HandleSpy(mgr, NationMgr);
-        }
-    }
+
 }

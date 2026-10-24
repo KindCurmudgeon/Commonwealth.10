@@ -1,5 +1,4 @@
 using Commonwealth.Server.Data;
-using Commonwealth.Server.Utilities;
 using Commonwealth.Shared.Common;
 using Commonwealth.Shared.EconomicMgrs;
 using Commonwealth.Shared.EndpointDTOs;
@@ -18,7 +17,6 @@ public static class InfoPackageFactory
         MgrPackage mgrPackage)
     {
         EconParms econParms = gameSetup.EconParms;
-        List<string> connections = worldSetup.GatherConnections(ownedDistricts);
         return new InfoPackage()
         {
             GameName = gameSetup.GameName,
@@ -31,8 +29,8 @@ public static class InfoPackageFactory
             MarketPrices = gamestatus.MarketDatas.AssembleMarketPrices(),
             WorldNews = gamestatus.WorldNews,
             GameNews = gamestatus.GameNews,
-            SpyTargets = CreateSpyTargets(connections),
-            DistrictTradeTargets = CreateDistrictTradeTargets(mgrPackage.DistrictMgrs, connections),
+            OwnedDistrictNames = ownedDistricts.Select(d=>d.Name).ToList(),
+            ConnectedDistrictNames = worldSetup.GatherConnections(ownedDistricts),
             NationTradeTargets = CreateNationTradeTargets(nations, nationCode)
         };
 
@@ -50,17 +48,17 @@ public static class InfoPackageFactory
         //     return connections;
         // }
 
-        List<string?> CreateDistrictTradeTargets(List<DistrictMgr> ownedDistricts, List<string> ownedDistrictConnections)
-        {
-            List<string?> tradeTargets = ownedDistricts.Select(n => n.Name).Cast<string?>().ToList();
-            tradeTargets.Add(null);
-            tradeTargets.AddRange(ownedDistrictConnections);
-            return tradeTargets;
-        }
-        List<string> CreateSpyTargets(List<string> ownedDistrictConnections)
-        {
-            return new List<string>(ownedDistrictConnections);
-        }
+        // List<string?> CreateDistrictTradeTargets(List<DistrictMgr> ownedDistricts, List<string> ownedDistrictConnections)
+        // {
+        //     List<string?> tradeTargets = ownedDistricts.Select(n => n.Name).Cast<string?>().ToList();
+        //     tradeTargets.Add(null);
+        //     tradeTargets.AddRange(ownedDistrictConnections);
+        //     return tradeTargets;
+        // }
+        // List<string> CreateSpyTargets(List<string> ownedDistrictConnections)
+        // {
+        //     return new List<string>(ownedDistrictConnections);
+        // }
         List<string>? CreateNationTradeTargets(List<Nation> nations, int myNationCode)
         {
             List<string> targets = [];

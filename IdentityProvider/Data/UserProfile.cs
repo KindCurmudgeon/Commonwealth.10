@@ -1,6 +1,5 @@
 using System.Diagnostics.CodeAnalysis;
 using System.Text.Json.Serialization;
-using Azure.Storage.Blobs.Models;
 using IdentityProvider.EndpointDTOs;
 using Utilities;
 

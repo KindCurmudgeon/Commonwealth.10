@@ -59,9 +59,9 @@ public static class EconParmExtensions
         if (villageName is null) return null;
         return econParms.VillageParms.Find(p => p.Name == villageName);
     }
-    public static string? GetGoodType(this EconParms econParms, Asset asset)
+    public static GoodParm? FindGoodParm(this EconParms econParms, string parmName)
     {
-        return econParms.GoodParms.Find(p => p.Name == asset.Name)?.Type;
+        return econParms.GoodParms.Find(p => p.Name == parmName);
     }
 }
 public enum EXPENSE { NONE, CONSTRUCTION, ACTIVATION, OPERATION }
@@ -86,22 +86,22 @@ public record LookupPoint(double X, double Y);
 
 public enum Feature { NONE = 0, SEACOAST = 1, ISLAND = 2, LANDLOCKED = 3, MOUNTAINS = 4, DESERT = 5 }
 
-public static class EconParmsExtensions
-{
-    public static int GetFoodAmount(this EconParms econParms, List<Asset> goods)
-    {
-        return econParms.GetFoodAssets(goods).Sum(g => g.Amount);
-    }
-    public static List<Asset> GetFoodAssets(this EconParms econParms, List<Asset> goods)
-    {
-        return goods.Where(g => econParms.FoodTypes.Contains(g.Name)).ToList();
-    }
-    public static int GetFoodConsumed(this EconParms econParms, int population)
-    {
-        return (int)Math.Floor(population * econParms.FoodConsumptionPerCapita);
-    }
+// public static class EconParmsExtensions
+// {
+//     public static int GetFoodAmount(this EconParms econParms, List<Asset> goods)
+//     {
+//         return econParms.GetFoodAssets(goods).Sum(g => g.Amount);
+//     }
+//     public static List<Asset> GetFoodAssets(this GoodParms econParms, List<Asset> goods)
+//     {
+//         return goods.Where(g => econParms.FoodTypes.Contains(g.Name)).ToList();
+//     }
+//     public static int GetFoodConsumed(this GoodParms econParms, int population)
+//     {
+//         return (int)Math.Floor(population * econParms.FoodConsumptionPerCapita);
+//     }
 
-}
+// }
 public static class RESOURCE
 {
     public const string FARMLAND = "Farmland";

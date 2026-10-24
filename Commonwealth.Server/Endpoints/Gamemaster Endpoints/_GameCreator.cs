@@ -10,55 +10,31 @@ namespace Commonwealth.Server.Endpoints;
 
 public static partial class GamemasterEndpoints
 {
-    public static async Task CreateAsync(GameDTO gameDTO, List<LineupDTO>? lineupDTOs, PlayerProfile creator,
-                            BlobService blobService, IdentityService identityService, ResponseBase response)
+    public static async Task CreateGameResponseAsync(GameDTO gameDTO, PlayerProfile creator,
+                            BlobService blobService, ResponseBase response)
     {
-        string? gameName = Util.TitleCase(gameDTO.GameName);
-        if (await GameSetup.GameExists(gameName, blobService)) gameName = await FindUnique(gameName, blobService);
-        if (gameName is null)
+        gameDTO.GameName = Util.TitleCase(gameDTO.GameName);
+        if (await GameSetup.GameExists(gameDTO.GameName, blobService) is true)
         {
-            throw new AppException(ExceptionType.Endpoint, EndpointFailType.NameExists, gameName);
+            gameDTO.GameName = await FindUnique(gameDTO.GameName, blobService);
         }
-
-        InitParms initParms = new InitParms((gameDTO.InitFileInfo is null) ? null :
-            await InitParmsFile.RetrieveAsync(gameDTO.InitFileInfo, blobService));
-        EconParms econParms = EconParmsHelpers.LoadEconParms(null);
-        GeographyFile geogParmsFile = await GeographyFile.RetrieveAsync(gameDTO.GeogFileInfo, blobService);
-
-        GameSetup gameSetup = GameSetup.Create(gameDTO, creator, econParms, geogParmsFile, initParms);
-        WorldSetup worldSetup = WorldSetup.Create(gameName, geogParmsFile, initParms, econParms);
-        Player creatorPlayer = await Player.RetrieveAsync(creator.UserName, blobService);
-        creatorPlayer.NationIdentities.Add(new NationIdentity(gameSetup.GameName, -1)); // -1 => Creator
-        List<BlobDescriptor> descriptors = [];
-        descriptors.Add(gameSetup.BlobDescriptor());
-        descriptors.Add(worldSetup.BlobDescriptor());
-        descriptors.Add(creatorPlayer.BlobDescriptor());
-
-        await HandleAnyAddedNationsAsync(gameSetup, null, lineupDTOs, descriptors, blobService, identityService, response);
-
-        bool result = await blobService.SaveGroupAsync(descriptors);
-        if (result is true) response.AddMessage($"Game '{gameSetup.GameName}' created!");
-        else response.AddError($"Trouble creating {gameSetup.GameName}!");
+        await GameFactory.CreateAsync(gameDTO, creator, blobService, response);
     }
 
-    // public static class Defaults
-    // {
-    //     public static readonly string GeographyFileName = "Test";
-    //     public static readonly string EconFileName = "Test";
-    //     public static readonly string SeasonParmsFileName = "Test";
-    //     public static readonly string InitParmsFileName = "Test";
-    // }
-    public static async Task<string?> FindUnique(string name, BlobService blobService, int? attempt = 0)
+    public static async Task<string> FindUnique(string name, BlobService blobService, int? attempt = 0)
     {
-        if (++attempt >= 6) return null;
-        string? newName = AppendNumber(name);
+        if (++attempt > 6)
+        {
+            throw new AppException(ExceptionType.Endpoint, EndpointFailType.NameExists, name);
+        }
+        string? newName = AppendRandomNumber(name);
         if (await GameSetup.GameExists(newName, blobService) is true)
-            return await FindUnique(newName, blobService, attempt);
+            return await FindUnique(name, blobService, attempt);
         else return newName;
 
-        static string AppendNumber(string source)
+        static string AppendRandomNumber(string source)
         {
-            int n = Util.GetRandomInclusive(0, 9);
+            int n = Util.GetRandomInclusive(0, 9999);
             return $"{source}{n}";
         }
     }

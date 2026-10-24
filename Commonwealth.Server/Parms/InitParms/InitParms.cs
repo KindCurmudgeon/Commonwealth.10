@@ -3,8 +3,6 @@ using System.Text.Json.Serialization;
 using Commonwealth.Server.Data;
 using Commonwealth.Server.Utilities;
 using Commonwealth.Shared.Common;
-using Commonwealth.Shared.EndpointDTOs;
-
 
 namespace Commonwealth.Server.Parameters;
 
@@ -18,8 +16,12 @@ public class InitParms
     // public required Stat InitialGoodsFactorStat { get; set; }
     public required int MinResourcePerDistrict { get; set; }
 
-
     [JsonConstructor] public InitParms() { }
+    public static async Task<InitParms> Load(string? fileName, BlobService blobService)
+    {
+        InitParmsFile? file = await InitParmsFile.RetrieveIfExistsAsync(fileName, blobService);
+        return new InitParms(file);
+    }
 
     [SetsRequiredMembers]
     public InitParms(InitParmsFile? file)
@@ -63,7 +65,7 @@ public class InitParms
 }
 public partial class InitParmsFile : IBlobObject
 {
-    public required ParmFileInfo ParmFileInfo { get; set; }
+    //   public required ParmFileInfo ParmFileInfo { get; set; }
     public List<MarketInit>? InitialMarketGoods { get; set; }
     public List<GoodStat>? InitialDistrictGoods { get; set; }
     public List<GoodStat>? InitialNationGoods { get; set; }
@@ -73,6 +75,7 @@ public partial class InitParmsFile : IBlobObject
     public int? MinResourcePerDistrict { get; set; }
 
     [JsonConstructor] public InitParmsFile() { }
+    public static string DefaultFileName = "test.init";
 }
 
 public class GoodStat

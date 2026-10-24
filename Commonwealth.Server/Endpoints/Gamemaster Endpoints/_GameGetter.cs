@@ -1,92 +1,63 @@
-using System.Diagnostics.CodeAnalysis;
 using Commonwealth.Server.Data;
 using Commonwealth.Server.Utilities;
 using Commonwealth.Shared.EndpointDTOs;
-using Identity.Client.Service;
-
 
 namespace Commonwealth.Server.Endpoints;
 
-
 public static partial class GamemasterEndpoints
 {
-
     public static async Task GetGameResponseAsync(string gameName, PlayerProfile requestor,
             BlobService blobService, GamemasterResponse response)
     {
         GameSetup gameSetup = await GameSetup.RetrieveAsync(gameName, blobService);
-        List<Nation> nations = await gameSetup.GatherNationsAsync(blobService);
+        List<Nation> nations = await GameFactory.GatherNationsAsync(gameName, blobService);
         gameSetup.ConfirmGameVisibilityAuthority(requestor, nations);
-        response.GameDTO = await gameSetup.CreateGameDTOAsync();
-        response.LineupDTOs = await CreateLineupDTOAsync();
-        response.IsGamemaster = gameSetup.HasGamemasterAuthority(requestor);
-        if (response.IsGamemaster is true)
-        {
-            Player player = await Player.RetrieveAsync(requestor.UserName, blobService);
-            response.Friends = player.Friends;
-        }
+        response.GameDTO = GameDTOFactory.Create(requestor, gameSetup, nations);
+    }
+}
 
-        async Task<List<LineupDTO>> CreateLineupDTOAsync()
+public static class GameDTOFactory
+{
+    public static GameDTO Create(PlayerProfile requestor, GameSetup gameSetup, List<Nation> nations)
+    {
+        return new GameDTO()
+        {
+            GameName = gameSetup.GameName,
+            GameState = gameSetup.GameState,
+            Creator = gameSetup.Creator,
+            Gamemasters = gameSetup.Gamemasters,
+            OrdersPeriodDays = gameSetup.OrdersPeriodDays,
+            CreationDateTime = gameSetup.CreationDate,
+            HasGamemasterAuthority = gameSetup.HasGamemasterAuthority(requestor),
+            GeogFileName = gameSetup.GeogFileInfo,
+            EconFileName = gameSetup.EconFileInfo,
+            InitFileName = gameSetup.InitFileInfo,
+            LineupDTOs = GetLineupDTOs(nations)
+        };
+
+        List<LineupDTO> GetLineupDTOs(List<Nation> nations)
         {
             List<LineupDTO> dtos = [];
             foreach (Nation nation in nations)
             {
-                LineupDTO dto = nation.CreateLineupDTO(nation.PlayerName);
+                LineupDTO dto = CreateLineupDTO(nation);
                 dtos.Add(dto);
             }
             return dtos;
         }
 
-
+        LineupDTO CreateLineupDTO(Nation nation)
+        {
+            return new LineupDTO()
+            {
+                Identity = nation.Identity,
+                PlayerName = nation.PlayerName,
+                NationName = nation.Naming?.Name,
+                HomeDistrict = nation.HomeDistrict,
+                LineupState = nation.LineupState,
+                OrdersState = nation.OrdersState
+            };
+        }
     }
 }
 
-// public partial class GameDTO
-// {
-//     public static async Task<GameDTO> CreateAsync(Game game, BlobService blobService)
-//     {
-//         List<UserIdentity> Gamemasters = [];
-//         foreach (string userName in game.Gamemasters)
-//         {
-//             User gameMaster = await User.RetrieveAsync(userName, blobService);
-//             //   User gameMaster = await blobService.RetrieveAsync<User>(User.BlobPath(userName));
-//             Gamemasters.Add(new UserIdentity(gameMaster));
-//         }
-//         return new GameDTO()
-//         {
-//             GameName = game.Name,
-//             EconFileInfo = game.EconFileInfo,
-//             GeogFileInfo = game.GeogFileInfo,
-//             //   SeasonFileInfo = gameParms.SeasonFileInfo,
-//             OrdersPeriod = game.OrdersPeriod,
-//             GameState = game.GameState,
-//             Creator = game.Creator,
-//             Gamemasters = Gamemasters,
-//             CreationDateTime = DateTime.UtcNow
-//         };
-//     }
-// }
-// public partial class LineupDTO
-// {
-//     [SetsRequiredMembers] 
-//     public LineupDTO(Nation nation, User user)
-//     {
-//         Identity = nation.Identity;
-//         UserName = user.UserName;
-//         NationName = nation.Naming?.Name;
-//         HomeDistrict = nation.HomeDistrict;
-//         LineupState = nation.LineupState;
-//         OrdersState = nation.OrdersState;
-//     }
-// }
-// public partial class UserIdentity
-// {
-//     [SetsRequiredMembers]
-//     public UserIdentity(User user)
-//     {
-//         UserName = user.UserName;
-//         Email = user.Email ?? "n/a";
-//         IsAdmin = user.IsAdministrator;
-//         IsDeveloper = user.IsDeveloper;
-//     }
-// }

@@ -10,7 +10,35 @@
 
 <h3>Admin</h3>
 <button class="btn btnsubmit float-end" @onclick="Exit">Exit</button>
-<div class="clicktext" @onclick="(()=> SetAction(Actions.GetGames))">Get Games</div>
+
+<div class="row">
+    <div class="col3">Game Name:</div>
+    <div class="col3">
+        <input type="text" class="form-control" placeholder="Game Name?" @bind-value="GameName" />
+    </div>
+</div>
+<div class="row">
+    <div class="col3">Player Name:</div>
+    <div class="col3">
+        <input type="text" class="form-control" placeholder="Player Name?" @bind-value="PlayerName" />
+    </div>
+</div>
+<div>
+    <button class="btn btn-outline-primary ms-2" type="button" @onclick="EditGame">Edit Game</button>
+        <button class="btn btn-outline-primary ms-2" type="button" @onclick="EditNation">Edit Nation</button>
+        </div>
+<br />
+<div>@Title</div>
+<ul>
+    @foreach (string item in Items ?? [])
+    {
+        <li>@item</li>
+    }
+</ul>
+<GameEditPopup @ref="GameEditPopupRef"  />
+
+
+@* <div class="clicktext" @onclick="(()=> SetAction(Actions.GetGames))">Get Games</div>
 <br />
 <button class="btn-secondary" @onclick="(() => SetAction(Actions.GetList, FileTypes.Player))">List Users</button>
 <button class="btn-secondary" @onclick="(() => SetAction(Actions.GetList, FileTypes.Game))">List Games</button>
@@ -21,15 +49,15 @@
 <div>
     <button class="btn-secondary" @onclick="(() => SetAction(Actions.UpdateParms))">Update Parms</button>
     <InputFile OnChange="HandleFileSelected" accept=".json" />
-</div>
-<br />
+</div> *@
+@* <br />
 
-<div><b>@($"Action: {Action ?? "null"};   Arg1: {Arg1 ?? "null"};  Arg2: {Arg2 ?? "null"}")</b></div>
+
+<div><b>@($"Action: {Action ?? "null"};   Arg1: {Arg1 ?? "null"};  Arg2: {Arg2 ?? "null"}")</b></div> *@
 <ul>
-    @foreach (string item in Items ?? [])
+    @* @foreach (string item in Items ?? [])
     {
         <li>
-
             @switch (Action)
             {
                 case Actions.GetList:
@@ -41,7 +69,7 @@
                         case FileTypes.Player:
                             <span class="ps-3 smallfont text-black clickchar" @onclick="(() => SetAction(Actions.GetPlayerGames, item))">View Games</span>
                             <span class="ps-3 smallfont text-secondary clickchar" @onclick="(() => SetAction(Actions.MakeAdmin, item))">Make Admin</span>
-                            <span class="ps-3 smallfont text-secondary clickchar" @onclick="(() => SetAction(Actions.MakeDev, item))">Make Dev</span>
+                            <span class="ps-3 smallfont text-secondary clickchar" @onclick="(() => SetAction(Actions.MakeDev, item))">Make Dev</span> 
                             break;
                         case FileTypes.Game:
                             <span class="ps-3 smallfont text-black clickchar" @onclick="(() => SetAction(Actions.GetGamePlayers, item))">View Users</span>
@@ -67,9 +95,9 @@
                     break;
             }
         </li>
-    }
+    } *@
 </ul>
-<div>
+@* <div>
     <span>Error:</span>
     <span>@ErrorMsg</span>
 </div>
@@ -80,7 +108,7 @@
 <div>
     <div>@($"JsonContent: {ContentTitle}")</div>
     <pre>@JsonContent</pre>
-</div>
+</div> *@
 @if (Items?.Count == 0)
 {
     <div>none</div>
@@ -89,13 +117,53 @@
 
 @code {
     List<string>? Items;
-    string? Action = null;
-    string? Arg1;
-    string? Arg2;
+    string? Title = null;
+    //string? Arg1;
+    //string? Arg2;
     const string Remove = "Rmv";
-    string? ContentTitle;
+    //string? ContentTitle;
+    string? PlayerName;
+    string? GameName;
+    GameEditPopup? GameEditPopupRef;
 
-    private async Task SetAction(string action, string? arg1 = null, string? arg2 = null)
+    private async Task EditGame()
+    {
+        if (string.IsNullOrEmpty(GameName)) return;
+        GameEditPopupRef?.Show(GameName, true); 
+    }
+    //  private async Task OnGameEditPopupClose(bool? isCreated)
+    //  {
+    //      if (isCreated is true)
+    //      {
+    /// <summary>
+    ///          await GetPlayerGames();
+    /// </summary>
+//}
+//    }
+    private async Task EditNation()
+    {
+        if (string.IsNullOrEmpty(PlayerName)) return;
+     //   GameEditPopupRef?.Show(PlayerName, false);
+    }
+    private async Task GetPlayerGames()
+    {
+        if (string.IsNullOrEmpty(PlayerName)) return;
+        AdminRequest request = new()
+        {
+            Action = Actions.ListGamesOfPlayer,
+            Args = new List<string>() { PlayerName },
+            Token = DataService.Token
+        };
+        AdminResponse? response = await ApiService.SendRequest<AdminRequest, AdminResponse>(Endpoints.Admin, request);
+        if (response?.Response.Status is true)
+        {
+            Title = $"Games for : {response.Args?[0] ?? "null"}";
+            Items = response.Items;
+            StateHasChanged();
+        }
+    }
+
+    @* private async Task SetAction(string action, string? arg1 = null, string? arg2 = null)
     {
         AdminRequest request = new()
         {
@@ -129,7 +197,7 @@
             }
             StateHasChanged();
         }
-    }
+    } *@
     List<string> ParseGame(string item)
     {
         return item.Split(",").ToList();
@@ -141,10 +209,10 @@
     }
     //====================================================
     private string StatusMessage = string.Empty;
-    private string? JsonContent;
+    // private string? JsonContent;
     private string ErrorMsg = string.Empty;
 
-    private async Task HandleFileSelected(InputFileChangeEventArgs e)
+    @* private async Task HandleFileSelected(InputFileChangeEventArgs e)
     {
         try
         {
@@ -209,8 +277,20 @@
             ErrorMsg = $"Error: {ex.Message}";
         }
     }
-    public void GetGames()
+    public async Task LoginAs()
     {
-        
-    }
+        if (string.IsNullOrEmpty(PlayerName)) return;
+        PlayerRequest request = new()
+        {
+            RequestType = (PlayerRequestType) 9845,
+            FriendIds = new List<string>() {PlayerName},
+            Token = DataService.Token
+        };
+        PlayerResponse? response = await ApiService.SendRequest<PlayerRequest, PlayerResponse>(Endpoints.Player, request);
+        if (response?.Response.Status is true)
+        {
+            DataService?.SetPlayerProfile(response.PlayerProfile!);
+            NavMgr.NavigateTo(PageLink.Portfolio);
+        }
+    } *@
 }

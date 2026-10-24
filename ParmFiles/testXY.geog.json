@@ -1,9 +1,4 @@
 {
-    "ParmFileInfo": {
-        "RootName": "test",
-        "Version": "0",
-        "Type": "geog"
-    },
     "Regions": [
         {
             "PrimaryName": "Caelthwyn",

@@ -1,0 +1,43 @@
+{
+  "version": "0.2.0",
+  "configurations": [
+    {
+      "name": "Identity Provider API",
+      "type": "coreclr",
+      "request": "launch",
+      "preLaunchTask": "build",
+      "program": "${workspaceFolder}/IdentityProvider/bin/Debug/net10.0/IdentityProvider.dll",
+      "args": [],
+      "cwd": "${workspaceFolder}/IdentityProvider",
+      "stopAtEntry": false
+    },
+    {
+      "name": "Commonwealth Server API",
+      "type": "coreclr",
+      "request": "launch",
+      "preLaunchTask": "build",
+      "program": "${workspaceFolder}/Commonwealth.Server/bin/Debug/net10.0/Commonwealth.Server.dll",
+      "args": [],
+      "cwd": "${workspaceFolder}/Commonwealth.Server",
+      "stopAtEntry": false
+    },
+    {
+      "name": "Commonwealth WASM Client",
+      "type": "blazorwasm",
+      "request": "launch",
+      "cwd": "${workspaceFolder}/Commonwealth.Client"
+    }
+  ],
+  "compounds": [
+    {
+      "name": "Launch Full Application",
+      "configurations": [
+        "Identity Provider API",
+        "Commonwealth Server API",
+        "Commonwealth WASM Client"
+      ]
+    }
+  ]
+}
+
+

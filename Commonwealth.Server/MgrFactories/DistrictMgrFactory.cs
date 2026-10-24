@@ -1,29 +1,37 @@
 
+using System.Runtime.InteropServices;
 using Commonwealth.Server.Data;
+using Commonwealth.Server.Utilities;
+using Commonwealth.Shared.Common;
 using Commonwealth.Shared.EconomicMgrs;
+using Microsoft.AspNetCore.Mvc.Infrastructure;
 
 namespace Commonwealth.Server.MgrFactory;
 
 public static class DistrictMgrFactory
 {
-     public static List<DistrictMgr> AssembleDistrictMgrs(this List<DistrictStatus> source, WorldSetup worldSetup , List<Village> villages)
+     public static DistrictMgr Create(DistrictStatus status, DistrictSetup setup)
+     {
+          return new DistrictMgr(status.Name, status.Goods, status.StaffAvailable)
+          {
+               Owner = status.Owner,
+               Population = status.Population,
+               AllowedVillages = setup.AllowedVillages,
+               FoodMetrics = status.FoodMetrics,
+               StaffAvailable = status.StaffAvailable,
+               ForeignVillageCount = status.ForeignVillageCount,
+               LastSeasonGoodsReport = status.LastSeasonGoodsReport,
+               LastSeasonVillageReport = status.LastSeasonVillageReport
+          };
+     }
+     public static List<DistrictMgr> AssembleDistrictMgrs(this List<DistrictStatus> source, WorldSetup worldSetup)
      {
           List<DistrictMgr> districtMgrs = [];
           foreach (DistrictStatus status in source)
           {
                string districtName = status.Name;
-               int foreignVillageCount = villages.Here(districtName).NotOwnedBy(status.Owner).Count;
-               DistrictMgr mgr = new DistrictMgr()
-               {
-                    Name = status.Name,
-                    Owner = status.Owner,
-                    Population = status.Population,
-                    AllowedVillages = worldSetup.GetDistrict(districtName).AllowedVillages,
-                    FoodMetrics = status.FoodMetrics,
-                    ForeignVillageCount = foreignVillageCount,
-                    LastSeasonGoodsReport = status.LastSeasonGoodsReport,
-                    LastSeasonVillageReport = status.LastSeasonVillageReport
-               };
+               DistrictSetup setup = worldSetup.GetDistrict(districtName);
+               DistrictMgr mgr = Create(status, setup);
                districtMgrs.Add(mgr);
           }
           return districtMgrs;

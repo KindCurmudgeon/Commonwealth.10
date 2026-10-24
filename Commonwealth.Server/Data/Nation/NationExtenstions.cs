@@ -35,7 +35,7 @@ public partial class Nation : IBlobObject
     {
         //  List<DistrictMgr>? withOrder = myDistricts.Where(d => d.Order is not null).ToList();
         //   DistrictOrders = withOrder?.Select(d => d.Order!).ToList();
-        Population = myDistricts.Sum(d => d.Population ?? 0);
+        Population = myDistricts.Sum(d => d.Population);
         OrdersState = OrdersState.AwaitOrders;
         GoodsAvailable = mgr.Final;
         NationReport = mgr.CreateReport("Last Season", myDistricts, goodNames);
@@ -61,7 +61,7 @@ public partial class Nation : IBlobObject
     public void ConfirmPlayerAllowed(PlayerProfile profile)
     {
         if (profile.UserName == PlayerName) return;
-        if (profile.RoleLevel >= RoleLevel.Admin) return;
+        if (profile.AuthorityLevel >= RoleLevel.Admin) return;
         throw new AppException(ExceptionType.Auth, AuthFailType.UserNotAuthorized, profile.UserName);
     }
     public List<Asset> FoodGoodsProratedPerVillage(int foodPerVillage, List<string> foodTypes)

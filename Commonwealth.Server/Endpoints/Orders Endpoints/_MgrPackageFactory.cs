@@ -1,6 +1,5 @@
-using System.Runtime.InteropServices;
 using Commonwealth.Server.Data;
-using Commonwealth.Server.Endpoints;
+using Commonwealth.Shared.Common;
 using Commonwealth.Shared.EndpointDTOs;
 
 namespace Commonwealth.Server.MgrFactory;
@@ -12,8 +11,8 @@ public static class MgrPackageFactory
           return new MgrPackage()
           {
                NationMgr = nation.CreateMgr(),
-               VillageMgrs = nation.AssembleVillageMgrs(),
-               DistrictMgrs = ownedDistricts.AssembleDistrictMgrs(worldSetup, villages),
+               OwnedVillageMgrs = nation.AssembleVillageMgrs(),
+               OwnedDistrictMgrs = ownedDistricts.AssembleDistrictMgrs(worldSetup),
                ExpansionDistrictMgrs = ownedDistricts.AssembleExpansionDistrictMgrs(villages, nation.Trades),
                SpyMgrs = nation.AssembleSpyMgrs(),
                TradeMgrs = nation.AssembleTradeMgrs(),

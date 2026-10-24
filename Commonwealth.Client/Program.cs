@@ -2,7 +2,6 @@ using Microsoft.AspNetCore.Components.Web;
 using Microsoft.AspNetCore.Components.WebAssembly.Hosting;
 using Commonwealth.Client;
 using Commonwealth.Client.Services;
-using Identity.Client;
 using Identity.Client.Service;
 
 var builder = WebAssemblyHostBuilder.CreateDefault(args);

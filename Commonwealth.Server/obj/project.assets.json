@@ -740,11 +740,11 @@
   "project": {
     "version": "1.0.0",
     "restore": {
-      "projectUniqueName": "/Users/michaelgrimes/Library/CloudStorage/Dropbox/Software Projects/Commonwealth.10/Commonwealth.Server/Commonwealth.Server.csproj",
+      "projectUniqueName": "/Users/michaelgrimes/Library/CloudStorage/Dropbox-Personal/Software Projects/Commonwealth.10/Commonwealth.Server/Commonwealth.Server.csproj",
       "projectName": "Commonwealth.Server",
-      "projectPath": "/Users/michaelgrimes/Library/CloudStorage/Dropbox/Software Projects/Commonwealth.10/Commonwealth.Server/Commonwealth.Server.csproj",
+      "projectPath": "/Users/michaelgrimes/Library/CloudStorage/Dropbox-Personal/Software Projects/Commonwealth.10/Commonwealth.Server/Commonwealth.Server.csproj",
       "packagesPath": "/Users/michaelgrimes/.nuget/packages/",
-      "outputPath": "/Users/michaelgrimes/Library/CloudStorage/Dropbox/Software Projects/Commonwealth.10/Commonwealth.Server/obj/",
+      "outputPath": "/Users/michaelgrimes/Library/CloudStorage/Dropbox-Personal/Software Projects/Commonwealth.10/Commonwealth.Server/obj/",
       "projectStyle": "PackageReference",
       "configFilePaths": [
         "/Users/michaelgrimes/.nuget/NuGet/NuGet.Config"
@@ -753,6 +753,7 @@
         "net10.0"
       ],
       "sources": {
+        "/usr/local/share/dotnet/library-packs": {},
         "https://api.nuget.org/v3/index.json": {}
       },
       "frameworks": {
@@ -760,11 +761,11 @@
           "framework": "net10.0",
           "targetAlias": "net10.0",
           "projectReferences": {
-            "/Users/michaelgrimes/Library/CloudStorage/Dropbox/Software Projects/Commonwealth.10/Commonwealth.Shared/Commonwealth.Shared.csproj": {
-              "projectPath": "/Users/michaelgrimes/Library/CloudStorage/Dropbox/Software Projects/Commonwealth.10/Commonwealth.Shared/Commonwealth.Shared.csproj"
+            "/Users/michaelgrimes/Library/CloudStorage/Dropbox-Personal/Software Projects/Commonwealth.10/Commonwealth.Shared/Commonwealth.Shared.csproj": {
+              "projectPath": "/Users/michaelgrimes/Library/CloudStorage/Dropbox-Personal/Software Projects/Commonwealth.10/Commonwealth.Shared/Commonwealth.Shared.csproj"
             },
-            "/Users/michaelgrimes/Library/CloudStorage/Dropbox/Software Projects/Commonwealth.10/IdentityProvider.Shared/IdentityProvider.Shared.csproj": {
-              "projectPath": "/Users/michaelgrimes/Library/CloudStorage/Dropbox/Software Projects/Commonwealth.10/IdentityProvider.Shared/IdentityProvider.Shared.csproj"
+            "/Users/michaelgrimes/Library/CloudStorage/Dropbox-Personal/Software Projects/Commonwealth.10/IdentityProvider.Shared/IdentityProvider.Shared.csproj": {
+              "projectPath": "/Users/michaelgrimes/Library/CloudStorage/Dropbox-Personal/Software Projects/Commonwealth.10/IdentityProvider.Shared/IdentityProvider.Shared.csproj"
             }
           }
         }
@@ -779,7 +780,7 @@
         "auditLevel": "low",
         "auditMode": "all"
       },
-      "SdkAnalysisLevel": "10.0.300"
+      "SdkAnalysisLevel": "10.0.400"
     },
     "frameworks": {
       "net10.0": {
@@ -814,7 +815,7 @@
             "privateAssets": "all"
           }
         },
-        "runtimeIdentifierGraphPath": "/usr/local/share/dotnet/sdk/10.0.302/PortableRuntimeIdentifierGraph.json",
+        "runtimeIdentifierGraphPath": "/usr/local/share/dotnet/sdk/10.0.401/PortableRuntimeIdentifierGraph.json",
         "packagesToPrune": {
           "Microsoft.AspNetCore": "(,10.0.32767]",
           "Microsoft.AspNetCore.Antiforgery": "(,10.0.32767]",

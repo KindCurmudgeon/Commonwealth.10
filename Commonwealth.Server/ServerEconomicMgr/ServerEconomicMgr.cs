@@ -1,9 +1,7 @@
 
 using System.Diagnostics.CodeAnalysis;
 using Commonwealth.Server.Data;
-using Commonwealth.Server.Endpoints;
 using Commonwealth.Server.MgrFactory;
-using Commonwealth.Shared.Common;
 using Commonwealth.Shared.EconomicMgrs;
 using Commonwealth.Shared.EndpointDTOs;
 
@@ -18,8 +16,14 @@ public partial class ServerEconomicMgr : EconomicMgr
     public List<Nation> Nations { get; set; }
     public List<NationNaming> NationNamings { get; set; }
     public List<string> WorldNewsItems { get; set; }
+    public EconMath EconMath {get;set;}
     [SetsRequiredMembers]
-    public ServerEconomicMgr(GameSetup gameSetup, GameStatus gameStatus, WorldSetup worldSetup, WorldStatus worldStatus,  List<Nation> nations) : base(gameSetup.EconParms)
+    public ServerEconomicMgr(
+        GameSetup gameSetup, 
+        GameStatus gameStatus, 
+        WorldSetup worldSetup, 
+        WorldStatus worldStatus,  
+        List<Nation> nations)
     {
         List<Village> allVillages = nations.GatherVillages();
         GameSetup = gameSetup;
@@ -27,14 +31,15 @@ public partial class ServerEconomicMgr : EconomicMgr
         WorldSetup = worldSetup;
         WorldStatus = worldStatus;
         Nations = nations;
-     //   EconParms = vGame.EconParms;
         AllNationMgrs = nations.AssembleNationMgrs();
         AllVillageMgrs = nations.AssembleVillageMgrs();
-        AllDistrictMgrs = worldStatus.Districts.AssembleDistrictMgrs(worldSetup, allVillages);
+        AllDistrictMgrs = worldStatus.Districts.AssembleDistrictMgrs(worldSetup);
         AllTradeMgrs = nations.AssembleTradeMgrs();
         AllSpyMgrs = nations.AssembleSpyMgrs();
         WorldNewsItems = [];
         MarketPrices = gameStatus.MarketDatas.AssembleMarketPrices();
         NationNamings = nations.AssembleNationNamings();
+        EconParms = gameSetup.EconParms;
+        EconMath = new(EconParms, false);
     }
 }

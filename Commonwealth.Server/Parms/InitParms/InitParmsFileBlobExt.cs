@@ -3,14 +3,16 @@ using Commonwealth.Shared.EndpointDTOs;
 
 namespace Commonwealth.Server.Parameters;
 
-public partial class InitParmsFile : IBlobObject
+public partial class InitParmsFile 
 {
     // public const string ParmTypeIndicator = ".geog";
-    // private static string FullFileName(string rootName) { return rootName + ParmTypeIndicator + BlobNaming.Json; }
-    public string BlobPath() { return BlobService.CreateBlobPath(Folders.Parms, null, ParmFileInfo.FileName()); }
-    public static string BlobPath(ParmFileInfo info)
+    private static string FullFileName(string rootName) { return rootName + BlobNaming.Json; }
+    public string BlobPath() { 
+        return BlobService.CreateBlobPath(Folders.Parms, null, FullFileName("_Init"));
+        }
+    public static string BlobPath(string filebaseName) 
     {
-        return BlobService.CreateBlobPath(Folders.Parms, null, info.FileName());
+        return BlobService.CreateBlobPath(Folders.Parms, null, filebaseName+BlobNaming.Json);
     }
     public BlobDescriptor BlobDescriptor() { return new BlobDescriptor(BlobPath(), this); }
     public void Validate()
@@ -22,9 +24,18 @@ public partial class InitParmsFile : IBlobObject
         BlobDescriptor descriptor = new(BlobPath(), this);
         return blobService.SaveAsync(descriptor);
     }
-    public static async Task<InitParmsFile?> RetrieveAsync(ParmFileInfo? info, BlobService blobService)
+    public static async Task<InitParmsFile> RetrieveAsync(string filebaseName, BlobService blobService)
     {
-        if (info is null) return null;
-        return await blobService.RetrieveIfExistAsync<InitParmsFile>(BlobPath(info));
+        return await blobService.RetrieveAsync<InitParmsFile>(BlobPath(filebaseName));
+    }
+    public static async Task<InitParmsFile?> RetrieveIfExistsAsync(string? filebaseName, BlobService blobService)
+    {
+        if (filebaseName is null) return null;
+        try
+        {
+            return await RetrieveAsync(filebaseName, blobService);
+        }
+        catch {return null;}
+        
     }
 }

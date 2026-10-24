@@ -1,7 +1,4 @@
-using System.Diagnostics.CodeAnalysis;
-using System.Resources;
 using System.Text;
-using Commonwealth.Server.Parameters;
 using Commonwealth.Server.Utilities;
 using Commonwealth.Shared.Common;
 using Commonwealth.Shared.EconomicMgrs;
@@ -9,7 +6,7 @@ using Commonwealth.Shared.EndpointDTOs;
 
 namespace Commonwealth.Server.Data;
 
-public partial class DistrictStatus 
+public partial class DistrictStatus
 {
     public void SeasonUpdate(DistrictMgr? districtMgr,
                 List<VillageMgr> villageMgrsHere,
@@ -18,8 +15,8 @@ public partial class DistrictStatus
                 EconParms econParms)
     {
         if (districtMgr is null) return;
-        DeltaPopulation = (districtMgr.Population ?? 0) - Population;
-        Population = districtMgr.Population ?? 0;
+        DeltaPopulation = districtMgr.Population - Population;
+        Population = districtMgr.Population;
         Goods = districtMgr.Final;
         UpdateFoodMetrics(econParms);
         UpdateOwnership();
@@ -74,11 +71,10 @@ public partial class DistrictStatus
             }
         }
     }
-    public void UpdateFoodMetrics(EconParms? econParms)
+    public FoodMetrics UpdateFoodMetrics(EconParms econParms)
     {
-        if (econParms is null || Goods is null || Population == 0) return;
         int nominalFoodConsumed = (int)Math.Floor(Population * econParms.FoodConsumptionPerCapita);
-        List<Asset>? foodAssets = Goods?.Where(g => econParms.FoodTypes.Contains(g.Name)).ToList();
+        List<Asset>? foodAssets = GetFoodAssets(econParms, Goods);
         int foodAvailableAmount = foodAssets?.Sum(a => a.Amount) ?? 0;
         double seasonsOfFood = (nominalFoodConsumed == 0) ? 99999 : Math.Round((double)foodAvailableAmount / nominalFoodConsumed, 1);
         FoodStatus foodStatus = GetFoodStatus();
@@ -89,7 +85,7 @@ public partial class DistrictStatus
         foodString.Append("Food (Avail/Needed/Seasons): ");
         foodString.Append($"{foodAvailableAmount} / {actualFoodConsumed} / {seasonsOfFood}");
         if (foodStatus != FoodStatus.OK) foodString.Append($" - {Util.GetEnumString<FoodStatus>(foodStatus)}");
-        FoodMetrics = new FoodMetrics()
+        return new FoodMetrics()
         {
             FoodNeeded = nominalFoodConsumed,
             FoodConsumed = actualFoodConsumed,
@@ -106,8 +102,6 @@ public partial class DistrictStatus
             if (seasonsOfFood < econParms.FoodRationingThreshhold) return FoodStatus.RATIONING;
             return FoodStatus.OK;
         }
-
-
         List<Asset>? GetAllocatedFoodConsumption(List<Asset>? foodAvail, int foodNeededAmount)
         {
             if (foodAvail is null) return null;
@@ -144,6 +138,16 @@ public partial class DistrictStatus
                 return maxIndex;
             }
         }
+        List<Asset>? GetFoodAssets(EconParms econParms, List<Asset>? goods)
+        {
+            return goods?.Where(g => econParms.FoodTypes.Contains(g.Name)).ToList();
+        }
+    }
+    public int GetAvailableStaff(EconParms econParms)
+    {
+        double seasons = FoodMetrics?.SeasonsOfFood ?? 0.0;
+        double factor = econParms.ProductionCapabilityCurve?.Lookup(seasons) ?? 1.0;
+        return (int)Math.Round(Population * factor, MidpointRounding.AwayFromZero);
     }
 
     private class CensusItem(int nationCode, int activeVillageCount)
@@ -200,7 +204,7 @@ public partial class DistrictStatus
     //     }
     // }
 
-  
+
     // public bool IsVillageAllowedHere(string? villageType)
     // {
     //     if (villageType is null) return false;

@@ -11,7 +11,7 @@ public class GameAuthority
      {
           if (Creator == player.UserName) return true;
           if (Gamemasters.Exists(g => g == player.UserName)) return true;
-          if (player.RoleLevel >= RoleLevel.Admin) return true;
+          if (player.AuthorityLevel >= RoleLevel.Admin) return true;
           return false;
      }
      public void ConfirmGamemasterAuthority(PlayerProfile player)

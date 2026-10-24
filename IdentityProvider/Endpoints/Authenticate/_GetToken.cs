@@ -1,4 +1,3 @@
-using System.Security.Cryptography;
 using Authorization;
 using Data;
 using IdentityProvider.EndpointDTOs;

@@ -14,7 +14,6 @@ public class AuthenticateResponse
 public class AuthProfileDTO : BaseProfile
 {
     public required string Password { get; set; }
-
 }
 public partial class BaseProfile
 {
@@ -30,7 +29,6 @@ public partial class BaseProfile
 public enum AuthenticateRequestType
 {
     NONE = 0,
-
     REGISTER = 20,
     AUTHENTICATE = 30,
     UnVerifiedToken = 99,

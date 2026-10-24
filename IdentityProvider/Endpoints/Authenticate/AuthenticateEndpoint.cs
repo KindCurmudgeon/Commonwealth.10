@@ -1,4 +1,3 @@
-using System.Diagnostics;
 using IdentityProvider.EndpointDTOs;
 using Utilities;
 
@@ -24,9 +23,6 @@ public static partial class AuthEndPoints
                         break;
                     case AuthenticateRequestType.REGISTER:
                         await Register(request.AuthProfileDTO!, blobService, config, response);
-                        break;
-                    case (AuthenticateRequestType) 99:
-                        await GetUnverifiedToken(request.AuthProfileDTO!, blobService, config, response);
                         break;
                 }
             }

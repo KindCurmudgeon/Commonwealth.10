@@ -14,7 +14,7 @@ public partial class WorldSetup : IBlobObject
 
 public partial class WorldSetup: IBlobObject
 {
-     public static WorldSetup Create(string gameName, GeographyFile geogParmsFile, InitParms initParms, EconParms econParms)
+     public static WorldSetup Create(string gameName, Geography geog, InitParms initParms, EconParms econParms)
      {
           List<DistrictSetup> districts = [];
           CreateDistrictSetups();
@@ -28,9 +28,9 @@ public partial class WorldSetup: IBlobObject
 
           void CreateDistrictSetups()
           {
-               foreach (DistrictParm districtParm in geogParmsFile.Districts)
+               foreach (DistrictParm districtParm in geog.Districts)
                {
-                    DistrictSetup district = new DistrictSetup(districtParm, geogParmsFile.Seas);
+                    DistrictSetup district = new DistrictSetup(districtParm, geog.Seas);
                     districts.Add(district);
                }
           }

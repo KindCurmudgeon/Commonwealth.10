@@ -1,9 +1,9 @@
-@using Commonwealth.Client;
 @using Commonwealth.Client.Components;
 @using Commonwealth.Shared.Common
 @using Commonwealth.Shared.EndpointDTOs
-@using IdentityProvider.EndpointDTOs
 @using Microsoft.AspNetCore.Components;
+@using Microsoft.AspNetCore.Components.Web
+
 
 @attribute [Route(PageLink.Portfolio)];
 
@@ -20,6 +20,7 @@
 }
 else
 {
+
     @if (Summaries.Count == 0)
     {
         <div>No Games in your current portfolio.</div>
@@ -34,9 +35,9 @@ else
                         <th class="fs-7">Game</th>
                     </tr>
                 </thead>
-                @foreach (GameSummaryDTO gameSummary in Summaries)
+                @foreach (GameSummary gameSummary in Summaries)
                 {
-                    string gmClick = gameSummary.IsGamemaster ? "clicktext" : "";
+                    string gmClick = gameSummary.HasGamemasterPriviledge ? "clicktext" : "";
                     NationSummaryDTO? nationSummary = gameSummary.NationSummary;
                     <tbody>
                         <tr>
@@ -152,22 +153,23 @@ else
     <hr style="height:4px;color:black; opacity:100">
     <div class="clicktext my-1" @onclick="CreateGame">Create a New Game</div>
     <hr style="height:4px;color:black; opacity:100">
-    @* <div class="clicktext my-1" @onclick="EditAccount">Edit Account</div> *@
+<div>@debugString</div>
     <NationEditPopup @ref="NationEditRef" />
-    <GameEditPopup @ref="GameEditPopupRef" OnCreated="RefreshAsync" />
+    <GameEditPopup2 @ref="GameEditPopupRef" OnSubmit="SaveGame" />
     @* <UserPopup @ref="UserPopupRef" OnSubmit="OnUserSubmit" /> *@
     <ConfirmPopup @ref=ConfirmPopupRef CallbackAsync="ConfirmCallback" TextTrue="Remove" TextFalse="Cancel"></ConfirmPopup>
 }
 @code
 {
-   // public PlayerResponse? Response { get; set; }
-   bool IsVisible = false;
-    private List<GameSummaryDTO> Summaries { get; set; } = default!;
+    // public PlayerResponse? Response { get; set; }
+    bool IsVisible = false;
+    private List<GameSummary> Summaries { get; set; } = default!;
 
     private NationEditPopup NationEditRef = new();
-    private GameEditPopup GameEditPopupRef = new();
+    private GameEditPopup2 GameEditPopupRef = new();
     private ConfirmPopup ConfirmPopupRef = new();
     private UserPopup UserPopupRef = new();
+    private string? debugString;
 
     protected override async Task OnInitializedAsync()
     {
@@ -187,10 +189,11 @@ else
         {
             IsVisible = true;
             Summaries = response.GameSummaries ?? []; 
+            DataService.SetManagingAs(response.PlayerProfile?.UserName);
             if (forceStateChange is true) StateHasChanged();
         }
     }
-    private void OnArchivalClick(GameSummaryDTO dto)
+    private void OnArchivalClick(GameSummary dto)
     {
         ConfirmPopupRef.Show($"Are you sure you want to remove {dto.GameName}", dto);
     }
@@ -200,7 +203,7 @@ else
         GamemasterRequest request = new()
         {
             RequestType = GM_RequestType.Remove,
-            GameName = ((GameSummaryDTO)dto).GameName,
+            GameName = ((GameSummary)dto).GameName,
             Token = DataService.Token
         };
         GamemasterResponse? response =
@@ -208,7 +211,7 @@ else
         if (response?.Response.Status is true) await RefreshAsync(true);
 
     }
-    private string GameResponsibility(GameSummaryDTO dto)
+    private string GameResponsibility(GameSummary dto)
     {
         if (dto.IsCreator) return "(C/GM)";
         if (dto.IsGamemaster) return "(GM)";
@@ -216,22 +219,36 @@ else
     }
 
 
-    private async Task GameLeftClick(GameSummaryDTO gameInfo)
+    private async Task GameLeftClick(GameSummary gameInfo)
     {
         //   if ((bool)gameInfo.IsCreator! || (bool)gameInfo.IsGamemaster!) GamemasterOptionsRef.Show(gameInfo);
         //   else await GameEditPopupRef.Show(gameInfo.GameName, false);
         if (gameInfo.IsCreator || gameInfo.IsGamemaster is true)
         {
-            await GameEditPopupRef.Show(gameInfo.GameName, false);
+            GamemasterResponse? response = await ApiService.GetGameDTO(gameInfo.GameName!, DataService.Token!);
+            if (response is null) return;
+            await GameEditPopupRef.Show(response.GameDTO!, false, false);
         }
     }
-    private async Task GameRightClick(GameSummaryDTO gameInfo)
+    private async Task GameRightClick(GameSummary gameInfo)
     {
         if (gameInfo.IsCreator is false && gameInfo.IsGamemaster is false) return;
-        await GameEditPopupRef.Show(gameInfo.GameName, true);
+        GamemasterResponse? response = await ApiService.GetGameDTO(gameInfo.GameName!, DataService.Token!);
+        if (response is null) return;
+        await GameEditPopupRef.Show(response.GameDTO!, false, true);
     }
 
-    private void NationLeftClick(GameSummaryDTO dto)
+    private async Task SaveGame(GameDTO dto)
+    {
+            GamemasterRequest request = new() {
+                RequestType = (dto.GameState == GameState.None) ? GM_RequestType.Create: GM_RequestType.Update,
+                GameDTO = dto, 
+                Token = DataService.Token};
+            await SendRequest(request);
+            GameEditPopupRef.Close();
+            return;
+    }
+    private void NationLeftClick(GameSummary dto)
     {
         if (dto.GameState == GameState.Activated)
         {
@@ -240,7 +257,7 @@ else
         }
     }
 
-    private void NationRightClick(GameSummaryDTO dto)
+    private void NationRightClick(GameSummary dto)
     {
         NationEditRef?.Show(dto.NationSummary!.Identity);
     }
@@ -260,13 +277,25 @@ else
 
     private async Task CreateGame()
     {
-        await GameEditPopupRef.Show(null, true);
+        debugString = "Creating new game";
+        GamemasterRequest request = new()
+        {
+            RequestType = GM_RequestType.GetTemplate,
+            Token = DataService.Token
+        };
+        GamemasterResponse? response = await 
+            ApiService.SendRequest<GamemasterRequest, GamemasterResponse>(Endpoints.Gamemaster, request);
+        debugString += $"Response: {response?.Response.Status}";
+        if (response is null || response.Response.Status is false) return;
+        await GameEditPopupRef.Show(response.GameDTO!, true, true);
     }
 
 
-    private async Task Activate(GameSummaryDTO dto)
+    private async Task Activate(GameSummary dto)
     {
-        if (dto.IsGamemaster is false) return;
+        debugString = $"Activating {dto.GameName}";
+        if (dto.HasGamemasterPriviledge is false) return;
+        debugString += ";  Has GM";
         GamemasterRequest request = new()
         {
             RequestType = GM_RequestType.Activate,
@@ -274,10 +303,10 @@ else
             Token = DataService.Token
         };
         await SendRequest(request);
-
+    debugString += ";  Rcv";
     }
 
-    private async Task Advance(GameSummaryDTO dto, bool? useHistory = false)
+    private async Task Advance(GameSummary dto, bool? useHistory = false)
     {
         if (dto.IsGamemaster is false) return;
         GamemasterRequest request = new()
@@ -298,4 +327,5 @@ else
             await RefreshAsync(true);
         }
     }
+
 }

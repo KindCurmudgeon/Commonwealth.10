@@ -1,5 +1,6 @@
 ﻿
 using System.Reflection;
+using Commonwealth.Shared.Common;
 
 namespace Commonwealth.Client;
 
@@ -25,6 +26,7 @@ public static partial class Utilities
         catch { }
         errors.Add("Must enter a valid Email address.");
     }
+
 
     //public static string Pluralize(this string singularForm, int howMany, string? pluralForm = null)
     //{
@@ -63,33 +65,8 @@ public static partial class Utilities
 
         return target;
     }
-    private static readonly List<string> WordList = new List<string>
-    {
-        "apple", "river", "mountain", "sky", "forest", "ocean", "sun", "moon",
-        "cloud", "tree", "flower", "stone", "wind", "fire", "earth", "star",
-        "light", "shadow", "rain", "snow"
-    };
-    public static string GetRandomGameName()
-    {
-        Random rnd = new Random();
 
-        // Pick first word
-        string firstWord = WordList[rnd.Next(WordList.Count)].Capitalize();
 
-        // Pick second word ensuring it's different
-        string secondWord;
-        do
-        {
-            secondWord = WordList[rnd.Next(WordList.Count)].Capitalize();
-        } while (secondWord == firstWord);
-
-        return $"{firstWord}{secondWord}";
-
-    }
-    public static string Capitalize(this string input)
-    {
-        return char.ToUpper(input[0]) + input.Substring(1);
-    }
 }
 
 

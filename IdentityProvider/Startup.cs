@@ -1,8 +1,3 @@
-using Data;
-using IdentityProvider.EndpointDTOs;
-using IdentityProvider.Endpoints;
-using Utilities;
-
 public static class Startup
 {
     public static async Task Initialize(this WebApplication app)

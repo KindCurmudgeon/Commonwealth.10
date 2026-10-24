@@ -1,4 +1,3 @@
-using System.Runtime.CompilerServices;
 using Commonwealth.Server.Data;
 using Commonwealth.Server.Endpoints.ExceptionHandling;
 using Commonwealth.Server.Parameters;
@@ -23,19 +22,16 @@ public static partial class GamemasterEndpoints
         GameSetup gameSetup = await GameSetup.RetrieveAsync(gameName, blobService);
         //  VGame vGame = await VGame.Load(gameName, blobService);
         gameSetup.ConfirmGamemasterAuthority(requestor);
-          WorldSetup worldSetup = await WorldSetup.RetrieveAsync(gameName, blobService);
-
-
-        InitParms initParms = new InitParms((gameSetup.InitFileInfo is null) ? null :
-        await InitParmsFile.RetrieveAsync(gameSetup.InitFileInfo, blobService));       //   GameStatus gameStatus = await GameStatus.RetrieveAsync(gameName, blobService);
+        WorldSetup worldSetup = await WorldSetup.RetrieveAsync(gameName, blobService);
+        InitParms initParms = await InitParms.Load(gameSetup.InitFileInfo, blobService);
         GameStatus gameStatus = GameStatus.Create(gameSetup, worldSetup, initParms);
-        List<Nation> nations = await gameSetup.GatherNationsAsync(blobService);
+        List<Nation> nations = await GameFactory.GatherNationsAsync(gameSetup.GameName, blobService);
   
         AssignNations();
         await FinalizeNationNamingAsync();
         ActivateNations();
 
-        WorldStatus worldStatus = new WorldStatus(worldSetup, nations, initParms);
+        WorldStatus worldStatus = new WorldStatus(worldSetup, nations, initParms, gameSetup.EconParms);
         ServerEconomicMgr econUpdater = new(gameSetup, gameStatus, worldSetup, worldStatus, nations);
         //  econUpdater.DetermineResults();
         econUpdater.UpdateForNextSeason();  // NEEDED ONLY FOR REPORTS ???
@@ -65,8 +61,8 @@ public static partial class GamemasterEndpoints
         }
         async Task FinalizeNationNamingAsync()
         {
-            NamingFile namingFile = await NamingFile.RetrieveAsync("test", blobService);
-            List<NationNameOption> names = namingFile.NationNames;
+            NamingOptions options = await NamingOptions.Load("test.names", blobService);
+            List<NationNameOption> names = options.NationNames;
             RemoveUsedNames();
             if (prescribedNations is false) Util.Shuffle(names);
             foreach (Nation nation in nations)
@@ -78,8 +74,8 @@ public static partial class GamemasterEndpoints
                     NationCode = nation.Identity.NationCode,
                     Name = names[0].Name,
                     Possessive = names[0].Possessive,
-                    LeaderTitle = Util.PickRandomFromList(namingFile.LeaderTitles),
-                    Government = Util.PickRandomFromList(namingFile.Governments)
+                    LeaderTitle = Util.PickRandomFromList(options.LeaderTitles),
+                    Government = Util.PickRandomFromList(options.Governments)
                 };
                 names.RemoveAt(0);
             }

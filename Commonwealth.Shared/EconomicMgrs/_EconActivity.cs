@@ -20,6 +20,7 @@ public class EconActivity
     [SetsRequiredMembers] public EconActivity(List<Asset>? goods, int? staffAvailable)
     {
         Initial = goods?.DeepCopy();
+        Final = Initial?.DeepCopy();
         ResetEconActivity(staffAvailable);
     }
     protected void ResetEconActivity(int? staffAvailable = null)
@@ -108,4 +109,9 @@ public class EconActivity
             return items;
         }
     }
+}
+
+public interface IEconActivity
+{
+     public void Reset();
 }

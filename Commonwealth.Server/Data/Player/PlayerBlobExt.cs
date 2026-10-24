@@ -1,6 +1,5 @@
 using Commonwealth.Server.Endpoints.ExceptionHandling;
 using Commonwealth.Server.Utilities;
-using Commonwealth.Shared.EndpointDTOs;
 
 namespace Commonwealth.Server.Data;
 
@@ -31,6 +30,17 @@ public partial class Player : IBlobObject
             // Handle the exception, e.g., log it or throw a custom exception
             ex.AddFailedItem($"Player '{userName}'");
             throw;
+        }
+    }
+    public static async Task<Player?> TryRetrieveAsync(string userName, BlobService blobService)
+    {
+        try
+        {
+            return await blobService.RetrieveAsync<Player>(BlobPath(userName));
+        }
+        catch 
+        {
+            return null;
         }
     }
 }

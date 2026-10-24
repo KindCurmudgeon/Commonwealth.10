@@ -1,24 +1,33 @@
 using System.ComponentModel;
 using System.Diagnostics.CodeAnalysis;
+using System.Reflection.Metadata;
+using System.Reflection.Metadata.Ecma335;
 using System.Text.Json.Serialization;
 using Commonwealth.Shared.Common;
+using Commonwealth.Shared.EndpointDTOs;
 
 namespace Commonwealth.Shared.EconomicMgrs;
 
-public class DistrictMgr : DistrictInfo, IEconActivity
+public class DistrictMgr : EconActivity, IEconActivity
 {
- //   public bool HasChanged { get; set; } = false;
+    //   public bool HasChanged { get; set; } = false;
     public required string Name { get; set; }
     public Report? LastSeasonGoodsReport { get; set; }
     public Report? LastSeasonVillageReport { get; set; }
-    //  public DistrictOrder Order { get; private set; }
     public List<string> Adjustments { get; set; } = [];
+    public int? Owner { get; set; }
+    public int Population { get; set; }
+    public List<string>? AllowedVillages { get; set; }
+    public FoodMetrics? FoodMetrics { get; set; }
+    public int StaffAvailable { get; set; }
+    public int ForeignVillageCount { get; set; }
 
-[JsonConstructor] public DistrictMgr(){}
-    [SetsRequiredMembers] public DistrictMgr(string name, List<Asset>? goods, int staffAvailable) 
-    :  base(goods, staffAvailable)
-
-     { Name = name; }
+    [JsonConstructor] public DistrictMgr() { }
+    [SetsRequiredMembers]
+    public DistrictMgr(string name, List<Asset>? goods, int staffAvailable) : base(goods, staffAvailable)
+    {
+        Name = name;
+    }
     public void Reset()
     {
         ResetEconActivity(StaffAvailable);
@@ -48,30 +57,60 @@ public class DistrictMgr : DistrictInfo, IEconActivity
     {
         Report report = new Report($"{Name} Villages - {appendix}");
         report.AddTextEntry($"Population: {Population}");
-        int unemployed = (Population ?? 0) - ((int)StaffAvailable - (int)(StaffRemaining ?? 0));
-        if (Population is not null && Population > 0)
+        int unemployed = Population - (int)(StaffRemaining ?? 0);
+        if (Population > 0)
         {
-            int pcu = (int)(unemployed / (Population)) * 100;
+            int pcu = (int)(unemployed / Population) * 100;
             report.AddTextEntry($"Unemployed: {unemployed}  ({pcu}%)");
         }
         return report;
     }
-}
-public partial class DistrictInfo : EconActivity
-{
-    public int? Owner { get; set; }
-    public int? Population { get; set; }
-    public List<string>? AllowedVillages { get; set; }
-    public FoodMetrics? FoodMetrics { get; set; }
-    public int StaffAvailable { get; set; }
-    public int ForeignVillageCount { get; set; }
-    public Report? LastSeasonReport { get; set; }
 
-    [JsonConstructor] public DistrictInfo(){}
-    [SetsRequiredMembers] public DistrictInfo(List<Asset>? goods, int staffAvailable) 
-                        : base(goods, staffAvailable) { }
+    public List<Asset> GetDistrictNeed(List<VillageMgr> myVillagesHere, EconMath econMath)
+    {
+        return econMath.GetDistrictNeed(this, myVillagesHere);
+    }
 
+    public void HandlePopulationConsumption(EconMath econMath)
+    {
+        List<Asset>? foodConsumed = FoodMetrics?.AllocatedFoodConsumed ?? [];
+        ConsumeGoods(nameof(EconActivity.Food), foodConsumed);
+    }
+    public void HandleVillageTransactions(EconomicMgr econMgr, EconMath econMath)
+    {
+        List<VillageMgr> prioritizedMgrs = GatherAndPrioritizeVillageMgrsHere();
+        foreach (VillageMgr mgr in prioritizedMgrs) mgr.Activation(this, econMgr, econMath);
+        foreach (VillageMgr mgr in prioritizedMgrs) mgr.Operation(this, econMgr, econMath);
+        foreach (VillageMgr mgr in prioritizedMgrs) mgr.Construction(this, econMgr, econMath);
+        foreach (VillageMgr mgr in prioritizedMgrs) mgr.Production(this, econMgr, econMath);
+
+        List<VillageMgr> GatherAndPrioritizeVillageMgrsHere()
+        {
+            List<VillageMgr> priority = [];
+            List<VillageMgr> villagesHere = econMgr.AllVillageMgrs.Here(Name);
+            priority = villagesHere.OwnedBy(Owner ?? 0);
+            priority = priority.OrderByDescending(vm => vm.Order.PremiumWages).ToList();
+            List<VillageMgr> remaining = villagesHere.Except(priority).ToList();
+            remaining = remaining.OrderByDescending(vm => vm.Order.PremiumWages).ToList();
+            priority.AddRange(remaining);
+            return priority;
+        }
+    }
 }
+// public partial class DistrictInfo : EconActivity
+// {
+//     public int? Owner { get; set; }
+//     public int? Population { get; set; }
+//     public List<string>? AllowedVillages { get; set; }
+//     public FoodMetrics? FoodMetrics { get; set; }
+//     public int StaffAvailable { get; set; }
+//     public int ForeignVillageCount { get; set; }
+
+//     [JsonConstructor] public DistrictInfo(){}
+//     [SetsRequiredMembers] public DistrictInfo(List<Asset>? goods) 
+//                         : base(goods) { }
+
+// }
 public class FoodMetrics
 {
     public List<Asset>? AllocatedFoodConsumed { get; set; } = [];

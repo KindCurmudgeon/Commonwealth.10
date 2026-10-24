@@ -239,7 +239,7 @@ public interface IBlobObject
 {
     //   public string BlobPath();
     public BlobDescriptor BlobDescriptor();
-    public Task SaveAsync(BlobService blobService);
+ //   public Task SaveAsync(BlobService blobService);
     public void Validate();
     //  public static abstract Task RetrieveAsync(string rootName, BlobService blobService);
 }

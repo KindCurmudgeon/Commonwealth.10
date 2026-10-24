@@ -1,0 +1,162 @@
+@using System.Diagnostics
+@using System.Runtime.CompilerServices
+@using System.Runtime.InteropServices
+@using System.Text
+@using Commonwealth.Client.Components
+@using Commonwealth.Shared.Common
+@using Commonwealth.Shared.EconomicMgrs
+@using Commonwealth.Shared.EndpointDTOs
+@using Microsoft.AspNetCore.Authorization.Infrastructure
+
+
+
+<ModalBase Title="District Trade" OnClose="Close" Submit="OnSubmit">
+    @if (IsNewTrade)
+    {
+        <select class="form-select" value="@OrderCopy.DistrictName" @onchange="OnDistrictSelected">
+            <!-- 1. The default/null choice uses an empty string value -->
+            <option value="" hidden="@(!string.IsNullOrEmpty(OrderCopy.DistrictName))">--Select a District--</option>
+            @if (OwnedDistricts.Count > 0)
+            {
+                <optgroup label="Owned">
+                    @foreach (string option in OwnedDistricts)
+                    {
+                        <!-- 2. Standard options display their text normally -->
+                        <option value="@option" selected="@(option == OrderCopy.DistrictName)">
+                            @option
+                        </option>
+                    }
+                </optgroup>
+            }
+            @if (ConnectedDistricts.Count > 0)
+            {
+                <optgroup label="Connected">
+                    @foreach (string option in ConnectedDistricts)
+                    {
+                        <!-- 2. Standard options display their text normally -->
+                        <option value="@option" selected="@(option == OrderCopy.DistrictName)">
+                            @option
+                        </option>
+                    }
+                </optgroup>
+            }
+        </select>
+    }
+    else
+    {
+        <div>@($"District: {OrderCopy.DistrictName}")</div>
+    }
+    <br />
+    <div class="form-check">
+        <input class="form-check-input" type="checkbox" id="neededCheck" disabled=@(!TargetSelected)
+               checked="@OrderCopy.SendNeededGoods" @onchange="SendNeededGoodsChanged" />
+        <label class="form-check-label" for="neededCheck">Send Goods as Needed</label>
+    </div>
+
+    @if (OrderCopy.SendNeededGoods is false)
+    {
+        <table class="table table-bordered">
+            <thead>
+                <tr>
+                    @foreach (Asset asset in OrderCopy.Send ?? [])
+                    {
+                        <th>@asset.Name</th>
+                    }
+                </tr>
+            </thead>
+            <tbody>
+                <tr>
+                    @foreach (Asset asset in OrderCopy.Send ?? [])
+                    {
+                        <td>
+                            <input type="number" @bind-value="@asset.Amount" @bind-value:event="oninput" class="form-control" />
+                        </td>
+                    }
+                </tr>
+            </tbody>
+        </table>
+    }
+    <div>@OrderCopy.Summary()</div>
+    <div>@(OrderCopy.Send?.AssetString() ?? "NONE")</div>
+    <div>@debug</div>
+</ModalBase>
+
+
+@code
+{
+    [Parameter] public EventCallback SubmitCallback { get; set; }
+
+    bool IsNewTrade = false;
+    [Parameter] public TradeMgr tradeMgr { get; set; } = default!;
+    TradeOrder OrderCopy { get; set; } = default!;
+    [Parameter] public List<string> OwnedDistricts { get; set; } = default!;
+    [Parameter] public List<string> ConnectedDistricts { get; set; } = default!;
+//    [Parameter] public List<DistrictMgr>? DistrictMgrs { get; set; }
+    [Parameter] public MgrPackage MgrPackage {get;set;} = default!;
+    [Parameter, EditorRequired] public required EconMath EconMath {get;set;}
+    [Parameter] public InfoPackage InfoPackage {get;set;} = default!;
+    [Parameter] public EventCallback CloseCallback { get; set; }
+
+    string debug = "Debug";
+
+    protected override void OnParametersSet()
+    {
+        OrderCopy = tradeMgr.Order.DeepCopy();
+        IsNewTrade = OrderCopy.DistrictName is null;
+    }
+    private bool TargetSelected => !string.IsNullOrEmpty(OrderCopy.DistrictName);
+
+    private void SendNeededGoodsChanged(ChangeEventArgs e)
+    {
+        OrderCopy.SendNeededGoods = (bool)(e.Value ?? false);
+        if (OrderCopy.SendNeededGoods)
+        {
+            debug += "1";
+            DistrictMgr? mgr = MgrPackage.OwnedDistrictMgrs?.Find(d => d.Name == OrderCopy.DistrictName);
+            debug += (mgr is null) ? "mnull; ": "mOK; ";
+                        debug += $"VC{MgrPackage.OwnedVillageMgrs.Count} ";
+            List<Asset>? needed = mgr?.GetDistrictNeed(MgrPackage.OwnedVillageMgrs, EconMath );
+          //  List<Asset>? needed = mgr?.GetDistrictNeed(MgrPackage.VillageMgrs,InfoPackage.EconParms.VillageParms, InfoPackage.EconParms.GoodParms);
+                debug += needed?.AssetString() ?? "No Need";
+            OrderCopy.Send!.MapAssetAmounts(needed);    
+        }
+    }
+
+        @* public List<Asset> GetDistrictNeed(DistrictMgr? mgr, List<VillageMgr> myVillagesHere, List<VillageParm> villageParms)
+    {
+        List<Asset> assets = mgr?.Initial?.DeepCopy() ?? [];
+                    debug += $"B {assets.AssetString()}";
+        assets.ConsumeWithoutLimits(mgr?.FoodMetrics?.AllocatedFoodConsumed);
+        foreach (VillageMgr villageMgr in myVillagesHere)
+        {
+            VillageParm? villageParm = villageParms.Find(p=>p.Name == villageMgr.Identity.Name);
+            int count = villageMgr.Order.Build;
+            debug += villageParm is null ? "Pnull":"POK";
+            debug += $"X:{count} ;";
+            assets.ConsumeWithoutLimits(villageParm?.Activation?.MultiplyBy(count));
+            assets.ConsumeWithoutLimits(villageParm?.Operation?.MultiplyBy(count));
+            assets.ConsumeWithoutLimits(villageParm?.Construction?.MultiplyBy(count));
+        }
+        debug += $"A {assets.AssetString()}";
+        return assets.ExtractNegatives();
+    } *@
+
+    private void OnDistrictSelected(ChangeEventArgs e)
+    {
+        OrderCopy.DistrictName = e.Value?.ToString();
+    }
+
+
+    private void OnSubmit()
+    {
+        tradeMgr.ChangeOrder(OrderCopy);
+        SubmitCallback.InvokeAsync();
+    }
+
+    private void Close()
+    {
+        CloseCallback.InvokeAsync();
+    }
+
+
+}

@@ -1,7 +1,3 @@
-using System.Diagnostics.CodeAnalysis;
-using System.Text.Json.Serialization;
-
-
 namespace Commonwealth.Shared.EndpointDTOs;
 
 public class GamemasterRequest : RequestBase
@@ -10,33 +6,32 @@ public class GamemasterRequest : RequestBase
     public string? GameName { get; set; }
     public GameDTO? GameDTO { get; set; }
     public bool? UseHistory { get; set; }
-    public List<LineupDTO>? LineupDTOs { get; set; } = [];
+
 }
 public enum LineupAction { NONE = 0, Added = 10, ChangePlayer = 99, ToBeRemoved = -99 }
 
-public enum GM_RequestType { NONE = 0, Create = 10, Get = 20, Update = 30, Activate = 40, SeasonUpdate = 50, Remove = 99 }
+public enum GM_RequestType { NONE = 0, Create= 5, GetTemplate=10, Get = 20, Update = 30, Activate = 40, SeasonUpdate = 50, Remove = 99 }
 public class GamemasterResponse : ResponseBase
 {
     public GameDTO? GameDTO { get; set; }
-    public List<LineupDTO>? LineupDTOs { get; set; }
-    public bool? IsGamemaster { get; set; }
-    public List<string>? Friends { get; set; }
+ //   public List<LineupDTO>? LineupDTOs { get; set; }
+ //   public bool? IsGamemaster { get; set; }
+ //   public List<string>? Friends { get; set; }
 }
 
 public class GameDTO
 {
-    public string? GameName { get; set; }
-    public TimeSpan? OrdersPeriod { get; set; }
+    public required string GameName { get; set; }
+    public int OrdersPeriodDays { get; set; }
     public GameState GameState { get; set; }
     public required string Creator { get; set; }
-    public ParmFileInfo? GeogFileInfo { get; set; }
-    public ParmFileInfo? EconFileInfo { get; set; }
-    public ParmFileInfo? InitFileInfo { get; set; }
-    public bool ArchiveGame { get; set; }
-
+    public string? GeogFileName { get; set; }
+    public string? EconFileName { get; set; }
+    public string? InitFileName { get; set; }
     public DateTime? CreationDateTime { get; set; }
     public List<string>? Gamemasters { get; set; }
-    public bool? IsActivated { get; set; }
+    public bool HasGamemasterAuthority {get;set;}
+    public List<LineupDTO>? LineupDTOs { get; set; } = [];
     public string? GameStateString()
     {
         switch (GameState)
@@ -55,14 +50,24 @@ public class GameDTO
         {
             GameName = GameName,
             GameState = GameState,
-            OrdersPeriod = OrdersPeriod,
+            OrdersPeriodDays = OrdersPeriodDays,
             Creator = Creator,
-            GeogFileInfo = GeogFileInfo,
-            EconFileInfo = EconFileInfo,
-            InitFileInfo = InitFileInfo,
+            GeogFileName = GeogFileName,
+            EconFileName = EconFileName,
+            InitFileName = InitFileName,
             CreationDateTime = CreationDateTime,
             Gamemasters = Gamemasters,
-            IsActivated = IsActivated
+            LineupDTOs = LineupDTOs?.Select(l => new LineupDTO()
+            {
+                LineupId = l.LineupId,
+                PlayerName = l.PlayerName,
+                Identity = l.Identity,
+                LineupState = l.LineupState,
+                OrdersState = l.OrdersState,
+                HomeDistrict = l.HomeDistrict,
+                NationName = l.NationName,
+                NewPlayer = l.NewPlayer
+            }).ToList()
         };
     }
 }
@@ -105,7 +110,7 @@ public class LineupDTO
 
 public enum GameState
 {
-    None = 0, Created = 10, Activated = 100, Completed = 999, Archived = 9999
+    None = 0, Created = 10, Activated = 100, Completed = 500, Archived = 600, ToBeRemoved = -99
 }
 public enum LineupState
 {

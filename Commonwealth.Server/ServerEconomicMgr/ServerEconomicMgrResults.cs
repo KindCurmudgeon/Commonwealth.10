@@ -12,61 +12,70 @@ public partial class ServerEconomicMgr
     public void DetermineResults()
     {
         AdjustMarketTradesAsNeeded();
-        HandleTradeSends();
-        HandleTradeReceives();
-        foreach (DistrictMgr dMgr in AllDistrictMgrs) HandleFoodConsumption(dMgr);
-        foreach (DistrictMgr dMgr in AllDistrictMgrs) HandleVillagesHere(dMgr);
+        HandleTrades();
+        foreach (DistrictMgr dMgr in AllDistrictMgrs) dMgr.HandlePopulationConsumption(EconMath);
+        foreach (DistrictMgr dMgr in AllDistrictMgrs) dMgr.HandleVillageTransactions(this, EconMath);
         HandleSpies();
 
-        void HandleTradeSends()
-        {
+        void HandleTrades()
+        { 
             foreach (TradeMgr tradeMgr in AllTradeMgrs)
             {
                 NationMgr? nationMgr = AllNationMgrs.Find(n => n.Identity.NationCode == tradeMgr.Order.SendingNationCode);
-                if (nationMgr is null) continue;
-                HandleTradeSend(tradeMgr, nationMgr);
-            }
+                if (nationMgr is null) continue;  
+                tradeMgr.HandleTransaction(nationMgr, AllNationMgrs, AllDistrictMgrs, AllVillageMgrs, EconMath);
+            }     
         }
-        void HandleTradeReceives()
-        {
-            foreach (TradeMgr tradeMgr in AllTradeMgrs)
-            {
-                NationMgr? nationMgr = AllNationMgrs.Find(n => n.Identity.NationCode == tradeMgr.Order.SendingNationCode);
-                if (nationMgr is null) continue;
-                HandleTradeReceive(tradeMgr, nationMgr);
-            }
-        }
+
+        // void HandleTradeSends()
+        // {
+        //     foreach (TradeMgr tradeMgr in AllTradeMgrs)
+        //     {
+        //         NationMgr? nationMgr = AllNationMgrs.Find(n => n.Identity.NationCode == tradeMgr.Order.SendingNationCode);
+        //         if (nationMgr is null) continue;
+        //         HandleTradeSend(tradeMgr, nationMgr);
+        //     }
+        // }
+        // void HandleTradeReceives()
+        // {
+        //     foreach (TradeMgr tradeMgr in AllTradeMgrs)
+        //     {
+        //         NationMgr? nationMgr = AllNationMgrs.Find(n => n.Identity.NationCode == tradeMgr.Order.SendingNationCode);
+        //         if (nationMgr is null) continue;
+        //         HandleTradeReceive(tradeMgr, nationMgr);
+        //     }
+        // }
         void HandleSpies()
         {
             foreach (SpyMgr spyMgr in AllSpyMgrs)
             {
                 NationMgr? nationMgr = AllNationMgrs.Find(n => n.Identity.NationCode == spyMgr.NationCode);
                 if (nationMgr is null) continue;
-                HandleSpy(spyMgr, nationMgr);
+                spyMgr.HandleTransaction(nationMgr, EconParms.SpyParms, EconMath);
             }
         }
-        void HandleVillagesHere(DistrictMgr districtMgr)
-        {
-            List<VillageMgr> priority = GetPriorties();
-            foreach (VillageMgr mgr in priority) VillageActivation(mgr, districtMgr, GetNationMgr(mgr));
-            foreach (VillageMgr mgr in priority) VillageOperation(mgr, districtMgr, GetNationMgr(mgr));
-            foreach (VillageMgr mgr in priority) VillageConstruction(mgr, districtMgr, GetNationMgr(mgr));
-            foreach (VillageMgr mgr in priority) VillageProduction(mgr, GetNationMgr(mgr));
+        // void HandleVillagesHere(DistrictMgr districtMgr)
+        // {
+        //     List<VillageMgr> priority = GetPriorties();
+        //     foreach (VillageMgr mgr in priority) VillageActivation(mgr, districtMgr, GetNationMgr(mgr));
+        //     foreach (VillageMgr mgr in priority) VillageOperation(mgr, districtMgr, GetNationMgr(mgr));
+        //     foreach (VillageMgr mgr in priority) VillageConstruction(mgr, districtMgr, GetNationMgr(mgr));
+        //     foreach (VillageMgr mgr in priority) VillageProduction(mgr, GetNationMgr(mgr));
 
-            NationMgr GetNationMgr(VillageMgr vMgr) => AllNationMgrs.Find(nm => nm.NationCode == vMgr.Identity.Owner)!;
+        //     NationMgr GetNationMgr(VillageMgr vMgr) => AllNationMgrs.Find(nm => nm.NationCode == vMgr.Identity.Owner)!;
 
-            List<VillageMgr> GetPriorties()
-            {
-                List<VillageMgr> villagesHere = AllVillageMgrs.Here(districtMgr.Name);
-                priority = villagesHere.OwnedBy(districtMgr.Owner ?? 0);
-                priority = priority.OrderByDescending(vm => vm.Order.PremiumWages).ToList();
-                List<VillageMgr> remaining = villagesHere.Except(priority).ToList();
-                remaining = remaining.OrderByDescending(vm => vm.Order.PremiumWages).ToList();
-                priority.AddRange(remaining);
-                return priority;
-            }
+        //     List<VillageMgr> GetPriorties()
+        //     {
+        //         List<VillageMgr> villagesHere = AllVillageMgrs.Here(districtMgr.Name);
+        //         priority = villagesHere.OwnedBy(districtMgr.Owner ?? 0);
+        //         priority = priority.OrderByDescending(vm => vm.Order.PremiumWages).ToList();
+        //         List<VillageMgr> remaining = villagesHere.Except(priority).ToList();
+        //         remaining = remaining.OrderByDescending(vm => vm.Order.PremiumWages).ToList();
+        //         priority.AddRange(remaining);
+        //         return priority;
+        //     }
 
-        }
+        // }
         void AdjustMarketTradesAsNeeded()
         {
             List<TradeMgr> marketTrades = AllTradeMgrs.Where(t => t.Order?.TradeType == TRADETYPE.MARKET).ToList();

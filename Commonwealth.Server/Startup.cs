@@ -1,9 +1,3 @@
-
-
-using Commonwealth.Server.Data;
-using Commonwealth.Server.Utilities;
-using Commonwealth.Shared.EndpointDTOs;
-
 public static class Startup
 {
     public static async Task InitializeServer(this WebApplication app)

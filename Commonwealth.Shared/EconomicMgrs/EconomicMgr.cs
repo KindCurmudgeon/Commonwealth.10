@@ -13,7 +13,6 @@ public partial class EconomicMgr
      public List<SpyMgr> AllSpyMgrs { get; set; } = [];
      public required EconParms EconParms { get; set; }
      public List<MarketPrice> MarketPrices { get; set; } = [];
-     public bool isClient { get; set; } = false;
      [JsonConstructor] public EconomicMgr() { }
      [SetsRequiredMembers] public EconomicMgr(EconParms econParms)
      {

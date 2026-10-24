@@ -47,6 +47,33 @@ public class ApiService
 
         //       return await X.Content.ReadFromJsonAsync<Res>();
     }
+
+    public async Task<GamemasterResponse?> GetGameDTO(string? gameName, string token)
+    {
+        GamemasterRequest request = new()
+        {
+            RequestType = GM_RequestType.Get,
+            GameName = gameName,
+            Token = token
+        };
+        GamemasterResponse? response = await
+            SendRequest<GamemasterRequest, GamemasterResponse>(Endpoints.Gamemaster, request);
+        if (response?.Response.Status is false) return null;
+        return response;
+    }
+    public async Task<bool> SaveGame(GameDTO dto, string token)
+    {
+        GamemasterRequest request = new()
+        {
+            RequestType = GM_RequestType.Update,
+            GameDTO = dto,
+            Token = token
+        };
+        GamemasterResponse? response =
+            await SendRequest<GamemasterRequest, GamemasterResponse>(Endpoints.Gamemaster, request);
+        return response?.Response.Status ?? false;
+    }
 }
+
 
 

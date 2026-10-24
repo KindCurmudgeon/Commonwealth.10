@@ -1,5 +1,4 @@
 using Commonwealth.Server.Data;
-using Commonwealth.Server.Endpoints.ExceptionHandling;
 using Commonwealth.Server.ServerEconomics;
 using Commonwealth.Server.Utilities;
 using Commonwealth.Shared.EndpointDTOs;

@@ -23,12 +23,12 @@
                     }
                 </div>
             </div>
-            <div>
+            @* <div>
                 <span>
                     <InputCheckbox @bind-Value="GameDTO.ArchiveGame" />
                 </span>
                 <span class="ms-2">Archive Game</span>
-            </div>
+            </div> *@
             <div class="row align-items-center">
                 <div class="col-5 text-end">Game State:</div>
                 <div class="col-4">@GameDTO!.GameStateString()</div>
@@ -94,7 +94,7 @@
 }
 
 @code {
-    [Parameter] public EventCallback<bool?> OnCreated { get; set; }
+    [Parameter] public EventCallback<bool?> OnSubmit { get; set; }
 
     private bool IsVisible = false;
     private GameDTO? GameDTO { get; set; }
@@ -109,7 +109,7 @@
     {
         IsNewGame = gameName == null;
         IsEditDisabled = !(isEditable ?? false);
-        if (IsNewGame)
+        @* if (IsNewGame)
         {
             GameDTO = GameDTOFactory.Create(DataService.PlayerProfile!.UserName);
             LineupDTOs = new List<LineupDTO>() { LineupDTOFactory.Create(DataService.PlayerProfile!.UserName) };
@@ -118,33 +118,31 @@
         else
         {
             await GetGameDTO(gameName);
-        }
+        } *@
 
         if (GameDTO is not null)
         {
             if (IsEditDisabled) Title = $"Game: {GameDTO.GameName ?? "TBD"}";
             else Title = IsNewGame ? "Create New Game" : $"Edit Game: {GameDTO.GameName}";
-            OrdersDuration = GameDTO.OrdersPeriod?.Days ?? 7;
             IsVisible = true;
             StateHasChanged();
         }
     }
     async Task Submit()
     {
-        if (GameDTO?.GameName is null) return;
-        GameDTO!.OrdersPeriod = new TimeSpan(OrdersDuration, 0, 0, 0);
+        @* if (GameDTO?.GameName is null) return;
         GamemasterRequest request = new()
         {
             RequestType = IsNewGame ? GM_RequestType.Create : GM_RequestType.Update,
             GameDTO = GameDTO,
-            LineupDTOs = LineupDTOs,
+        //    LineupDTOs = LineupDTOs,
             Token = DataService.Token
         };
         GamemasterResponse? response = await ApiService.SendRequest<GamemasterRequest, GamemasterResponse>(Endpoints.Gamemaster,
 request);
         if (response is null || response.Response.Status is false) return;
         Close();
-        await OnCreated.InvokeAsync(true);
+        await OnSubmit.InvokeAsync(true); *@
     }
 
     void Close()
@@ -211,7 +209,7 @@ request);
             ApiService.SendRequest<GamemasterRequest, GamemasterResponse>(Endpoints.Gamemaster, request);
         if (response?.Response.Status is false) return false;
         GameDTO = response?.GameDTO;
-        LineupDTOs = response?.LineupDTOs ?? [];
+     //   LineupDTOs = response?.LineupDTOs ?? [];
         return true;
     }
 }

@@ -62,7 +62,7 @@ public partial class ServerEconomicMgr
 
         public void Emmigration()
         {
-            if (Amount > Source.Population) Amount = Source.Population ?? 0;
+            if (Amount > Source.Population) Amount = Source.Population;
             Source.Population -= Amount;
             Target.Population += Amount;
         }

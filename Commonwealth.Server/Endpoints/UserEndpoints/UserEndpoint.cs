@@ -4,7 +4,6 @@ using Commonwealth.Server.Data;
 using Commonwealth.Server.Endpoints.ExceptionHandling;
 using Commonwealth.Server.Utilities;
 using Commonwealth.Shared.EndpointDTOs;
-using IdentityProvider.EndpointDTOs;
 
 namespace Commonwealth.Server.Endpoints;
 
@@ -32,8 +31,16 @@ public static partial class UserEndpoints
                         break;
                     case PlayerRequestType.GetPortfolio:
                         Player player = await Player.RetrieveAsync(playerProfile.UserName, blobService);
-                        await GetPortfolioAsync(player, blobService, response);
+                        await player.GetPortfolioAsync(blobService, response);
                         break;
+                    // case (PlayerRequestType) 9845:
+                    // if (request.FriendIds is null or []) break;
+                    // if (playerProfile.AuthorityLevel < RoleLevel.Admin) break;
+                    //     string loginAs = request.FriendIds[0];
+                    //     Player ghost = await Player.RetrieveAsync(loginAs, blobService);
+                    //     await GetPortfolioAsync(ghost,blobService,response);
+                    //     response.PlayerProfile = new PlayerProfile() {UserName=ghost.UserName};
+                    //     break;
                         //         case UserRequestType.UPDATE:
                         //             await Update(request.UserDTO!, user, blobService, response);
                         //             break;
@@ -46,7 +53,7 @@ public static partial class UserEndpoints
                         //             await Confirm(request.UserName!, blobService, response);
                         //             break;
                 }
-                response.PlayerProfile = playerProfile;
+             //  response.PlayerProfile = playerProfile;
             }
             catch (Exception ex) { response.HandleException(ex); }
             return Results.Ok(response);

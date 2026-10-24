@@ -9,6 +9,7 @@ namespace Commonwealth.Client.Services;
 public class SharedDataService
 {
     public PlayerProfile? PlayerProfile { get; private set; } = null;
+    public string? ManagingAs {get; private set;} = null;
     public string? Token { get; private set; } = null;
     public NationIdentity? NationIdentity { get; set; }
     //  public Guid? GameId { get; set; }
@@ -19,6 +20,7 @@ public class SharedDataService
     public void SetPlayerProfile(PlayerProfile? profile)
     {
         PlayerProfile = profile;
+        ManagingAs = null;
     }
     // public bool IsSuccessfulSignin()
     // {
@@ -28,6 +30,10 @@ public class SharedDataService
     public void SetToken(string? token)
     {
         Token = token;
+    }
+    public void SetManagingAs(string? name)
+    {
+        ManagingAs = name;
     }
     public void SetMainLayout(MainLayout layout)
     {

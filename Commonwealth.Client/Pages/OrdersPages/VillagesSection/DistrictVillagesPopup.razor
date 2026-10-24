@@ -42,7 +42,7 @@
         Title = $"{districtMgr.Name} Villages - this Season Projection";
         DistrictMgr = districtMgr;
  //       ForeignVillagesHere = MgrPackage.ForeignVillageMgrs.Here(districtMgr.Name).ToList(); 
-        if (DistrictMgr.Population is null || DistrictMgr.Population <= 0) EmploymentString = null;
+        if (DistrictMgr.Population <= 0) EmploymentString = null;
         else
         {
             // double pcu = 1 - Math.Round(100 * (double)(districtMgr.StaffUsed ?? 0) / (int)DistrictMgr.Population);
@@ -55,7 +55,7 @@
     {
         Title = $"{districtMgr.Name} Villages - Last Season";
         DistrictMgr = districtMgr;
-        if (DistrictMgr.Population is null || DistrictMgr.Population <= 0) EmploymentString = null;
+        if (DistrictMgr.Population <= 0) EmploymentString = null;
         // else
         // {
         //     double pcu = 1 - Math.Round(100 * (double)(DistrictMgr.LastSeasonEconActivity?.StaffUsed ?? 0) / (int)DistrictMgr.Population);

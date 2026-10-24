@@ -36,8 +36,8 @@ public class NationIdentity
         if (other == null) return false;
         return (other.GameName == GameName && other.NationCode == NationCode);
     }
-
 }
+
 public class NationNaming
 {
     public int NationCode { get; set; }

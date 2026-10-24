@@ -1,7 +1,6 @@
 using System.ComponentModel;
 using System.ComponentModel.DataAnnotations;
 using System.Diagnostics.CodeAnalysis;
-using System.Globalization;
 using System.Reflection;
 using System.Text.Json;
 using System.Text.Json.Serialization;
@@ -24,7 +23,7 @@ public static partial class Util
         string copy = source!.ToLower();
         return Regex.Replace(copy, @"\s+", string.Empty);
     }
-    public static string TitleCase(string? source)
+    public static string TitleCase(this string? source)
     {
         if (source is null) return string.Empty;
         if (char.IsUpper(source[0])) return source;
