@@ -44,7 +44,11 @@ public partial class NamingOptions
                 new NationNameOption("Gamma", "Gamanian"),
                 new NationNameOption("Delta", "Deltanian"),
                 new NationNameOption("Epsilon", "Epsilonian"),
-                new NationNameOption("Phi", "Phinian")
+                new NationNameOption("Zeta", "Zetian"),
+                new NationNameOption("Eta", "Etian"),
+                new NationNameOption("Theta", "Thetian"),
+                new NationNameOption("Iota", "Iotian"),
+                new NationNameOption("Kappa", "Kappian")
             };
         public static List<string> Governments = new List<string>()
         {

@@ -21,23 +21,22 @@ public static partial class GamemasterEndpoints
                 switch (request.RequestType)
                 {
                     case GM_RequestType.Create:
-                        await CreateGameResponseAsync(request.GameDTO!, requestor, blobService, response);
+                        await CreateGameAsync(request.GameDTO!, requestor, blobService, response);
                         break;
                     case GM_RequestType.Update:
-                        await UpdateAsync(request.GameDTO!, requestor, blobService, response);
+                        await GameUpdaterAsync(request.GameDTO!, requestor, blobService, response);
                         break;
                     case GM_RequestType.Activate:
-                        bool prescribedNations = configuration.GetValue<bool>("GameDevelopment:PrescribedNationAssignments");
-                        await ActivateAsync(request.GameName!, requestor, prescribedNations, blobService, response);
+                        await ActivateGameAsync(request.GameName!, requestor, configuration, blobService, response);
                         break;
                     case GM_RequestType.SeasonUpdate:
-                        await SeasonUpdateAsync(request.GameName!, requestor, request.UseHistory, blobService, response);
+                        await UpdateSeasonAsync(request.GameName!, requestor, request.UseHistory, blobService, response);
                         break;
                     case GM_RequestType.GetTemplate:
-                        GetTemplateResponse(requestor.UserName, response);
+                        GetGameTemplate(requestor.UserName, response);
                         break;
                     case GM_RequestType.Get:
-                        await GetGameResponseAsync(request.GameName!, requestor, blobService, response);
+                        await GetGameAsync(request.GameName!, requestor, blobService, response);
                         break;
                     case GM_RequestType.Remove:
                         await RemoveGameAsync(request.GameName!, requestor, blobService, response);

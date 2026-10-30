@@ -18,7 +18,7 @@ public class NationResponse : ResponseBase
     public NationNaming? Naming { get; set; }
     public string? HomeDistrict { get; set; }
     public List<string>? AvailableHomes { get; set; }
-    public bool? IsGameActivated { get; set; }
+    public bool? HomeChangeLocked { get; set; }
 }
 public class NationIdentity
 {

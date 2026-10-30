@@ -11,8 +11,7 @@ public static partial class GamemasterEndpoints
     {
 
         GameSetup gameSetup = await GameSetup.RetrieveAsync(gameName, blobService);
-        if (gameSetup.Creator != requestor.UserName && requestor.AuthorityLevel < RoleLevel.Admin)
-            throw new AppException(ExceptionType.Auth, AuthFailType.UserNotAuthorized, requestor.UserName);
+        gameSetup.ConfirmRemovalAuthority(requestor);
         await GameFactory.Remove(gameSetup, blobService);
         response.AddMessage($"Game '{gameName}' removed!");
     }

@@ -1,189 +1,90 @@
-﻿@using Commonwealth.Client.Services
-@using Commonwealth.Shared.EndpointDTOs
 @using Commonwealth.Client.Components
+@using Commonwealth.Client.Services
+@using Commonwealth.Shared.EndpointDTOs
+@inject SharedDataService DataService;
 
 @namespace Commonwealth.Client.Pages
-@inject SharedDataService DataService;
-@inject ApiService ApiService;
 
 @if (IsVisible)
 {
-    <ModalBase Title="@Title" OnClose="@Close" SubmitAsync="@Submit" Size="modal-xl">
-        <fieldset disabled="@IsEditDisabled">
-            <div class="row align-items-center">
-                <ldiv class="col-5 text-end">Game Name:</ldiv>
-                <div class="col-4">
-                    @if (IsNewGame is true)
-                    {
-                        <input type="text" @bind-value="GameDTO!.GameName" class="form-control" />
-                    }
-                    else
-                    {
-                        <div>@GameDTO!.GameName</div>
-                    }
-                </div>
-            </div>
-            @* <div>
-                <span>
-                    <InputCheckbox @bind-Value="GameDTO.ArchiveGame" />
-                </span>
-                <span class="ms-2">Archive Game</span>
-            </div> *@
-            <div class="row align-items-center">
-                <div class="col-5 text-end">Game State:</div>
-                <div class="col-4">@GameDTO!.GameStateString()</div>
-            </div>
+    <ModalBase Title="@Title" OnClose="@Close" SubmitAsync="@HandleSubmit">
+        <!-- Game Name Input -->
+        <div class="mb-3">
+            <label for="gameName" class="form-label font-weight-bold">Game Name:</label>
+            <InputText id="gameName" class="form-control" @bind-Value="GameDTO.GameName" placeholder="Enter game name"
+                       disabled="@(!IsNewGame)" />
+        </div>
 
-            <div class="row align-items-center">
-                <div class="col-5 text-end">Nation Count:</div>
-                <div class="col-4">@LineupDTOs!.Count</div>
-            </div>
+        <!-- Order Period Days Input -->
+        <div class="mb-3">
+            <label for="periodDays" class="form-label font-weight-bold">Order Period (Days):</label>
+            <InputNumber id="periodDays" class="form-control" @bind-Value="GameDTO.OrdersPeriodDays" min="0"
+                         disabled=@IsEditDisabled/>
+        </div>
 
-            <div class="row align-items-center">
-                <div class="col-5 text-end">Turn Period (Days):</div>
-                @if (IsEditDisabled)
-                {
-                    <div class="col-3">@OrdersDuration</div>
-                }
-                else
-                {
-                    <div class="col-3">
-                        <input type="number" class="form-control text-end" @bind-value="OrdersDuration" />
-                    </div>
-                }
-            </div>
-            <br />
-
-            <div>
-                <span class="fw-bold">Lineup:</span>
-                <span class="ms-3"> (Player / Nation Name / Home District)</span>
-            </div>
-            <hr>
-            <ol>
-                @foreach (LineupDTO dto in LineupDTOs!)
-                {
-                    <li>
-                        <span>@($"{dto.PlayerName} / {dto.NationName ?? "tbd"} / {dto.HomeDistrict ?? "tbd"}  - {dto.StateString()}")</span>
-                        @if (IsEditDisabled == false)
-                        {
-                            <span class="ms-3">[</span>
-                            <span class="clicktext text-danger" @onclick="(() => RemovePlayer(dto))">Remove</span>
-                            <span>]</span>
-                            @if (GameDTO.GameState == GameState.Activated)
-                            {
-                                <span class="ms-2">[</span>
-                                <span class="clicktext text-primary ms-1" @onclick="(() => ReassignClick(dto))">Reassign</span>
-                                <span>]</span>
-                            }
-                        }
-                    </li>
-                }
-            </ol>
-            @if (IsEditDisabled is false)
+        <hr>
+        <ol>
+            @foreach (LineupDTO dto in LineupDTOs!)
             {
-                <span>
-                    <input type="text" @bind-value="NewPlayerName" />
-                </span>
-                <span class="clicktext ms-3" onclick="@AddPlayer">Add Player Nation</span>
+                <li>
+                    <span>@($"{dto.PlayerName} / {dto.NationName ?? "tbd"} / {dto.HomeDistrict ?? "tbd"}  - {dto.StateString()}")</span>
+                    @if (IsEditDisabled == false)
+                    {
+                        <span class="ms-3">[</span>
+                        <span class="clicktext text-danger" @onclick="(() => RemovePlayer(dto))">Remove</span>
+                        <span>]</span>
+                        @if (GameDTO.GameState == GameState.Activated)
+                        {
+                            <span class="ms-2">[</span>
+                            <span class="clicktext text-primary ms-1" @onclick="(() => ReassignClick(dto))">Reassign</span>
+                            <span>]</span>
+                        }
+                    }
+                </li>
             }
+        </ol>
+        @if (IsEditDisabled is false)
+        {
+            <span>
+                <input type="text" @bind-value="NewPlayerName" />
+            </span>
+            <span class="clicktext ms-3" onclick="@AddPlayer">Add Player Nation</span>
+        }
 
-            <hr style="height:4px;color:black; opacity:100">
+        <hr style="height:4px;color:black; opacity:100">
 
-        </fieldset>
+        <!-- Actions -->
+        <div class="d-flex gap-2">
+            <button type="submit" class="btn btn-primary">Save</button>
+        </div>
     </ModalBase>
 }
-
 @code {
-    [Parameter] public EventCallback<bool?> OnSubmit { get; set; }
+    [Parameter] [EditorRequired] public EventCallback<GameDTO> OnSubmit { get; set; }
+    private GameDTO GameDTO { get; set; } = default!;
+    List<LineupDTO>? LineupDTOs { get; set; }
+    private bool IsVisible { get; set; } = false;
+    private bool IsNewGame { get; set; } = false;
+    private bool IsEditDisabled { get; set; } = false;
+    private string Title { get; set; } = string.Empty;
+    private string? NewPlayerName { get; set; } = null;
 
-    private bool IsVisible = false;
-    private GameDTO? GameDTO { get; set; }
-    private List<LineupDTO>? LineupDTOs { get; set; }
-    private bool IsNewGame { get; set; }
-    private string Title { get; set; } = default!;
-    private bool IsEditDisabled { get; set; }
-    private int OrdersDuration { get; set; }
-    private string? NewPlayerName { get; set; }
-
-    public async Task Show(string? gameName, bool? isEditable = null)
+    public async Task Show(GameDTO gameDTO, bool isNewGame, bool? isEditable = null)
     {
-        IsNewGame = gameName == null;
+        GameDTO = gameDTO.DeepCopy();
+        LineupDTOs = GameDTO.LineupDTOs;
+        IsNewGame = isNewGame;
         IsEditDisabled = !(isEditable ?? false);
-        @* if (IsNewGame)
-        {
-            GameDTO = GameDTOFactory.Create(DataService.PlayerProfile!.UserName);
-            LineupDTOs = new List<LineupDTO>() { LineupDTOFactory.Create(DataService.PlayerProfile!.UserName) };
-            GameDTO.GameName = Utilities.GetRandomGameName();
-        }
-        else
-        {
-            await GetGameDTO(gameName);
-        } *@
-
-        if (GameDTO is not null)
-        {
-            if (IsEditDisabled) Title = $"Game: {GameDTO.GameName ?? "TBD"}";
-            else Title = IsNewGame ? "Create New Game" : $"Edit Game: {GameDTO.GameName}";
-            IsVisible = true;
-            StateHasChanged();
-        }
-    }
-    async Task Submit()
-    {
-        @* if (GameDTO?.GameName is null) return;
-        GamemasterRequest request = new()
-        {
-            RequestType = IsNewGame ? GM_RequestType.Create : GM_RequestType.Update,
-            GameDTO = GameDTO,
-        //    LineupDTOs = LineupDTOs,
-            Token = DataService.Token
-        };
-        GamemasterResponse? response = await ApiService.SendRequest<GamemasterRequest, GamemasterResponse>(Endpoints.Gamemaster,
-request);
-        if (response is null || response.Response.Status is false) return;
-        Close();
-        await OnSubmit.InvokeAsync(true); *@
-    }
-
-    void Close()
-    {
-        IsVisible = false;
+        Title = IsNewGame ? "Create New Game" : $"Edit Game: {GameDTO.GameName}";
+        IsVisible = true;
         StateHasChanged();
     }
-    // void ReassignClick(LineupDTO dto)
-    // {
-    // ReassignCode = dto.Identity.NationCode;
-    // AddPlayerClick();
-    // }
-    async Task AddPlayer()
+    void AddPlayer()
     {
         if (String.IsNullOrEmpty(NewPlayerName)) return;
         LineupDTO dto = LineupDTOFactory.Create(NewPlayerName);
         NewPlayerName = null;
         LineupDTOs!.Add(dto);
-    }
-
-    @* async Task<PlayerDTO?> ConfirmUser(string userName)
-    {
-        PlayerRequest request = new PlayerRequest()
-        {
-            RequestType = PlayerRequestType.
-            UserName = userName,
-            Token = DataService.Token
-        };
-        PlayerResponse? response = await ApiService.SendRequest<PlayerRequest, PlayerResponse>(Endpoints.User, request);
-        if (response?.Response.Status is null || response.Response.Status is false) return null;
-        return response.PlayerDTO;
-    } *@
-    async Task ReassignClick(LineupDTO dto)
-    {
-        @* if (String.IsNullOrEmpty(PlayerId)) return;
-        if (dto.UserName.Equals(PlayerId, StringComparison.OrdinalIgnoreCase)) return;
-        string? confirmedId = await ConfirmUser(PlayerId);
-        if (confirmedId is null) return;
-        dto.OrdersState = OrdersState.Replaced;
-        dto.NewUser = confirmedId;
-        PlayerId = null; *@
     }
     void RemovePlayer(LineupDTO dto)
     {
@@ -193,23 +94,25 @@ request);
         }
         else
         {
-            // dto.LineupState = LineupState.ToBeRemoved;
             dto.OrdersState = OrdersState.Remove;
         }
     }
-    async Task<bool> GetGameDTO(string? gameName)
+    async Task ReassignClick(LineupDTO dto)
     {
-        GamemasterRequest request = new()
-        {
-            RequestType = GM_RequestType.Get,
-            GameName = gameName,
-            Token = DataService.Token
-        };
-        GamemasterResponse? response = await
-            ApiService.SendRequest<GamemasterRequest, GamemasterResponse>(Endpoints.Gamemaster, request);
-        if (response?.Response.Status is false) return false;
-        GameDTO = response?.GameDTO;
-     //   LineupDTOs = response?.LineupDTOs ?? [];
-        return true;
+        if (String.IsNullOrEmpty(NewPlayerName)) return;
+        if (dto.PlayerName.Equals(NewPlayerName, StringComparison.OrdinalIgnoreCase)) return;
+        dto.OrdersState = OrdersState.Replaced;
+        dto.NewPlayer = NewPlayerName;
+        NewPlayerName = null;
+    }
+    
+    async Task HandleSubmit()
+    {
+        await OnSubmit.InvokeAsync(GameDTO);
+    }
+    public void Close()
+    {
+        IsVisible = false;
+        StateHasChanged();
     }
 }

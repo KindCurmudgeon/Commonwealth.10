@@ -1,3 +1,4 @@
+using System.Reflection.Metadata.Ecma335;
 using Commonwealth.Server.Endpoints.ExceptionHandling;
 using Commonwealth.Server.Parameters;
 using Commonwealth.Server.Utilities;
@@ -21,6 +22,12 @@ public partial class Nation : IBlobObject
         // NationReport.AddItem($"<b><u>Owned Districts</u></b>: {home?.Name ?? "None"}");
         // EconActivity econActivity = new EconActivity(GoodsAvailable);
         // NationReport.AddTitledList("<b><u>Economics Summary</u></b>:", econActivity.SummarizeEcon());
+    }
+    public bool UpdateHomeDistrict(string? newDistrict)
+    {
+        if (newDistrict is null) return false;
+        HomeDistrict = newDistrict;
+        return true;
     }
     // public void CreateReport(Game game)
     // {
@@ -98,6 +105,28 @@ public partial class Nation : IBlobObject
         }
         return netFood;
     }
+    public bool UpdateHome(string newHome)
+    {
+        if (newHome is null) return false;
+        HomeDistrict = newHome;
+        return true;
+    }
+    public bool UpdateNaming(NationNaming? newNaming)
+    {
+        if (newNaming is null) return false;
+        Naming.Name = newNaming.Name;
+        Naming.Possessive = newNaming.Possessive;
+        Naming.LeaderTitle = newNaming.LeaderTitle;
+        Naming.Government = newNaming.Government;
+        return true;
+    }
+    public bool UpdateAcceptance(bool isAccepted)
+    {
+        LineupState before = LineupState;
+        LineupState = isAccepted ? LineupState.Accepted : LineupState.Regrets;
+        if (LineupState == before) return false;
+        return true;
+    }
 }
 public static class NationExtensions
 {
@@ -114,5 +143,6 @@ public static class NationExtensions
         }
         return villages;
     }
+
 
 }

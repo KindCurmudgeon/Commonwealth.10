@@ -32,12 +32,11 @@ else
                 <thead>
                     <tr class="bg-light">
                         <th>Nation</th>
-                        <th class="fs-7">Game</th>
+                        <th>Game</th>
                     </tr>
                 </thead>
                 @foreach (GameSummary gameSummary in Summaries)
                 {
-                    string gmClick = gameSummary.HasGamemasterPriviledge ? "clicktext" : "";
                     NationSummaryDTO? nationSummary = gameSummary.NationSummary;
                     <tbody>
                         <tr>
@@ -92,56 +91,7 @@ else
                                 </div>
                             </td>
                             <td>
-                                <div class="d-flex justify-content-between gap-5 fs-7">
-                                    <div>
-                                        <span class="clicktext fw-bold ms-1" @onclick="(() => GameLeftClick(gameSummary))" @oncontextmenu:preventDefault="true"
-                                              @oncontextmenu="(() => GameRightClick(gameSummary))">@gameSummary.GameName</span>
-                                        @if (gameSummary.GameState == GameState.Activated)
-                                        {
-                                            <span class="ms-2">@gameSummary.GameDate?.ToString()</span>
-                                        }
-                                    </div>
-                                    @if (gameSummary.IsGamemaster)
-                                    {
-                                        <span class="clicktext text-danger" @onclick="@(() => OnArchivalClick(gameSummary))">Remove</span>
-                                    }
-                                </div>
-                                <div class="fs-7">
-                                    @{
-                                        int? waitingCount = gameSummary.WaitingCount;
-                                    }
-
-                                    @if (gameSummary.GameState == GameState.Created)
-                                    {
-                                        <span class="ps-1">Forming:</span>
-                                        switch (waitingCount)
-                                        {
-                                            case null:
-                                                <span>No Nations </span>
-                                                break;
-                                            case 0:
-                                                <span class="text-success ps-2 @gmClick" onclick="@(() => Activate(gameSummary))">Ready to Activate</span>
-                                                break;
-                                            default:
-                                                <span class="ps-2">@($"Awaiting Acceptance from {"player".Pluralize((int)waitingCount!)}.")</span>
-                                                break;
-                                        }
-                                    }
-
-                                    @if (gameSummary.GameState == GameState.Activated)
-                                    {
-                                        <span class="ps-1">Active:</span>
-                                        @if (waitingCount == 0)
-                                        {
-                                            <span class="ps-2 text-success @gmClick" onclick="@(() => Advance(gameSummary))">Ready to Advance</span>
-                                        }
-                                        else
-                                        {
-                                            <span class="ps-2">@($"Awaiting orders from {"nation".Pluralize(waitingCount ?? 0)}.")</span>
-                                        }
-                                    }
-
-                                </div>
+                                <GameColumn  Summary="gameSummary" Refresh="RefreshAsync"/>
                             </td>
                         </tr>
                     </tbody>
@@ -155,9 +105,6 @@ else
     <hr style="height:4px;color:black; opacity:100">
 <div>@debugString</div>
     <NationEditPopup @ref="NationEditRef" />
-    <GameEditPopup2 @ref="GameEditPopupRef" OnSubmit="SaveGame" />
-    @* <UserPopup @ref="UserPopupRef" OnSubmit="OnUserSubmit" /> *@
-    <ConfirmPopup @ref=ConfirmPopupRef CallbackAsync="ConfirmCallback" TextTrue="Remove" TextFalse="Cancel"></ConfirmPopup>
 }
 @code
 {
@@ -166,9 +113,10 @@ else
     private List<GameSummary> Summaries { get; set; } = default!;
 
     private NationEditPopup NationEditRef = new();
-    private GameEditPopup2 GameEditPopupRef = new();
+    private GameEditPopup GameEditPopupRef = new();
     private ConfirmPopup ConfirmPopupRef = new();
     private UserPopup UserPopupRef = new();
+    List<string> GMoptions = [];
     private string? debugString;
 
     protected override async Task OnInitializedAsync()
@@ -193,24 +141,8 @@ else
             if (forceStateChange is true) StateHasChanged();
         }
     }
-    private void OnArchivalClick(GameSummary dto)
-    {
-        ConfirmPopupRef.Show($"Are you sure you want to remove {dto.GameName}", dto);
-    }
-    private async Task ConfirmCallback(bool disposition, object dto)
-    {
-        if (disposition == false) return;
-        GamemasterRequest request = new()
-        {
-            RequestType = GM_RequestType.Remove,
-            GameName = ((GameSummary)dto).GameName,
-            Token = DataService.Token
-        };
-        GamemasterResponse? response =
-            await ApiService.SendRequest<GamemasterRequest, GamemasterResponse>(Endpoints.Gamemaster, request);
-        if (response?.Response.Status is true) await RefreshAsync(true);
 
-    }
+
     private string GameResponsibility(GameSummary dto)
     {
         if (dto.IsCreator) return "(C/GM)";
@@ -218,36 +150,6 @@ else
         return "";
     }
 
-
-    private async Task GameLeftClick(GameSummary gameInfo)
-    {
-        //   if ((bool)gameInfo.IsCreator! || (bool)gameInfo.IsGamemaster!) GamemasterOptionsRef.Show(gameInfo);
-        //   else await GameEditPopupRef.Show(gameInfo.GameName, false);
-        if (gameInfo.IsCreator || gameInfo.IsGamemaster is true)
-        {
-            GamemasterResponse? response = await ApiService.GetGameDTO(gameInfo.GameName!, DataService.Token!);
-            if (response is null) return;
-            await GameEditPopupRef.Show(response.GameDTO!, false, false);
-        }
-    }
-    private async Task GameRightClick(GameSummary gameInfo)
-    {
-        if (gameInfo.IsCreator is false && gameInfo.IsGamemaster is false) return;
-        GamemasterResponse? response = await ApiService.GetGameDTO(gameInfo.GameName!, DataService.Token!);
-        if (response is null) return;
-        await GameEditPopupRef.Show(response.GameDTO!, false, true);
-    }
-
-    private async Task SaveGame(GameDTO dto)
-    {
-            GamemasterRequest request = new() {
-                RequestType = (dto.GameState == GameState.None) ? GM_RequestType.Create: GM_RequestType.Update,
-                GameDTO = dto, 
-                Token = DataService.Token};
-            await SendRequest(request);
-            GameEditPopupRef.Close();
-            return;
-    }
     private void NationLeftClick(GameSummary dto)
     {
         if (dto.GameState == GameState.Activated)

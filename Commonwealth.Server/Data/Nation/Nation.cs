@@ -12,8 +12,8 @@ public partial class Nation : IBlobObject
   public Guid Id { get; set; }
   public required NationIdentity Identity { get; set; }
   public required string PlayerName { get; set; }
-  public required NationNaming Naming { get; set; }
-  public string? HomeDistrict { get; set; }
+  public required NationNaming Naming { get; init; }
+  public string? HomeDistrict { get; private set; }
   public LineupState LineupState { get; set; }
   public int SeasonCount { get; set; }
   public OrdersState OrdersState { get; set; }
@@ -21,8 +21,6 @@ public partial class Nation : IBlobObject
   public List<Spy>? Spies { get; set; }
   public List<Trade>? Trades { get; set; }
   public List<Asset>? GoodsAvailable { get; set; }
-
-  public int Currency { get; set; }
   public required int Population { get; set; }
   public Report? NationReport { get; set; }
 

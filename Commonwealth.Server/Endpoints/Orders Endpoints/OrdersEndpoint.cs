@@ -21,7 +21,7 @@ public static partial class OrdersEndpoints
                 ValidateRequest();
                 PlayerProfile requestor = Authorization.ExtractPlayerProfilefromToken(request.Token);
                 Nation nation = await Nation.RetrieveAsync(request.Identity!, blobService);
-                nation.ConfirmPlayerAllowed(requestor); 
+                nation.ConfirmPlayerAllowed(requestor);
 
                 switch (request.RequestType)
                 {
@@ -29,12 +29,12 @@ public static partial class OrdersEndpoints
                         await GetOrdersAsync(nation, blobService, response);
                         break;
                     case OrdersRequestType.UPDATE:
-                        logger.LogInformation("Orders Update Request from {username} for {gamename}:{nationname}",
-                            requestor.UserName, nation.Identity.GameName, nation.Identity.NationCode);
+                        // logger.LogInformation("Orders Update Request from {username} for {gamename}:{nationname}",
+                        //     requestor.UserName, nation.Identity.GameName, nation.Identity.NationCode);
                         await UpdateOrdersAsync(request, nation, blobService, response);
                         break;
                     default:
-                        logger.LogInformation("Unknown Orders Request Type from {username}", requestor.UserName);
+                      //  logger.LogInformation("Unknown Orders Request Type from {username}", requestor.UserName);
                         break;
                 }
             }

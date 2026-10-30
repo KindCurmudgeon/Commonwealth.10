@@ -4,48 +4,51 @@ namespace Commonwealth.Server.Data;
 
 public partial class Player
 {
-//     public static async Task<Player> GetOrCreatePlayer(string userName, BlobService blobService, PlayerResponse response)
-//     {
-//         Player? player = await Player.TryRetrieveAsync(userName, blobService);
-//         if (player is null)
-//           {
-//                player = new Player(userName);
-//               await player.SaveAsync(blobService);
-//                response.AddMessage($"We bid you a fine welcome, {userName}!!");
-//           }
-//         return player;
-//     }
-
      public void AddAsCreator(string gameName)
      {
-          _games.Add(gameName);
+          _games.Add(new GameParticpation(gameName) { IsCreator = true });
      }
-     public void RemoveAsNation(GameSetup setup, List<Nation> nations)
+     public void AddAsNation(string gameName, int nationCode)
      {
-          // Remove if not creator, gamemaster or playing only one nation
-          if (setup.Creator == setup.GameName) return;
-          if (setup.Gamemasters.Contains(setup.GameName)) return;
-          int nationCount = nations.Select(n => n.PlayerName == UserName).Count();
-          if (nationCount > 1) return;
-          _games.Remove(setup.GameName);
-     }
-     public void RemoveAsGamemaster(string gameName, List<Nation> nations)
-     {
-          // Remove if not a nation;
-          int nationCount = nations.Select(n => n.PlayerName == UserName).Count();
-          if (nationCount > 0) return;
-          _games.Remove(gameName);
-     }
-     public void RemoveGame(string gameName)
-     {
-          _games.Remove(gameName);
-     }
-     public void AddAsNation(string gameName)
-     {
-          _games.AddIfNotDuplicate(gameName);
+          GameParticpation? match = _games.Find(g => g.GameName == gameName);
+          if (match is null)
+          {
+               match = new GameParticpation(gameName);
+          }
+          match.NationCodes.Add(nationCode);
      }
      public void AddAsGamemaster(string gameName)
      {
-          _games.AddIfNotDuplicate(gameName);
+          GameParticpation? match = _games.Find(g => g.GameName == gameName);
+          if (match is null)
+          {
+               match = new GameParticpation(gameName);
+          }
+          match.IsGamemaster = true;
      }
+     public void RemoveAsNation(string gameName, int nationCode)
+     {
+          GameParticpation? match = _games.Find(g => g.GameName == gameName);
+          if (match is null) return;
+          match.NationCodes.Remove(nationCode);
+          RemoveIfNoLongerParticipating(match);
+     }
+     public void RemoveAsGamemaster(string gameName)
+     {
+          GameParticpation? match = _games.Find(g => g.GameName == gameName);
+          if (match is null) return;
+          match.IsGamemaster = false;
+          RemoveIfNoLongerParticipating(match);
+     }
+     public void RemoveGameRegardless(string gameName)
+     {
+          _games.RemoveAll(g => g.GameName == gameName);
+     }
+     private void RemoveIfNoLongerParticipating(GameParticpation participation)
+     {
+          if (participation.IsCreator || participation.IsGamemaster) return;
+          if (participation.NationCodes.Count > 0) return;
+          _games.Remove(participation);
+     }
+
 }

@@ -35,7 +35,7 @@
         <li>@item</li>
     }
 </ul>
-<GameEditPopup @ref="GameEditPopupRef"  />
+<GameEditPopup @ref="GameEditPopupRef" OnSubmit="EditSubmit" />
 
 
 @* <div class="clicktext" @onclick="(()=> SetAction(Actions.GetGames))">Get Games</div>
@@ -126,10 +126,14 @@
     string? GameName;
     GameEditPopup? GameEditPopupRef;
 
+    public void EditSubmit()
+    {
+        
+    }
     private async Task EditGame()
     {
         if (string.IsNullOrEmpty(GameName)) return;
-        GameEditPopupRef?.Show(GameName, true); 
+        @* GameEditPopupRef?.Show(GameName, true);  *@
     }
     //  private async Task OnGameEditPopupClose(bool? isCreated)
     //  {

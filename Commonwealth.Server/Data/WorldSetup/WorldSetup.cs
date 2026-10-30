@@ -10,6 +10,11 @@ public partial class WorldSetup : IBlobObject
      public required string GameName { get; set; }
      public required List<DistrictSetup> Districts { get; set; }
      [JsonConstructor] public WorldSetup() { }
+
+    internal static async Task<WorldSetup> RetrieveAsync(string gameName, object blobService)
+    {
+        throw new NotImplementedException();
+    }
 }
 
 public partial class WorldSetup: IBlobObject

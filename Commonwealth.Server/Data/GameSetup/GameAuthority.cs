@@ -7,25 +7,36 @@ public class GameAuthority
      public List<string> Gamemasters { get; set; } = [];
      public required string Creator { get; set; }
 
-     public bool HasGamemasterAuthority(PlayerProfile player)
+     public bool HasGamemasterAuthority(PlayerProfile profile)
      {
-          if (Creator == player.UserName) return true;
-          if (Gamemasters.Exists(g => g == player.UserName)) return true;
-          if (player.AuthorityLevel >= RoleLevel.Admin) return true;
+          if (Creator == profile.UserName) return true;
+          if (Gamemasters.Exists(g => g == profile.UserName)) return true;
+          if (profile.AuthorityLevel >= RoleLevel.Admin) return true;
           return false;
      }
-     public void ConfirmGamemasterAuthority(PlayerProfile player)
+     public void ConfirmGamemasterAuthority(PlayerProfile profile)
      {
-          if (HasGamemasterAuthority(player) is false)
-               throw new AppException(ExceptionType.Auth, AuthFailType.UserNotAuthorized, player.UserName);
+          if (HasGamemasterAuthority(profile) is false)
+               throw new AppException(ExceptionType.Auth, AuthFailType.UserNotAuthorized, profile.UserName);
      }
-     public void ConfirmGameVisibilityAuthority(PlayerProfile player, List<Nation> nations)
+     public bool HasRemovalAuthority(PlayerProfile profile)
+     {
+          if (Creator == profile.UserName) return true;
+          if (profile.AuthorityLevel >= RoleLevel.Admin) return true;
+          return false;
+     }
+     public void ConfirmRemovalAuthority(PlayerProfile profile)
+     {
+          if (HasRemovalAuthority(profile) is false)
+               throw new AppException(ExceptionType.Auth, AuthFailType.UserNotAuthorized, profile.UserName);
+     }
+     public void ConfirmGameVisibilityAuthority(PlayerProfile profile, List<Nation> nations)
      {
           foreach (Nation nation in nations)
           {
-               if (nation.PlayerName == player.UserName) return;
+               if (nation.PlayerName == profile.UserName) return;
           }
-          ConfirmGamemasterAuthority(player);
+          ConfirmGamemasterAuthority(profile);
      }
 
 }

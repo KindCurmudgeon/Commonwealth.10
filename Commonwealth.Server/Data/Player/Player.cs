@@ -7,9 +7,9 @@ public partial class Player
 {
     public required string UserName { get; set; }
     [JsonInclude]
-    private List<string> _games = [];
+    private List<GameParticpation> _games = [];
     [JsonIgnore]
-    public IReadOnlyList<string> Games => _games.AsReadOnly();
+    public IReadOnlyList<GameParticpation> Games => _games.AsReadOnly();
     public List<string> Friends { get; set; } = [];
     [JsonConstructor] public Player() { }
     [SetsRequiredMembers] public Player(string userName) : this()
@@ -17,6 +17,15 @@ public partial class Player
         UserName = userName;
     }
 
+}
+public partial class GameParticpation
+{
+    public required string GameName {get;set;}
+    public bool IsGamemaster {get;set;}
+    public bool IsCreator {get;set;}
+    public List<int> NationCodes {get;set;} = [];
+    [JsonConstructor] public GameParticpation() {}
+    [SetsRequiredMembers] public GameParticpation(string gameName) {GameName = gameName;}
 }
 
 

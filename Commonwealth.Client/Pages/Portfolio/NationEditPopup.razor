@@ -82,7 +82,7 @@
             Identity = response.Identity!;
             AvailableHomes = response.AvailableHomes;
             HomeDistrict = response.HomeDistrict ?? "Random";
-            IsGameActivated = response.IsGameActivated;
+            IsGameActivated = response.HomeChangeLocked;
             IsVisible = true;
             StateHasChanged();
         }

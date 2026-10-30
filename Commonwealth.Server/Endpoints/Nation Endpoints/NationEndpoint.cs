@@ -23,13 +23,11 @@ public static partial class NationEndpoints
                 switch (request.RequestType)
                 {
                     case NationRequestType.Get:
-                        WorldSetup worldSetup = await WorldSetup.RetrieveAsync(request.Identity.GameName, blobService);
-                        GameStatus gameStatus = await GameStatus.RetrieveAsync(request.Identity.GameName, blobService);
-                        await ProcessGet(nation, worldSetup, gameStatus, blobService, response);
+                        await GetNationAsync(nation, blobService, response);
                         break;
                     case NationRequestType.Update:
                     case NationRequestType.AcceptReject:
-                        await ProcessUpdate(nation, request, blobService, response);
+                        await NationUpdateAsync(nation, request, blobService, response);
                         break;
                     case NationRequestType.Resign:
                         throw new AppException(ExceptionType.Endpoint, EndpointFailType.NotImplemented, request.RequestType.ToString());

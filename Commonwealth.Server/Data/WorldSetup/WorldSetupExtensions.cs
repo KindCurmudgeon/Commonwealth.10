@@ -22,12 +22,9 @@ public partial class WorldSetup : IBlobObject
           }
           return connections;
      }
-     public List<string> GatherAvailableHomes(List<Nation> nations)
+     public List<string> GatherDistrictNames()
      {
-          List<string> available = Districts.Select(r => r.Name).ToList();
-          List<string> taken = nations.Where(l => l.HomeDistrict is not null).Select(l => l.HomeDistrict!).ToList();
-          foreach (string name in taken) available.Remove(name);
-          return available;
+          return Districts.Select(r => r.Name).ToList();
      }
 
 }

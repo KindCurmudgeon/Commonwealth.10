@@ -19,17 +19,20 @@ public class PlayerResponse : ResponseBase
 
 public class GameSummary
 {
-    public string? GameName { get; set; }
-    public GameState? GameState { get; set; }
+    public required string GameName { get; set; }
+    public GameState GameState { get; set; }
     public bool IsGamemaster { get; set; }
     public bool IsCreator { get; set; }
     public bool HasGamemasterPriviledge => IsGamemaster || IsCreator;
+    public int NationsReadyCount {get;set;}
+    public int NationsCount {get;set;}
     public string? GameDate { get; set; }
-    public int? WaitingCount { get; set; }
+    public string? StatusMsg { get; set; }
     public bool? TimedOut { get; set; }
     public NationSummaryDTO? NationSummary { get; set; }
     public bool ArchiveRequestState { get; set; }
 }
+public record GamemasterOption(string Text,  bool IsDisabled);
 public class NationSummaryDTO
 {
     public required NationIdentity Identity { get; set; }
