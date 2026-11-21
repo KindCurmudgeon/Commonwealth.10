@@ -26,13 +26,26 @@ public static class InfoPackageFactory
             DistrictGoodNames = econParms.GoodParms.Where(p => p.Type != GOODTYPE.CURRENCY).Select(g => g.Name).ToList(),
             VillageNames = econParms.VillageParms.Select(v => v.Name).ToList(),
             NationNamings = nations.Select(n => n.Naming).ToList(),
-            MarketPrices = gamestatus.MarketDatas.AssembleMarketPrices(),
+            MarketPrices = AssembleMarketPrices(),
             WorldNews = gamestatus.WorldNews,
             GameNews = gamestatus.GameNews,
             OwnedDistrictNames = ownedDistricts.Select(d=>d.Name).ToList(),
             ConnectedDistrictNames = worldSetup.GatherConnections(ownedDistricts),
             NationTradeTargets = CreateNationTradeTargets(nations, nationCode)
         };
+        List<MarketPrice> AssembleMarketPrices()
+        {
+            List<MarketPrice> marketPrices = [];
+            foreach (MarketData data in gamestatus.MarketDatas)
+            {
+                marketPrices.Add(new MarketPrice()
+                {
+             Name = data.Name,
+            Price = data.Price,
+                });
+            }
+            return marketPrices;
+        }
 
         // List<string> GatherConnections(List<District> ownedDistricts)
         // {
@@ -59,7 +72,7 @@ public static class InfoPackageFactory
         // {
         //     return new List<string>(ownedDistrictConnections);
         // }
-        List<string>? CreateNationTradeTargets(List<Nation> nations, int myNationCode)
+        List<string> CreateNationTradeTargets(List<Nation> nations, int myNationCode)
         {
             List<string> targets = [];
             foreach (Nation nation in nations)
@@ -67,7 +80,7 @@ public static class InfoPackageFactory
                 if (nation.Identity.NationCode == myNationCode) continue;
                 targets.Add(nation.Naming.Name ?? "unknown");
             }
-            return (targets.Count <= 1) ? null : targets;
+            return targets;
 
         }
     }

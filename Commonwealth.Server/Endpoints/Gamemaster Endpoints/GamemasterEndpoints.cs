@@ -21,10 +21,10 @@ public static partial class GamemasterEndpoints
                 switch (request.RequestType)
                 {
                     case GM_RequestType.Create:
-                        await CreateGameAsync(request.GameDTO!, requestor, blobService, response);
+                        await CreateGameAsync(request.GameDefn!, requestor, blobService, response);
                         break;
                     case GM_RequestType.Update:
-                        await GameUpdaterAsync(request.GameDTO!, requestor, blobService, response);
+                        await GameUpdaterAsync(request.GameDefn!, requestor, blobService, response);
                         break;
                     case GM_RequestType.Activate:
                         await ActivateGameAsync(request.GameName!, requestor, configuration, blobService, response);
@@ -35,7 +35,7 @@ public static partial class GamemasterEndpoints
                     case GM_RequestType.GetTemplate:
                         GetGameTemplate(requestor.UserName, response);
                         break;
-                    case GM_RequestType.Get:
+                    case GM_RequestType.GetDefn:
                         await GetGameAsync(request.GameName!, requestor, blobService, response);
                         break;
                     case GM_RequestType.Remove:
@@ -51,18 +51,18 @@ public static partial class GamemasterEndpoints
                 switch (request.RequestType)
                 {
                     case GM_RequestType.Create:
-                        if (request.GameDTO is null) throw new AppException(ExceptionType.Endpoint, EndpointFailType.MissingData, "Game DTO is missing");
-                        bool confirm = Util.IsLegalWindowsFilename(request.GameDTO?.GameName);
+                        if (request.GameDefn is null) throw new AppException(ExceptionType.Endpoint, EndpointFailType.MissingData, "Game DTO is missing");
+                        bool confirm = Util.IsLegalWindowsFilename(request.GameDefn?.GameName);
                         if (confirm is false) throw new AppException(ExceptionType.Endpoint, EndpointFailType.Invalid, "Illegal GameName");
                         break;
                     case GM_RequestType.GetTemplate:
                         break;
                     case GM_RequestType.Update:
-                        if (request.GameDTO is null || request.GameDTO.GameName is null) throw new AppException(ExceptionType.Endpoint, EndpointFailType.MissingData, "Game DTO is missing");
+                        if (request.GameDefn is null || request.GameDefn.GameName is null) throw new AppException(ExceptionType.Endpoint, EndpointFailType.MissingData, "Game DTO is missing");
                         break;
                     case GM_RequestType.Activate:
                     case GM_RequestType.SeasonUpdate:
-                    case GM_RequestType.Get:
+                    case GM_RequestType.GetDefn:
                     case GM_RequestType.Remove:
                         if (request.GameName is null) throw new AppException(ExceptionType.Endpoint, EndpointFailType.MissingData, "Game Name is missing");
                         break;

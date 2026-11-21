@@ -9,7 +9,7 @@ public partial class NamingOptions
 {
     public required List<string> LeaderTitles { get; set; }
     public required List<NationNameOption> NationNames { get; set; }
-    public List<string>? Governments { get; set; }
+    public required List<string> Governments { get; set; } 
     [JsonConstructor] public NamingOptions() { }
 
     [SetsRequiredMembers]

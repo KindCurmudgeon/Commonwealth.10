@@ -8,6 +8,6 @@ public static partial class GamemasterEndpoints
 {
     public static void GetGameTemplate(string creator, GamemasterResponse response)
     {
-        response.GameDTO = DTOFactory.GetGameDTOTemplate(creator);
+        response.GameDefn = DTOFactory.GetGameDTOTemplate(creator);
     }
 }

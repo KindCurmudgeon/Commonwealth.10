@@ -10,7 +10,7 @@ public static class LineupFactory
     public static async Task UpdateLineup(
         GameSetup gameSetup,
         GameStatus? gameStatus,
-        List<LineupDTO>? lineupDTOs,
+        List<LineupDTO> lineupDTOs,
         BlobService blobService,
         ResponseBase response)
     {
@@ -22,7 +22,7 @@ public static class LineupFactory
     public static async Task HandlePlayerChanges(
         GameSetup setup,
         GameStatus? status,
-        List<LineupDTO>? lineupDTOs,
+        List<LineupDTO> lineupDTOs,
         BlobService blobService)
     {
         if (lineupDTOs is null) return;
@@ -49,7 +49,7 @@ public static class LineupFactory
     public static async Task HandleAnyAddedNationsAsync(
         GameSetup gameSetup,
         GameStatus? gameStatus,
-        List<LineupDTO>? lineupDTOs,
+        List<LineupDTO> lineupDTOs,
         BlobService blobService,
         ResponseBase response,
         bool addCreator = false)
@@ -63,7 +63,7 @@ public static class LineupFactory
             players.Add(creator);
         }
 
-        foreach (LineupDTO dto in lineupDTOs?.Where(l => l.LineupState == LineupState.Added) ?? [])
+        foreach (LineupDTO dto in lineupDTOs.Where(l => l.LineupState == LineupState.Added))
         {
             Player? player = players.Find(p => p.UserName == dto.PlayerName);
             if (player is null)
@@ -112,9 +112,9 @@ public static class LineupFactory
             return index;
         }
     }
-    public static async Task HandleAnyRemovedNationsAsync(GameSetup gameSetup, List<LineupDTO>? lineupDTOs, BlobService blobService, ResponseBase response)
+    public static async Task HandleAnyRemovedNationsAsync(GameSetup gameSetup, List<LineupDTO> lineupDTOs, BlobService blobService, ResponseBase response)
     {
-        List<LineupDTO> removals = lineupDTOs!.Where(r => r.OrdersState == OrdersState.Remove).ToList();
+        List<LineupDTO> removals = lineupDTOs.Where(r => r.OrdersState == OrdersState.Remove).ToList();
         if (removals.Count == 0) return;
         List<Nation> nations = await GameFactory.GatherNationsAsync(gameSetup.GameName, blobService);
         foreach (LineupDTO lineupDTO in removals)

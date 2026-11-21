@@ -8,7 +8,7 @@ namespace Commonwealth.Server.Data;
 
 public partial class GameSetup : GameAuthority
 {
-    public static GameSetup Create(GameDTO dto, PlayerProfile creator, EconParms econParms)
+    public static GameSetup Create(GameDefn dto, PlayerProfile creator, EconParms econParms)
     {
         GameSetup setup = new GameSetup()
         {

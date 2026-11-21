@@ -69,9 +69,9 @@ public enum VillageClass { NONE, PRODUCTION, TRADING, STORAGE }
 public enum VillageConstraint { NONE, SEACOAST, ISLAND }
 public partial class SpyParms
 {
-    public List<Asset>? Training { get; set; }
-    public List<Asset>? Operation { get; set; }
-    public List<Asset>? Transfer { get; set; }
+    public List<Asset> Training { get; set; } = default!;
+    public List<Asset> Operation { get; set; }= default!;
+    public List<Asset> Transfer { get; set; }= default!;
     [JsonConstructor] public SpyParms() { }
 
 }

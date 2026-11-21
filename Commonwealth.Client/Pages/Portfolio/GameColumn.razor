@@ -4,152 +4,152 @@
 @inject ApiService ApiService;
 @inject SharedDataService DataService;
 
-<div class="d-flex justify-content-between gap-5">
-    <div>
-        <span class="clicktext fw-bold" @onclick="(() => EditGame(false))">@Summary.GameName</span>
-        @if (Summary.GameState == GameState.Activated)
-        {
-            <span class="ms-2">@Summary.GameDate?.ToString()</span>
-        }
-    </div>
+<div>
+    <span class="clicktext fw-bold" @onclick="(() => EditGameAsync(false))">@Summary.GameName</span>
+    @if (Summary.GameState == GameState.Activated)
+    {
+        <span class="ms-2">@Summary.GameDate?.ToString()</span>
+    }
 </div>
 
-<div>@ReadinessStatus</div>
+<div>@StatusText</div>
 
 @if (Summary.HasGamemasterPriviledge)
 {
-
-    <div class="d-flex align-items-center gap-2">
-        <div class="fw-bold @(NextActionIsActive ? "clicktext" : "") @(NextActionIsActive ? "text-success" : "text-secondary")"
-             @onclick="NextAction">@NextActionText</div>
-        <div class="clicktext" @onclick="() => EditGame(true)">Edit</div>
-        <div class="vr"></div>
-        <div class="fs-7 justify-content-end @(Summary.GameState > GameState.Created ? "clicktext" : "")" @onclick="ArchiveGame">
-            Archive
-        </div>
-        @if (Summary.IsCreator)
+    <div>
+        @if (Summary.IsReadyToAdvance)
         {
-            <div class="text-danger fs-7 justify-content-end clicktext" @onclick="RemoveGame">Remove</div>
+            <span class="clicktext fw-bold text-success" @onclick="OnAdvanceClick">@AdvanceText</span>
+        }
+        else
+        {
+            <span class="text-secondary">@AdvanceText</span>
+        }
+
+
+        @if (OrdersExpanded == false)
+        {
+            <span class="clicktext ps-2 small" @onclick="(() => OrdersExpanded = true)">...more</span>
+        }
+        else
+        {
+            <span class="clicktext ps-2 small" @onclick="(() => OrdersExpanded = false)">..less</span>
         }
     </div>
+    @if (OrdersExpanded && Summary.GameState == GameState.Activated)
+    {
+        <div class="clicktext small" @onclick="() => EditGameAsync(true)">Edit Game</div>
+        <div class="clicktext small" @onclick="ArchiveGameAsync">Archive Game</div>
+        @if (Summary.IsCreator)
+        {
+            <hr />
+            <div class="text-danger clicktext small" @onclick="RemoveGameAsync">Remove Game</div>
+        }
+    }
 }
 
-<GameEditPopup @ref="GameEditPopupRef" OnSubmit="SaveGame" />
-<ConfirmPopup @ref=ConfirmPopupRef CallbackAsync="ConfirmCallback" TextTrue="Remove" TextFalse="Cancel"></ConfirmPopup>
-
+<GameEditMgr @ref="GameEditMgrRef" Refresh="RefreshAsync" />
+<ConfirmPopup @ref=ConfirmPopupRef></ConfirmPopup>
 
 @code {
-    [Parameter, EditorRequired] public GameSummary Summary { get; set; }
+    [Parameter, EditorRequired] public GameNationSummary Summary { get; set; }
     [Parameter] public EventCallback<bool?> Refresh { get; set; }
-    private string? ReadinessStatus { get; set; }
+    @* private string? ReadinessStatus { get; set; }
     private string? NextActionText { get; set; }
-    public bool NextActionIsActive { get; set; }
-    private GameEditPopup GameEditPopupRef = new();
+    public bool NextActionIsActive { get; set; } *@
+    private GameEditMgr GameEditMgrRef = new();
     private ConfirmPopup ConfirmPopupRef = new();
+    private string? AdvanceText;
+    private string? StatusText;
+    bool OrdersExpanded;
 
     protected override void OnParametersSet()
     {
         GameState gameState = Summary.GameState;
-        SetReadinessString();
-        SetNextActionString();
-    }
-    private void SetReadinessString()
-    {
-        ReadinessStatus = Summary.GameState switch
+        string? readyText = Summary.GameState switch
         {
-            GameState.Created => $"{Summary.NationsReadyCount} of {Summary.NationsCount} Player/Nations have Accepted.",
-            GameState.Activated => $"{Summary.NationsReadyCount} of {Summary.NationsCount} Player/Nations have Orders submitted.",
-            GameState.Archived => "Archived",
-            GameState.Completed => "Completed",
+            GameState.Created => "have accepted",
+            GameState.Activated => "orders are ready",
+            _ => null
+        };
+        StatusText = $"{Summary.NationsReadyCount} of {Summary.NationsCount} Nations {readyText}";
+        AdvanceText = Summary.GameState switch
+        {
+            GameState.Created => "Activate Game",
+            GameState.Activated => "Advance Season",
             _ => null
         };
     }
-    async Task NextAction()
+    async Task OnAdvanceClick()
     {
-        if (NextActionIsActive is false) return;
+        if (Summary.IsReadyToAdvance is false) return;
         switch (Summary.GameState)
         {
-            case GameState.Created: await ActivateGame(); break;
-            case GameState.Activated: await SeasonUpdate(); break;
+            case GameState.Created: await ActivateGameAsync(); break;
+            case GameState.Activated: await SeasonUpdateAsync(); break;
         }
         ;
     }
-    private void SetNextActionString()
+
+    private async Task EditGameAsync(bool isEditable)
     {
-        NextActionText = Summary.GameState switch
-        {
-            GameState.Created => "Activate",
-            GameState.Activated => "Advance",
-            _ => null
-        };
-        NextActionIsActive = Summary.NationsReadyCount == Summary.NationsCount;
+        await GameEditMgrRef.Go(Summary.GameName, false, isEditable);
     }
 
-    async Task EditGame(bool isEditable)
-    {
-        GamemasterResponse? response = await ApiService.GetGameDTO(Summary?.GameName!, DataService.Token!);
-        if (response is null) return;
-        await GameEditPopupRef.Show(response.GameDTO!, false, isEditable);
-    }
-    private async Task SaveGame(GameDTO dto)
-    {
-        GameEditPopupRef.Close();
-        GamemasterRequest request = new()
-        {
-            RequestType = GM_RequestType.Update,
-            GameDTO = dto,
-            Token = DataService.Token
-        };
-        await SendGamemasterRequest(request);
-    }
-    async Task ActivateGame()
+    private async Task ActivateGameAsync()
     {
         GamemasterRequest request = new()
         {
             RequestType = GM_RequestType.Activate,
             GameName = Summary.GameName,
-            Token = DataService.Token
         };
-        await SendGamemasterRequest(request);
+        GamemasterResponse? response = await SendGmRequest(request);
+        await Refresh.InvokeAsync();
+        if (response?.MetaData.Status is true) await Refresh.InvokeAsync();
     }
-    async Task SeasonUpdate()
+    async Task SeasonUpdateAsync()
     {
         GamemasterRequest request = new()
         {
             RequestType = GM_RequestType.SeasonUpdate,
             GameName = Summary.GameName,
-            Token = DataService.Token
         };
-        await SendGamemasterRequest(request);
+        GamemasterResponse? response = await SendGmRequest(request);
+        if (response?.MetaData.Status is true) await Refresh.InvokeAsync();
     }
-    async Task ArchiveGame()
+    async Task ArchiveGameAsync()
     {
+
         // ConfirmPopupRef.Show($"Are you sure you want to Archive {Summary.GameName}", Summary);
     }
-    async Task RemoveGame()
+    async Task RemoveGameAsync()
     {
-        ConfirmPopupRef.Show($"Are you sure you want to remove {Summary.GameName}", Summary);
-    }
-    private async Task SendGamemasterRequest(GamemasterRequest request)
-    {
-        GamemasterResponse? response = await ApiService.SendRequest<GamemasterRequest, GamemasterResponse>(
-        Endpoints.Gamemaster, request);
-        if (response?.Response.Status is not true) return;
-        await Refresh.InvokeAsync();
-    }
-    private async Task ConfirmCallback(bool disposition, object dto)
-    {
-        if (disposition == false) return;
-        GamemasterRequest request = new()
+        string msg = $"Are you sure you want to remove {Summary.GameName}";
+        if (ConfirmPopupRef is null) return;
+        bool? confirmResult = await ConfirmPopupRef.Show(msg, "Remove", "Cancel");
+        if (confirmResult is true)
         {
-            RequestType = GM_RequestType.Remove,
-            GameName = ((GameSummary)dto).GameName,
-            Token = DataService.Token
-        };
+            GamemasterRequest request = new GamemasterRequest()
+            {
+                RequestType = GM_RequestType.Remove,
+                GameName = Summary.GameName
+            };
+            GamemasterResponse? response = await SendGmRequest(request);
+            string m = response is null ? "NULL" : "FALSE";
+            if (response?.MetaData.Status is true) await Refresh.InvokeAsync();
+        }
+    }
+    public async Task<GamemasterResponse?> SendGmRequest(GamemasterRequest request)
+    {
+        if (DataService?.Token is null) return null;
+        request.Token = DataService.Token;
         GamemasterResponse? response =
             await ApiService.SendRequest<GamemasterRequest, GamemasterResponse>(Endpoints.Gamemaster, request);
-        if (response?.Response.Status is true) await Refresh.InvokeAsync();
-
+        // if (response?.Response.Status is false) return null;
+        return response;
     }
-
+    public async Task RefreshAsync()
+    {
+        await Refresh.InvokeAsync();
+    }
 }

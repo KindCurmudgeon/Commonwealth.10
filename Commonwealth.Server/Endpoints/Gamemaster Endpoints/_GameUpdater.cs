@@ -9,7 +9,7 @@ namespace Commonwealth.Server.Endpoints;
 
 public static partial class GamemasterEndpoints
 {
-    public static async Task GameUpdaterAsync(GameDTO gameDTO, PlayerProfile requestor, BlobService blobService,
+    public static async Task GameUpdaterAsync(GameDefn gameDTO, PlayerProfile requestor, BlobService blobService,
         ResponseBase response)
     {
         string gameName = gameDTO.GameName;

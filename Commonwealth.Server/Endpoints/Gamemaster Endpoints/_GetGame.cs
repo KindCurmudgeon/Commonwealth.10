@@ -12,7 +12,7 @@ public static partial class GamemasterEndpoints
         GameSetup gameSetup = await GameSetup.RetrieveAsync(gameName, blobService);
         List<Nation> nations = await GameFactory.GatherNationsAsync(gameName, blobService);
         gameSetup.ConfirmGameVisibilityAuthority(requestor, nations);
-        response.GameDTO = DTOFactory.CreateGameDTO(requestor, gameSetup, nations);
+        response.GameDefn = DTOFactory.CreateGameDTO(requestor, gameSetup, nations);
     }
 }
 

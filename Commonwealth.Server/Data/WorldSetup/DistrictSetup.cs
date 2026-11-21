@@ -11,12 +11,12 @@ public partial class DistrictSetup
     public required string Name { get; set; }
     public required string Region { get; set; }
     public required List<string> Connections { get; set; }
-    public List<Feature>? Features { get; set; }
-    public List<string>? Resources { get; set; } // Setup
-    public List<string>? AllowedVillages { get; set; } //Setup
+    public List<Feature> Features { get; set; } = [];
+    public List<string> Resources { get; set; } = []; 
+    public List<string> AllowedVillages { get; set; } =[];
     [JsonConstructor] public DistrictSetup() { }
     [SetsRequiredMembers]
-    public DistrictSetup(DistrictParm geog, List<DistrictParm>? seas)
+    public DistrictSetup(DistrictParm geog, List<DistrictParm> seas)
     {
         Name = geog.Name;
         Region = geog.Region ?? "Sea";
@@ -31,17 +31,17 @@ public partial class DistrictSetup
         //     default: district.StaffAvailable = district.Population; break;
         // }
 
-        List<string> AssembleConnections(DistrictParm geog, List<DistrictParm>? seas)
+        List<string> AssembleConnections(DistrictParm geog, List<DistrictParm> seas)
         {
-            List<string> connections = geog.LandConnections ?? [];
+            List<string> connections = geog.LandConnections;
             AddSeaConnections(geog, seas, 2);
             return connections;
 
-            void AddSeaConnections(DistrictParm sourceParm, List<DistrictParm>? seas, int depthLevel)
+            void AddSeaConnections(DistrictParm sourceParm, List<DistrictParm> seas, int depthLevel)
             {
                 List<string> seasChecked = [];
 
-                foreach (string first in sourceParm?.SeaConnections ?? [])
+                foreach (string first in sourceParm.SeaConnections)
                 {
                     ProcessSeaLayer(first, depthLevel);
                 }

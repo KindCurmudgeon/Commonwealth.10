@@ -21,7 +21,7 @@ public partial class Report
         if (text is null) return;
         Entries.Add(new ReportEntry(ENTRYTYPE.TEXT) { Text = text});
     }
-    public void AddTitledList(string title, List<string>? listItems)
+    public void AddTitledList(string title, List<string> listItems)
     {
         Entries.Add(new ReportEntry(ENTRYTYPE.LIST) { Text = title, ListItems = listItems });
     }
@@ -36,7 +36,7 @@ public class ReportEntry
 {
     public ENTRYTYPE RowType { get; set; }
     public string? Text { get; set; }
-    public List<string>? ListItems { get; set; }
+    public List<string> ListItems { get; set; } = [];
     public ReportTableData? TableData { get; set; }
     public ReportEntry(ENTRYTYPE type) { RowType = type; }
     [JsonConstructor] public ReportEntry(){}
@@ -44,8 +44,8 @@ public class ReportEntry
 public class ReportListItem
 {
     public string? Text { get; set; }
-    public List<ReportListItem>? Children { get; set; }
-    public ReportListItem(string? text, List<ReportListItem>? children = null)
+    public List<ReportListItem> Children { get; set; }
+    public ReportListItem(string? text, List<ReportListItem>children)
     {
         Text = text;
         Children = children;

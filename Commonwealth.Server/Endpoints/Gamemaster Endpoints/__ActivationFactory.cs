@@ -1,5 +1,6 @@
 using System.ComponentModel;
 using Commonwealth.Server.Data;
+using Commonwealth.Server.Endpoints;
 using Commonwealth.Server.Endpoints.ExceptionHandling;
 using Commonwealth.Server.MgrFactory;
 using Commonwealth.Server.Parameters;
@@ -23,7 +24,8 @@ public static class ActivationFactory
         WorldStatus worldStatus = new WorldStatus(worldSetup, nations, initParms, gameSetup.EconParms);
         GameStatus gameStatus = GameStatus.Create(gameSetup, worldSetup, initParms);
 
-        new ServerEconomicMgr(gameSetup, gameStatus, worldSetup, worldStatus, nations).UpdateForNextSeason();
+        EconService econService = SeasonFactory.CreateEconService(nations, gameSetup, worldStatus, worldSetup);
+        econService.GetResults();
 
         gameSetup.GameState = GameState.Activated;
 

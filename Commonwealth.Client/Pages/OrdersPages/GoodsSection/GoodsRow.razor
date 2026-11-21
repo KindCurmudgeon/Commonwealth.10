@@ -43,10 +43,10 @@
     </tr>
 }
 @code {
-    [Parameter] public List<Asset>? Goods { get; set; }
+    [Parameter] public List<Asset> Goods { get; set; } = [];
     [Parameter] public string? ActivityName { get; set; }
-    [Parameter] public EconActivity Activity { get; set; } = default!;
-    [Parameter] public Action<EconActivity, string>? HeaderClickCallback { get; set; }
+    [Parameter] public Accounting Activity { get; set; } = default!;
+    [Parameter] public Action<Accounting, string>? HeaderClickCallback { get; set; }
     [Parameter] public string? SeasonsOfFood { get; set; }
     [Parameter, EditorRequired] public InfoPackage? InfoPackage { get; set; }
     [Parameter] public string? RowClass { get; set; }

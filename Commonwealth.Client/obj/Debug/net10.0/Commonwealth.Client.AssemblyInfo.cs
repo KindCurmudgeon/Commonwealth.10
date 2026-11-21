@@ -13,7 +13,7 @@ using System.Reflection;
 [assembly: System.Reflection.AssemblyCompanyAttribute("Commonwealth.Client")]
 [assembly: System.Reflection.AssemblyConfigurationAttribute("Debug")]
 [assembly: System.Reflection.AssemblyFileVersionAttribute("1.0.0.0")]
-[assembly: System.Reflection.AssemblyInformationalVersionAttribute("1.0.0+a1d1d1ff9879b01164922a9beaec46637c7e0e05")]
+[assembly: System.Reflection.AssemblyInformationalVersionAttribute("1.0.0+3e63cabdba185eacb3f851005e9a9291ebf4fa84")]
 [assembly: System.Reflection.AssemblyProductAttribute("Commonwealth.Client")]
 [assembly: System.Reflection.AssemblyTitleAttribute("Commonwealth.Client")]
 [assembly: System.Reflection.AssemblyVersionAttribute("1.0.0.0")]

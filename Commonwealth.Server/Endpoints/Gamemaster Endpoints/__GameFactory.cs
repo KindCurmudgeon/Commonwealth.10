@@ -1,23 +1,26 @@
 using System.Diagnostics;
+using System.Linq.Expressions;
 using System.Runtime.CompilerServices;
 using Commonwealth.Server.Data;
 using Commonwealth.Server.Endpoints;
 using Commonwealth.Server.Endpoints.ExceptionHandling;
+using Commonwealth.Server.MgrFactory;
 using Commonwealth.Server.Parameters;
 using Commonwealth.Server.ServerEconomics;
 using Commonwealth.Server.Utilities;
 using Commonwealth.Shared.Common;
+using Commonwealth.Shared.EconomicMgrs;
 using Commonwealth.Shared.EndpointDTOs;
 
 public static class GameFactory
 {
-    public static async Task CreateAsync(GameDTO gameDTO, PlayerProfile creator, BlobService blobService, ResponseBase response)
+    public static async Task CreateAsync(GameDefn gameDTO, PlayerProfile creator, BlobService blobService, ResponseBase response)
     {
         InitParms initParms = await InitParms.Load(gameDTO.InitFileName, blobService);
         EconParms econParms = await EconParmsFactory.Load(gameDTO.EconFileName, blobService);
         Geography geog = await Geography.Load(gameDTO.GeogFileName, blobService);
 
-        List<BlobDescriptor> descriptors = [];
+
         gameDTO.GameName = Util.TitleCase(gameDTO.GameName);
         string gameName = gameDTO.GameName;
         GameSetup gameSetup = GameSetup.Create(gameDTO, creator, econParms);
@@ -28,14 +31,14 @@ public static class GameFactory
 
         await LineupFactory.HandleAnyAddedNationsAsync(gameSetup, null, gameDTO.LineupDTOs, blobService, response, addCreator: true);
     }
-    public static async Task UpdateAsync(GameDTO gameDTO, GameSetup gameSetup, BlobService blobService, ResponseBase response)
+    public static async Task UpdateAsync(GameDefn gameDTO, GameSetup gameSetup, BlobService blobService, ResponseBase response)
     {
         bool hasChanges = await UpdateGameSetup(gameDTO, gameSetup, blobService);
-        GameStatus? gameStatus = await GameStatus.RetrieveIfExistsAsync(gameSetup.GameName, blobService);
+        GameStatus? gameStatus = await GameStatus.TryRetrieveAsync(gameSetup.GameName, blobService);
         await LineupFactory.UpdateLineup(gameSetup, gameStatus, gameDTO.LineupDTOs, blobService, response);
         response.AddMessage($"Game '{gameSetup.GameName}' updated");
     }
-    private static async Task<bool> UpdateGameSetup(GameDTO gameDTO, GameSetup gameSetup, BlobService blobService)
+    private static async Task<bool> UpdateGameSetup(GameDefn gameDTO, GameSetup gameSetup, BlobService blobService)
     {
         bool result = false;
         if (gameSetup.GameState != GameState.None || gameSetup.GameState != GameState.Completed)
@@ -65,6 +68,7 @@ public static class GameFactory
         {
             Player player = await Player.RetrieveAsync(playerName, blobService);
             player.RemoveGameRegardless(gameSetup.GameName);
+            await player.SaveAsync(blobService);
         }
     }
 
@@ -105,18 +109,10 @@ public static class GameFactory
         return districtNames;   
     }
 
-    public static async Task SeasonUpdate(GameSetup gameSetup, BlobService blobService, ResponseBase response)
+    public static List<NationNaming> AssembleNationNamings(this List<Nation> nations)
     {
-        string gameName = gameSetup.GameName;
-        GameStatus gameStatus = await GameStatus.RetrieveAsync(gameName, blobService);
-        WorldSetup worldSetup = await WorldSetup.RetrieveAsync(gameName, blobService);
-        WorldStatus worldStatus = await WorldStatus.RetrieveAsync(gameName, blobService);
-        List<Nation> nations = await GatherNationsAsync(gameName, blobService);
-        ServerEconomicMgr econUpdater = new(gameSetup, gameStatus, worldSetup, worldStatus, nations);
-        econUpdater.DetermineResults();
-        econUpdater.Immigration();
-        econUpdater.UpdateForNextSeason();
-        response.AddMessage($"{gameSetup.GameName} has been updated for {gameStatus.GameDate}");
+         return nations.Select(n => n.Naming).ToList();
     }
+
 
 }

@@ -3,7 +3,7 @@ using Commonwealth.Shared.EconomicMgrs;
 
 namespace Commonwealth.Server.MgrFactory;
 
-public static class NationMgrHelpers
+public static class NationMgrFactory
 {
      public static List<NationMgr> AssembleNationMgrs(this List<Nation> nations)
      {
@@ -16,12 +16,14 @@ public static class NationMgrHelpers
      }
      public static NationMgr CreateMgr(this Nation nation)
      {
-          return new NationMgr(nation.Identity, nation.GoodsAvailable, null)
+          return new NationMgr(nation.Identity, nation.GoodsAvailable, nation.Population)
           {
                Naming = nation.Naming,
                OrdersState = nation.OrdersState,
                SeasonCount = nation.SeasonCount,
                Population = nation.Population,
+               SpyMgrs = SpyMgrFactory.AssembleSpyMgrs(nation),
+               TradeMgrs = TradeMgrFactory.AssembleTradeMgrs(nation),
                LastSeasonReport = nation.NationReport,
                Adjustments = [],
           };

@@ -31,7 +31,7 @@ public static partial class OrdersEndpoints
                 Village? village = nation.Villages?.Find(v => v.Identity.Equals(mgr.Identity));
                 if (village is null)
                 {
-                    (nation.Villages ?? []).Add(new Village(mgr));
+                    (nation.Villages ??= new List<Village>()).Add(new Village(mgr));
                 }
                 else village.Order = mgr.Order;
             }

@@ -1,0 +1,44 @@
+@using Commonwealth.Client.Services
+@using Commonwealth.Shared.EndpointDTOs
+
+@inject SharedDataService DataService;
+@inject ApiService ApiService
+
+@namespace Commonwealth.Client.Components
+
+<NationEditPopup @ref="NationEditPopupRef" />
+
+
+
+@code {
+    [Parameter] public EventCallback Refresh { get; set; }
+    NationEditPopup NationEditPopupRef = new();
+
+    public async Task Go(NationIdentity identity)
+    {
+        NationRequest request = new()
+        {
+            RequestType = NationRequestType.GetSummary,
+            NationIdentity = identity,
+            Token = DataService.Token
+        };
+        NationResponse? response = await ApiService.SendRequest<NationRequest, NationResponse>
+            (Endpoints.Nation, request);
+        if (ApiService.IsBadResponse(response)) return;
+        NationSummary nationSummary = response!.NationSummary!;
+        bool isUpdated = await NationEditPopupRef.Show(nationSummary, response!.AvailableHomes!);     
+        if (isUpdated is false) return;
+        request = new NationRequest()
+        {
+            RequestType = NationRequestType.Update,
+            NationIdentity = nationSummary.Identity,
+            NationSummary = nationSummary,
+            Token = DataService.Token
+        };      
+        response = await ApiService.SendRequest<NationRequest, NationResponse>
+            (Endpoints.Nation, request);           
+        if (ApiService.IsBadResponse(response)) return;
+        await Refresh.InvokeAsync();
+
+    }
+}

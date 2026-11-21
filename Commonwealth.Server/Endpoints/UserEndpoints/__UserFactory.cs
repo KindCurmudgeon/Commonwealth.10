@@ -1,25 +1,32 @@
 using Commonwealth.Server.Data;
+using Commonwealth.Server.Endpoints;
 using Commonwealth.Server.Utilities;
 using Commonwealth.Shared.EndpointDTOs;
 
 public static class UserFactory
 {
-    public static async Task<List<GameSummary>> GatherGameSummaries(this Player player, BlobService blobService)
+    public static async Task<List<GameNationSummary>> GatherGameSummaries(this Player player, BlobService blobService, ResponseBase response)
     {
-        List<GameSummary> summaries = [];
+        List<GameNationSummary> summaries = [];
         foreach (GameParticpation participation in player.Games)
         {
-            summaries.AddRange(await GatherGameSummariesForGame(player.UserName, participation, blobService));
+            summaries.AddRange(await GatherGameSummariesForGame(player.UserName, participation, blobService, response));
         }
         return summaries;
     }
 
-    public static async Task<List<GameSummary>> GatherGameSummariesForGame(string userName, GameParticpation participation, BlobService blobService)
+    public static async Task<List<GameNationSummary>> GatherGameSummariesForGame(string userName, GameParticpation participation, BlobService blobService, ResponseBase response)
     {
-        List<GameSummary> summaries = [];
-        GameSetup setup = await GameSetup.RetrieveAsync(participation.GameName, blobService);
-        GameStatus? status = await GameStatus.RetrieveIfExistsAsync(participation.GameName, blobService);
-        List<Nation>? nations = await GameFactory.GatherNationsAsync(participation.GameName, blobService);
+        List<GameNationSummary> summaries = [];
+        GameSetup? setup = await GameSetup.TryRetrieveAsync(participation.GameName, blobService);
+        GameStatus? status = await GameStatus.TryRetrieveAsync(participation.GameName, blobService);
+        if (setup is null || (setup.GameState > GameState.Created && status is null))
+        {
+            response.AddWarning($"Trouble retrieving game data for '{participation.GameName}'.");
+            summaries.Add(GetErrorSummary(setup, participation.GameName, userName));
+            return summaries;
+        }
+        List<Nation> nations = await GameFactory.GatherNationsAsync(participation.GameName, blobService);
 
         if (participation.NationCodes.Count == 0)
         {
@@ -32,10 +39,10 @@ public static class UserFactory
         }
         return summaries;
     }
-    private static GameSummary CreateGameSummary(GameSetup setup, GameStatus? status, string userName, Nation? nation, List<Nation> nations)
+    public static GameNationSummary CreateGameSummary(GameSetup setup, GameStatus? status, string userName, Nation? nation, List<Nation> nations)
     {
-        int readyCount = GetAwaitingCount();
-        GameSummary dto = new()
+        int readyCount = GetReadyCount();
+        GameNationSummary summary = new()
         {
             GameName = setup.GameName,
             IsCreator = setup.Creator == userName,
@@ -43,14 +50,14 @@ public static class UserFactory
             GameState = setup.GameState,
             NationsReadyCount = readyCount,
             NationsCount = nations.Count,
-            StatusMsg = GetStatusString(),
+            IsReadyToAdvance = readyCount == nations.Count,
             GameDate = status?.GameDate?.ToString(),
             TimedOut = status?.OrdersDueDate < DateTime.UtcNow,
-            NationSummary = GetNationSummary()
+            NationSummary = CreateNationSummary(nation)
         };
-        return dto;
+        return summary;
 
-        int GetAwaitingCount()
+        int GetReadyCount()
         {
             int count = 0;
             foreach (Nation nation in nations)
@@ -67,31 +74,21 @@ public static class UserFactory
             }
             return count;
         }
-        string GetStatusString()
-        {
-            if (nations.Count == 0) return "No Player/Nations";
-            return setup.GameState switch
-            {
-                GameState.Created => $"{readyCount} of {nations.Count} Player/Nations have accepted",
-                GameState.Activated => $"{readyCount} of {nations.Count} Player/Nations have submitted Orders",
-                GameState.Archived => $"[Archived]",
-                GameState.Completed => $"[Completed]",
-                _ => "Unknown State"
-            };
-        }
-        NationSummaryDTO? GetNationSummary()
-        {
-            if (nation is null) return null;
-            return new NationSummaryDTO()
-            {
-                Identity = nation.Identity,
-                EntryState = nation.LineupState,
-                Naming = nation.Naming,
-                HomeDistrict = nation.HomeDistrict,
-                OrdersState = nation.OrdersState
-            };
-        }
     }
+    public static NationSummary? CreateNationSummary(Nation? nation)
+    {
+        if (nation is null) return null;
+        return new NationSummary()
+        {
+            Identity = nation.Identity,
+            PlayerName = nation.PlayerName,
+            EntryState = nation.LineupState,
+            Naming = nation.Naming,
+            HomeDistrict = nation.HomeDistrict,
+            OrdersState = nation.OrdersState,
+        };
+    }
+
     private static string GetStatusMsg(this List<Nation> nations, GameState gameState)
     {
         if (nations.Count == 0) return "No Player/Nations";
@@ -116,6 +113,21 @@ public static class UserFactory
             GameState.Archived => $"[Archived]",
             GameState.Completed => $"[Completed]",
             _ => "Unknown State"
+        };
+    }
+    public static GameNationSummary GetErrorSummary(GameSetup? setup, string gameName, string userName)
+    {
+        return new GameNationSummary()
+        {
+            GameName = gameName,
+            IsCreator = setup?.Creator == userName,
+            IsGamemaster = setup?.Gamemasters.Contains(userName) ?? false,
+            GameState = GameState.Error,
+            NationsReadyCount = 0,
+            NationsCount = 0,
+            GameDate = null,
+            TimedOut = null,
+            NationSummary = null
         };
     }
 }

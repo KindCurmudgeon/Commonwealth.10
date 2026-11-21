@@ -4,7 +4,7 @@ using Commonwealth.Shared.EconomicMgrs;
 
 namespace Commonwealth.Server.MgrFactory;
 
-public static class TradeMgrHelpers
+public static class TradeMgrFactory
 {
      public static List<TradeMgr> AssembleTradeMgrs(this List<Nation> nations)
      {

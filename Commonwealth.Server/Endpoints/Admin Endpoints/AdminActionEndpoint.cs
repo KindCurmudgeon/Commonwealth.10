@@ -26,67 +26,44 @@ public static class AdminActionEndpoint
                 PlayerProfile profile = Authorization.ExtractPlayerProfilefromToken(request.Token);
                 // if (requester.IsDeveloper is not true)
                 //     throw new AppException(ExceptionType.Auth, AuthFailType.UserNotAuthorized, requester.UserName);
-                response.Items = [];
-                response.Action = request.Action;
-                response.Args = request.Args;
                 switch (request.Action)
                 {
-                    case Actions.ListGamesOfPlayer : await GetUserGames(request.Args); break;
-                    // case Actions.RemoveFile: await RemoveFile(request.Arg1); break;
-                    // case Actions.ViewFile: await ViewFile(request.Arg1); break;
-                    // case Action.GetPlayerGames: await GetUserGames(request.Arg1); break;
-                    // case Action.GetGamePlayers: await GetGameUsers(request.Arg1); break;
-                    // case Action.RemoveGameFromPlayer: await RemoveGameFromUser(request.Arg1); break;
-                    // // case Actions.MakeAdmin: await MakeAdmin(request.Arg1); break;
-                    // // case Actions.MakeDev: await MakeDev(request.Arg1); break;
-                    // case Actions.GetGames: await GetGames(); break;
-                    // case Actions.RemoveGame: await RemoveGame(request.Arg1); break;
+                    case Actions.GetGameNationSummary: await GetGameNationSummary(request.TargetName); break;
+                    case Actions.ListGamesOfPlayer: await GetUserGames(request.TargetName); break;
                 }
             }
             catch (Exception ex) { response.HandleException(ex); }
             return Results.Ok(response);
 
-
-            // async Task<bool> GetList(string? listType)
-            // {
-            //     string? prefix = null;
-            //     switch (listType)
-            //     {
-            //         case FileTypes.Player: prefix = Folders.AllPlayersPrefix(); break;
-            //         case FileTypes.Game: prefix = Folders.AllGamesBlobPrefix(); break;
-            //         case FileTypes.Parm: prefix = ParmsBlobPath(); break;
-            //         case FileTypes.AllFiles: prefix = ""; break;
-            //         default: return false;
-            //     }
-            //     try
-            //     {
-            //         response.Items = await blobService.GetFileNamesWithPrefix(prefix);
-            //     }
-            //     catch
-            //     {
-            //         response.AddError("Error Creating List");
-            //     }
-            //     return true;
-            // }
-
-            async Task GetUserGames(List<string>? args)
+            async Task GetGameNationSummary(string? gameName)
             {
-                if (args is null) return;
-                string userName = args[0];
-                if (userName is null) return;
-                Player player = await blobService.RetrieveAsync<Player>(userName);
-                List<GameSummary> summaries = await player.GatherGameSummaries(blobService);
-                foreach (GameSummary summary in summaries)
+                if (gameName is null) return;
+                GameSetup gameSetup = await GameSetup.RetrieveAsync(gameName, blobService);
+                GameStatus? gameStatus = await GameStatus.TryRetrieveAsync(gameName, blobService);
+                List<Nation> nations = await GameFactory.GatherNationsAsync(gameName, blobService);
+                response.GameNationSummary = UserFactory.CreateGameSummary(gameSetup, gameStatus, gameSetup.Creator, null, nations);
+                response.NationSummaries = [];
+                foreach (Nation nation in nations)
                 {
-                    StringBuilder builder = new(summary.GameName);
-                    builder.Append(summary.IsGamemaster ? ":GM:":":");
-                    builder.Append(summary.NationSummary?.Identity.NationCode.ToString());
-                    response.Items.Add(builder.ToString());
+                    response.NationSummaries.Add(UserFactory.CreateNationSummary(nation)!);
                 }
             }
-            
 
-            
+            async Task GetUserGames(string? playerName)
+            {
+
+                if (playerName is null) return;
+                Player player = await blobService.RetrieveAsync<Player>(playerName);
+                List<string> games = [];
+                foreach (GameParticpation participation in player.Games)
+                {
+                    games.Add(participation.GameName);
+                }
+                response.PlayerGameNames = games;
+            }
+
+
+
             // async Task GetGameUsers(string? gameFileName)
             // {
             //     // if (gameFileName is null) return;

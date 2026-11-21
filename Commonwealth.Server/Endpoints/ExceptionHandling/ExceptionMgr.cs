@@ -21,16 +21,15 @@ public static class ExceptionMgr
                     break;
                 default:
                     response.AddError(Message.Unexpected("Exception Type"));
-                    response.Response.ExceptionMessage = ex.Message;
+                    response.MetaData.ExceptionMessage = ex.Message;
                     break;
             }
         }
         else
         {
-            response.AddError(Message.Unexpected("Not AppException"));
-            response.Response.ExceptionMessage = ex.Message;
+            response.AddError(Message.Unexpected());
+            response.MetaData.ExceptionMessage = ex.Message;
         }
-
     }
 
     //     public static void AddExceptionUserMsg(this Exception ex, string? UserMessage = null)

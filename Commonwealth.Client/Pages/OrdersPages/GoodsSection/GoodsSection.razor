@@ -26,8 +26,9 @@
                 ActivityName ="Districts" 
                 InfoPackage="InfoPackage" 
                 RowClass="tabledivider"/>
-            @foreach (DistrictMgr districtMgr in MgrPackage.OwnedDistrictMgrs)
+            @foreach (DistrictMgr districtMgr in MgrPackage.DistrictMgrs)
             {
+                if (districtMgr.Owner != NationMgr.Identity.NationCode) continue;
                 <GoodsRow 
                     ActivityName = "@districtMgr.Name"
                     Activity="@districtMgr"
@@ -59,14 +60,14 @@
     }
 
 
-    private void HeaderClickCallback(EconActivity mgr, string clicktype)
+    private void HeaderClickCallback(Accounting mgr, string clicktype)
     {
         Type econType = mgr.GetType();
         if (econType == typeof(NationMgr))
         {
             switch (clicktype){
                 case "left":
-                    Report report = NationMgr.CreateReport("Projection", MgrPackage.OwnedDistrictMgrs, InfoPackage.NationGoodNames);
+                    Report report = NationMgr.CreateReport("Projection", MgrPackage.DistrictMgrs, InfoPackage.NationGoodNames);
                     DataService.ShowReport(report);
                     break;
                 case "right":

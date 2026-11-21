@@ -6,19 +6,20 @@ namespace Commonwealth.Shared.EndpointDTOs;
 public class NationRequest : RequestBase
 {
     public NationRequestType RequestType { get; set; }
-    public required NationIdentity Identity { get; set; }
-    public NationNaming? Naming { get; set; }
-    public string? HomeDistrict { get; set; }
+    public NationIdentity? NationIdentity {get;set;}
+    public NationSummary? NationSummary {get;set;}
+    // public required NationIdentity Identity { get; set; }
+    // public NationNaming? Naming { get; set; }
+    // public string? HomeDistrict { get; set; }
     public bool? IsAccepted { get; set; }
-
 }
 public class NationResponse : ResponseBase
 {
-    public NationIdentity? Identity { get; set; }
-    public NationNaming? Naming { get; set; }
-    public string? HomeDistrict { get; set; }
+    public NationSummary? NationSummary {get;set;}
+    // public NationIdentity? Identity { get; set; }
+    // public NationNaming? Naming { get; set; }
+    // public string? HomeDistrict { get; set; }
     public List<string>? AvailableHomes { get; set; }
-    public bool? HomeChangeLocked { get; set; }
 }
 public class NationIdentity
 {
@@ -75,4 +76,4 @@ public class NationNaming
     }
 }
 
-public enum NationRequestType { NONE = 0, Get = 10, Update = 20, AcceptReject = 30, Resign = 99 }
+public enum NationRequestType { NONE = 0, GetSummary = 10, Update = 20, AcceptReject = 30, Resign = 99 }

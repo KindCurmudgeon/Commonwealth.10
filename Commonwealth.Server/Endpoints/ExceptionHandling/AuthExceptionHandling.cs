@@ -27,7 +27,7 @@ public static class AuthExceptionHandling
                 response.AddError(Message.Unexpected("Auth Failure"));
                 break;
         }
-        response.Response.ExceptionMessage = ex.Message;
+        response.MetaData.ExceptionMessage = ex.Message;
         Debug.WriteLine(ex.Message);
     }
 }

@@ -3,7 +3,7 @@
 @using Commonwealth.Shared.EndpointDTOs
 @inject SharedDataService DataService;
 
-@namespace Commonwealth.Client.Pages
+@namespace Commonwealth.Client.Components
 
 @if (IsVisible)
 {
@@ -11,15 +11,14 @@
         <!-- Game Name Input -->
         <div class="mb-3">
             <label for="gameName" class="form-label font-weight-bold">Game Name:</label>
-            <InputText id="gameName" class="form-control" @bind-Value="GameDTO.GameName" placeholder="Enter game name"
-                       disabled="@(!IsNewGame)" />
+            <InputText id="gameName" class="form-control" @bind-Value="GameDefn.GameName" disabled="@(!IsNewGame)" />
         </div>
 
         <!-- Order Period Days Input -->
         <div class="mb-3">
             <label for="periodDays" class="form-label font-weight-bold">Order Period (Days):</label>
-            <InputNumber id="periodDays" class="form-control" @bind-Value="GameDTO.OrdersPeriodDays" min="0"
-                         disabled=@IsEditDisabled/>
+            <InputNumber id="periodDays" class="form-control" @bind-Value="GameDefn.OrdersPeriodDays" min="0"
+                         disabled=@IsEditDisabled />
         </div>
 
         <hr>
@@ -33,7 +32,7 @@
                         <span class="ms-3">[</span>
                         <span class="clicktext text-danger" @onclick="(() => RemovePlayer(dto))">Remove</span>
                         <span>]</span>
-                        @if (GameDTO.GameState == GameState.Activated)
+                        @if (GameDefn.GameState == GameState.Activated)
                         {
                             <span class="ms-2">[</span>
                             <span class="clicktext text-primary ms-1" @onclick="(() => ReassignClick(dto))">Reassign</span>
@@ -60,24 +59,28 @@
     </ModalBase>
 }
 @code {
-    [Parameter] [EditorRequired] public EventCallback<GameDTO> OnSubmit { get; set; }
-    private GameDTO GameDTO { get; set; } = default!;
-    List<LineupDTO>? LineupDTOs { get; set; }
+    // [Parameter, EditorRequired] public EventCallback<GameDTO> OnSubmit { get; set; }
+    private TaskCompletionSource<bool>? _Completion;
+    private GameDefn GameDefn { get; set; } = default!;
+    List<LineupDTO> LineupDTOs { get; set; } = [];
     private bool IsVisible { get; set; } = false;
     private bool IsNewGame { get; set; } = false;
     private bool IsEditDisabled { get; set; } = false;
     private string Title { get; set; } = string.Empty;
     private string? NewPlayerName { get; set; } = null;
 
-    public async Task Show(GameDTO gameDTO, bool isNewGame, bool? isEditable = null)
+    public Task<bool> Show(GameDefn gameDefn, bool isNewGame, bool? isEditable = null)
     {
-        GameDTO = gameDTO.DeepCopy();
-        LineupDTOs = GameDTO.LineupDTOs;
+        _Completion = new TaskCompletionSource<bool>();
+        // GameDTO = gameDTO.DeepCopy();
+        GameDefn = gameDefn;
+        LineupDTOs = GameDefn.LineupDTOs;
         IsNewGame = isNewGame;
         IsEditDisabled = !(isEditable ?? false);
-        Title = IsNewGame ? "Create New Game" : $"Edit Game: {GameDTO.GameName}";
+        Title = IsNewGame ? "Create New Game" : $"Edit Game: {GameDefn.GameName}";
         IsVisible = true;
         StateHasChanged();
+        return _Completion.Task;
     }
     void AddPlayer()
     {
@@ -108,11 +111,18 @@
     
     async Task HandleSubmit()
     {
-        await OnSubmit.InvokeAsync(GameDTO);
+        IsVisible = false;
+        await InvokeAsync(StateHasChanged);
+        await Task.Yield();
+        _Completion?.SetResult(true);
+        // await OnSubmit.InvokeAsync(GameDTO);
     }
-    public void Close()
+    public async void Close()
     {
         IsVisible = false;
-        StateHasChanged();
+        await InvokeAsync(StateHasChanged);
+        await Task.Yield();
+        _Completion?.SetResult(false);
+        // StateHasChanged();
     }
 }

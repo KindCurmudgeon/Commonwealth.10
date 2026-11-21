@@ -11,12 +11,13 @@ public partial class GeographyFile : IBlobObject
   //  public required ParmFileInfo ParmFileInfo { get; set; }
   //   public required string WorldName { get; set; }
   //   public string? Version { get; set; }
-  public required List<RegionFile> Regions { get; set; }
+  public List<RegionFile>? Regions { get; set; }
   // public List<string>? LeaderTitles { get; set; }
-  public required List<DistrictParm> Districts { get; set; }
-  public required List<DistrictParm>? Seas { get; set; }
+  public List<DistrictParmFile>? Districts { get; set; }
+  public List<DistrictParmFile>? Seas { get; set; }
   [JsonConstructor] public GeographyFile() { }
   public static string DefaultFileName = "test.geog";
+
 
   // public static async Task<GeographyFile> Load(string? baseFileName, BlobService blobService)
   // {
@@ -143,5 +144,6 @@ public partial class GeographyFile : IBlobObject
 //     public string? District { get; set; } = district;
 //     public string? Other { get; set; } = other;
 // }
+
 
 

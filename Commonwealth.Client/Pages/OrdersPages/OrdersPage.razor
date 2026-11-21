@@ -6,6 +6,7 @@
 @using Commonwealth.Shared.Common;
 @using Commonwealth.Shared.EconomicMgrs;
 @using Commonwealth.Shared.EndpointDTOs;
+@using Microsoft.VisualBasic.FileIO
 
 @namespace Commonwealth.Client.Pages
 
@@ -17,6 +18,7 @@
 @if (!IsVisible)
 {
     <h6>Loading...</h6>
+    <button class="btn btnsubmit float-end" @onclick="Exit">Exit</button>
 }
 else
 {
@@ -35,18 +37,17 @@ else
         <span class="ms-5 clicktext" @onclick="(() => ShowReport(InfoPackage.WorldNews))">World News</span>
     </div>
 
-    <div class="fw-bold text-center">
-
+    <div class="fw-bold text-end">
         @switch (Status)
         {
             case OrderStatus.Saved:
-                <span>Orders Saved; Awaiting Authorization.</span>
+                <span>Orders Saved; Awaiting Authorization</span>
                 break;
             case OrderStatus.Changed:
-                <span class="text-danger ps-2">Orders Changed</span>
+                <span class="text-danger">Orders Changed, Not Saved!</span>
                 break;
             case OrderStatus.Submitted:
-                <span class="text-success ps-2">Orders Saved and Authorized!!</span>
+                <span class="text-success">Orders Saved and Authorized!!</span>
                 break;
             default: break;
         }
@@ -65,48 +66,48 @@ else
     <hr />
     <GoodsSection InfoPackage="@InfoPackage" MgrPackage="@MgrPackage" />
     <hr />
-    <TradeSection MgrPackage="@MgrPackage" InfoPackage="@InfoPackage" EconomicsUpdater="@ClientEconomicMgr"
-                  EconMath="@ClientEconomicMgr.EconMath" RefreshOrders="@RefreshOrders" />
+    <TradeSection MgrPackage="@MgrPackage" InfoPackage="@InfoPackage" EconService="@EconService"
+                  RefreshOrders="@RefreshOrders" />
     <hr />
     <SpySection MgrPackage="@MgrPackage" InfoPackage="@InfoPackage" RefreshOrders="@RefreshOrders" />
     <hr />
-    <ConfirmPopup @ref="ConfirmPopupRef" TextTrue="Exit without Saving" TextFalse="Cancel Exit"
-                  CallbackAsync="@ConfirmCallback" />
-
-                  <div>@debug</div>
+    <ConfirmPopup @ref="ConfirmPopupRef" />
 }
 
 @code {
 
     private InfoPackage InfoPackage { get; set; } = default!;
     private MgrPackage MgrPackage { get; set; } = default!;
-    private List<string> ExpansionDistricts { get; set; } = default!;
     public OrderStatus Status { get; set; }
     public bool IsVisible { get; set; } = false;
-    public ClientEconomicMgr ClientEconomicMgr { get; set; } = default!;
-
-    public string debug = "Debug:";
+    // public ClientEconomicMgr ClientEconomicMgr { get; set; } = default!;
+    public EconService EconService { get; set; } = default!;
 
     ConfirmPopup ConfirmPopupRef = new();
 
-    protected override async Task OnInitializedAsync()
+    protected override async Task OnParametersSetAsync()
     {
         if (DataService.Token is null || DataService.NationIdentity is null) NavMgr.NavigateTo(PageLink.Splash);
+Console.WriteLine(" --- OrdersPage 1");        
         OrdersRequest request = new()
         {
             RequestType = OrdersRequestType.GET,
             Identity = DataService.NationIdentity!,
             Token = DataService.Token
         };
+Console.WriteLine($" --- Identity: {DataService.NationIdentity?.GameName}:{DataService.NationIdentity?.NationCode}");
         OrdersResponse? response = await ApiService.SendRequest<OrdersRequest, OrdersResponse>(Endpoints.Orders, request);
+Console.WriteLine(" --- OrdersPage 2");              
         if (response is null) return;
+Console.WriteLine(" --- OrdersPage 3");  
         MgrPackage = response.MgrPackage;
         InfoPackage = response.InfoPackage;
-        ClientEconomicMgr = new ClientEconomicMgr(MgrPackage, InfoPackage);
-        ExpansionDistricts = InfoPackage.ExpansionTargets ?? [];
-
         Status = (MgrPackage.NationMgr.OrdersState == OrdersState.OrdersSubmitted) ? OrderStatus.Submitted : OrderStatus.Saved;
-        ClientEconomicMgr?.DetermineResults();
+        List<NationMgr> nationMgrs = new List<NationMgr> { MgrPackage.NationMgr };
+        EconService = new EconService(nationMgrs, MgrPackage.DistrictMgrs, new ClientEconMath(), InfoPackage.EconParms);
+
+        EconService.GetResults();
+        // ClientEconomicMgr?.DetermineResults();
         IsVisible = true;
         StateHasChanged();
     }
@@ -127,14 +128,14 @@ else
             Identity = MgrPackage.NationMgr.Identity,
             SubmissionState = (readiness) ? OrdersState.OrdersSubmitted : OrdersState.AwaitOrders,
 
-            VillageMgrs = ExtractChangedMgrs<VillageMgr, VillageOrder>(ClientEconomicMgr.AllVillageMgrs),
-            UpdatedSpyMgrs = ExtractChangedMgrs<SpyMgr, SpyOrder>(ClientEconomicMgr.AllSpyMgrs),
-            TradeMgrs = ExtractChangedMgrs<TradeMgr, TradeOrder>(ClientEconomicMgr.AllTradeMgrs),
+            VillageMgrs = GetChangedVillages(),
+            UpdatedSpyMgrs = GetChangedSpies(),
+            TradeMgrs = GetChangedTrades(),
             SeasonCount = MgrPackage.NationMgr.SeasonCount,
             Token = DataService.Token
         };
         OrdersResponse? response = await ApiService.SendRequest<OrdersRequest, OrdersResponse>(Endpoints.Orders, request);
-        if (response?.Response.Status is true)
+        if (response?.MetaData.Status is true)
         {
             Status = readiness ? OrderStatus.Submitted : OrderStatus.Saved;
             StateHasChanged();
@@ -142,8 +143,45 @@ else
         }
         return false;
     }
-    
-    public List<U> ExtractChangedMgrs<U, T>(List<U> mgrs) where U : IOrderMgr<T> where T : class
+    private List<VillageMgr> GetChangedVillages()
+    {
+        List<VillageMgr> accum = [];
+        foreach (DistrictMgr mgr in EconService.AllDistrictMgrs)
+        {
+            foreach (VillageMgr villageMgr in mgr.VillageMgrs)
+            {
+                if (villageMgr.HasChanged) accum.Add(villageMgr);
+            }
+        }
+        return accum;
+    }
+    private List<SpyMgr> GetChangedSpies()
+    {
+        List<SpyMgr> accum = [];
+        foreach (NationMgr mgr in EconService.AllNationMgrs)
+        {
+            foreach (SpyMgr spyMgr in mgr.SpyMgrs)
+            {
+                if (spyMgr.HasChanged) accum.Add(spyMgr);
+            }
+        }
+        return accum;
+    }
+    private List<TradeMgr> GetChangedTrades()
+    {
+        List<TradeMgr> accum = [];
+        foreach (NationMgr mgr in EconService.AllNationMgrs)
+        {
+            foreach (TradeMgr tradeMgr in mgr.TradeMgrs)
+            {
+                if (tradeMgr.HasChanged) accum.Add(tradeMgr);
+            }
+        }
+        return accum;
+    }
+
+
+    @* public List<U> ExtractChangedMgrs<U, T>(List<U> mgrs) where U : IOrderMgr<T> where T : class
     {
         List<U> changedMgrs = [];
         foreach (IOrderMgr<T> mgr in mgrs)
@@ -152,30 +190,32 @@ else
             if (mgr.HasChanged) changedMgrs.Add((U)mgr);
         }
         return changedMgrs;
-    }
+    } *@
     public void RefreshOrders()
     {
-        debug += "OrdersPage";
         Status = OrderStatus.Changed;
-        ClientEconomicMgr?.DetermineResults();
-                debug += "; Results";
+        EconService.GetResults();
         StateHasChanged();
     }
 
-    public async Task ConfirmCallback(bool disposition, object _)
-    {
-
-        if (disposition)
-        {
-            bool isSuccess = await SubmitOrders(false);
-            if (isSuccess) NavMgr.NavigateTo(PageLink.Portfolio);
-        }
-    }
-    public void Exit()
+    public async Task Exit()
     {
         if (Status != OrderStatus.Changed) NavMgr.NavigateTo(PageLink.Portfolio);
-        ConfirmPopupRef.Show("Orders have Changed. Save before Exit??", null);
-
+        if (ConfirmPopupRef is null) return;
+        string msg = "Orders have Changed. Save before Exit??";
+        bool? confirmResult = await ConfirmPopupRef.Show(msg, "Save", "Exit Without Saving");
+        switch (confirmResult)
+        {
+            case null:
+                return;
+            case true:
+                await SubmitOrders(false);
+                NavMgr.NavigateTo(PageLink.Portfolio);
+                break;
+            case false:
+                NavMgr.NavigateTo(PageLink.Portfolio);
+                break;
+        }
     }
 
 

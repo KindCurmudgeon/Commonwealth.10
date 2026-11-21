@@ -22,7 +22,7 @@ public static partial class OrdersEndpoints
         WorldStatus worldStatus = await WorldStatus.RetrieveAsync(gameName, blobService);
         List<DistrictStatus> ownedDistricts = worldStatus.GetOwnedDistricts(nationCode);
 
-        response.MgrPackage = MgrPackageFactory.Create(nation, ownedDistricts, villages, worldSetup);
+        response.MgrPackage = MgrPackageFactory.Create(nation, worldSetup, worldStatus, nations);
         response.InfoPackage = InfoPackageFactory.Create(gameSetup, gameStatus, ownedDistricts, worldSetup, nations, nationCode, response.MgrPackage);
     }
 

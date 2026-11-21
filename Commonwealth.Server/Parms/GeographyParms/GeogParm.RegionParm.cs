@@ -9,12 +9,15 @@ public class Region
     public required string PossessiveName { get; set; }
     public string? Color { get; set; }
     [JsonConstructor] public Region() { }
-    [SetsRequiredMembers]
-    public Region(RegionFile regionFile)
+    public static Region? Create(RegionFile regionFile)
     {
-        PrimaryName = regionFile.PrimaryName ?? "Missing";
-        PossessiveName = regionFile.PossessiveName ?? PrimaryName;
-        Color = regionFile.Color ?? "Black";
+        if (regionFile.PrimaryName is null) return null;
+        return new Region()
+        {
+            PrimaryName = regionFile.PrimaryName,
+            PossessiveName = regionFile.PossessiveName ?? regionFile.PrimaryName,
+            Color = regionFile.Color ?? "Black"
+        };
     }
 }
 public class RegionFile

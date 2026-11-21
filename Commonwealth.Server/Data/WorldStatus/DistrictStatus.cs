@@ -14,8 +14,8 @@ public partial class DistrictStatus
     public int Population { get; set; } // Season
     public int DeltaPopulation { get; set; }// Season
     public int Owner { get; set; }// Season
-    public List<Asset>? Goods { get; set; }// Season
-    public FoodMetrics? FoodMetrics { get; set; } // Season
+    public List<Asset> Goods { get; set; } = [];// Season
+    public FoodMetrics FoodMetrics { get; set; } = default!;// Season
     public int StaffAvailable { get; set; } // Season
     public Report? LastSeasonGoodsReport { get; set; } // Season
     public Report? LastSeasonVillageReport { get; set; } // Season

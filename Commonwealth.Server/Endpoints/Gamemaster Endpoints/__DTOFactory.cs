@@ -7,9 +7,9 @@ namespace Commonwealth.Server.Endpoints;
 
 public static class DTOFactory
 {
-    public static GameDTO CreateGameDTO(PlayerProfile requestor, GameSetup gameSetup, List<Nation> nations)
+    public static GameDefn CreateGameDTO(PlayerProfile requestor, GameSetup gameSetup, List<Nation> nations)
     {
-        return new GameDTO()
+        return new GameDefn()
         {
             GameName = gameSetup.GameName,
             GameState = gameSetup.GameState,
@@ -48,9 +48,9 @@ public static class DTOFactory
             };
         }
     }
-    public static GameDTO GetGameDTOTemplate(string creator)
+    public static GameDefn GetGameDTOTemplate(string creator)
     {
-        return new GameDTO()
+        return new GameDefn()
         {
             GameName = GetRandomGameName(),
             Creator = creator,

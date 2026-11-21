@@ -108,17 +108,17 @@ public static class AssetExtenstions
         foreach (Asset asset in assets) newList.Add(new Asset(asset.Name, asset.Amount));
         return newList;
     }
-    public static void MapAssetAmounts(this List<Asset> target, List<Asset>? source)
+    public static void MapAssetAmounts(this List<Asset> target, List<Asset> source)
     {
         foreach (Asset asset in target)
         {
-            Asset? found = source?.Find(a=>a.Name == asset.Name);
+            Asset? found = source.Find(a=>a.Name == asset.Name);
             asset.Amount = found?.Amount ?? 0;
         }
     }
-    public static bool IsSufficient(this List<Asset> source, List<Asset>? proposedConsume)
+    public static bool IsSufficient(this List<Asset> source, List<Asset> proposedConsume)
     {
-        foreach (Asset consumeAsset in proposedConsume ?? [])
+        foreach (Asset consumeAsset in proposedConsume)
         {
             Asset? sourceAsset = source.Find(t => t.Name == consumeAsset.Name);
             if (consumeAsset.Amount > (sourceAsset?.Amount ?? 0)) return false;
@@ -126,11 +126,11 @@ public static class AssetExtenstions
         return true;
     }
 
-    public static bool ConsumeIfSufficient(this List<Asset> source, List<Asset>? consumption)
+    public static bool ConsumeIfSufficient(this List<Asset> source, List<Asset> consumption)
     {
         List<Asset> sourceCopy = source.DeepCopy();
         bool sufficient = true;
-        foreach (Asset consumeAsset in consumption ?? [])
+        foreach (Asset consumeAsset in consumption)
         {
             Asset? sourceAsset = source.Find(t => t.Name == consumeAsset.Name);
             if (sourceAsset is null) continue;
@@ -152,9 +152,9 @@ public static class AssetExtenstions
         if (sourceAsset is null) source.Add(new Asset(consumption.Name, -consumption.Amount));
         else sourceAsset.Amount -= consumption.Amount;
     }
-    public static void ConsumeWithoutLimits(this List<Asset> source, List<Asset>? consumption)
+    public static void ConsumeWithoutLimits(this List<Asset> source, List<Asset> consumption)
     {
-        foreach (Asset consumeAsset in consumption ?? [])
+        foreach (Asset consumeAsset in consumption)
         {
             Asset? sourceAsset = source.Find(t => t.Name == consumeAsset.Name);
             if (sourceAsset is null) source.Add(new Asset(consumeAsset.Name, -consumeAsset.Amount));
@@ -172,9 +172,9 @@ public static class AssetExtenstions
             sourceAsset.Amount += addition.Amount;
         }
     }
-    public static void Accumulate(this List<Asset> source, List<Asset>? added)
+    public static void Accumulate(this List<Asset> source, List<Asset> added)
     {
-        foreach (Asset asset in added ?? [])
+        foreach (Asset asset in added)
         {
             Asset? sourceAsset = source.Find(a => a.Name == asset.Name);
             if (sourceAsset is null) source.Add(new Asset(asset));

@@ -5,57 +5,57 @@ using Commonwealth.Shared.Common;
 
 namespace Commonwealth.Shared.EconomicMgrs;
 
-public class EconActivity
+public class Accounting
 {
-    [JsonInclude] public List<Asset>? Initial { get; private set; }
-    [JsonInclude] public List<Asset>? Trades { get; private set; }
-    [JsonInclude] public List<Asset>? Food { get; private set; }
-    [JsonInclude] public List<Asset>? Villages { get; private set; }
-    [JsonInclude] public List<Asset>? Production { get; private set; }
-    [JsonInclude] public List<Asset>? Spying { get; private set; }
-    [JsonInclude] public List<Asset>? Final { get; private set; }
-    [JsonInclude] public int? StaffRemaining { get; private set; }
+    [JsonInclude] public List<Asset> Initial { get; private set; } =[];
+    [JsonInclude] public List<Asset> Trades { get; private set; }=[];
+    [JsonInclude] public List<Asset> Food { get; private set; }=[];
+    [JsonInclude] public List<Asset> Villages { get; private set; }=[];
+    [JsonInclude] public List<Asset> Production { get; private set; }=[];
+    [JsonInclude] public List<Asset> Spying { get; private set; }=[];
+    [JsonInclude] public List<Asset> Final { get; private set; }=[];
+    [JsonInclude] public int StaffRemaining { get; private set; }
     
-    [JsonConstructor] public EconActivity(){}
-    [SetsRequiredMembers] public EconActivity(List<Asset>? goods, int? staffAvailable)
+    [JsonConstructor] public Accounting(){}
+    [SetsRequiredMembers] public Accounting(List<Asset> goods, int staffAvailable)
     {
-        Initial = goods?.DeepCopy();
-        Final = Initial?.DeepCopy();
+        Initial = goods.DeepCopy();
+        Final = Initial.DeepCopy();
         ResetEconActivity(staffAvailable);
     }
-    protected void ResetEconActivity(int? staffAvailable = null)
+    protected void ResetEconActivity(int staffAvailable)
     {
         Trades = [];
         Food = [];
         Villages = [];
         Production = [];
         Spying = [];
-        Final = Initial?.DeepCopy();
+        Final = Initial.DeepCopy();
         StaffRemaining = staffAvailable;
     }
 
-    public bool ConsumeGoods(string accountName, List<Asset>? amount)
+    public bool ConsumeGoods(string accountName, List<Asset> amount)
     {
         if (amount == null) return false;
         PropertyInfo? accountProperty = GetAccount(accountName);
         if (accountProperty is null) return false;
-        List<Asset>? current = (List<Asset>?)accountProperty.GetValue(this);
+        List<Asset> current = ((List<Asset>?)accountProperty.GetValue(this)) ?? [];
         (current ?? []).ConsumeWithoutLimits(amount);
         (Final ?? []).ConsumeWithoutLimits(amount);
         return true;
     }
-    public bool ConsumeStaff(int? amount)
+    public bool ConsumeStaff(int amount)
     {
-        if (StaffRemaining is null) return false;
+  if (StaffRemaining < 0) return false;
         StaffRemaining -= amount;
         return true;
     }
-    public bool AddGoods(string accountName, List<Asset>? goods)
+    public bool AddGoods(string accountName, List<Asset> goods)
     {
         if (goods == null) return false;
         PropertyInfo? accountProperty = GetAccount(accountName);
         if (accountProperty is null) return false;
-        List<Asset>? current = (List<Asset>?)accountProperty.GetValue(this);
+        List<Asset> current = ((List<Asset>?)accountProperty.GetValue(this)) ?? [];
         (current ?? []).Accumulate(goods);
         (Final ??= []).Accumulate(goods);
         return true;
@@ -69,7 +69,7 @@ public class EconActivity
     }
 
 
-    public List<RowData> CreateTableRows(List<string>? goodNames)
+    public List<RowData> CreateTableRows(List<string> goodNames)
     {
         List<RowData> rows = [];
         if (HasActivity()) rows.Add(new RowData("Initial", CreateItems(Initial)));
@@ -82,11 +82,11 @@ public class EconActivity
         rows.Add(new RowData("Net", CreateItems(Final)));
         return rows;
 
-        bool HasContent(List<Asset>? assetList)
+        bool HasContent(List<Asset> assetList)
         {
-            if (assetList is null) return false;
             if (assetList.Count == 0) return false;
-            return true;
+            foreach (Asset asset in assetList) if (asset.Amount != 0) return true;
+            return false;
         }
         bool HasActivity()
         {
@@ -98,12 +98,12 @@ public class EconActivity
             return false;
         }
 
-        List<string> CreateItems(List<Asset>? assets)
+        List<string> CreateItems(List<Asset> assets)
         {
             List<string> items = [];
             foreach (string goodName in goodNames ?? [])
             {
-                Asset? asset = assets?.Find(a => a.Name == goodName);
+                Asset? asset = assets.Find(a => a.Name == goodName);
                 items.Add(asset?.Amount.ToString() ?? "-");
             }
             return items;

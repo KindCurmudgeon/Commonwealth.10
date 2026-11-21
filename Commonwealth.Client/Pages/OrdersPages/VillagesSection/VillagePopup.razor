@@ -18,7 +18,7 @@
         <br />
         <div class="row">
             <div class="col-4 text-end">Build:</div>
-            <input class="col-2" type="number" min="0" @oninput="BuildChanged" value="@Order!.Build" />
+            <input class="col-2" type="number" min="0" @oninput="BuildChanged" value="@OrderCopy!.Build" />
         </div>
 
         @if (VillageMgr!.Count > VillageMgr!.Active)
@@ -27,7 +27,7 @@
             <div class="row">
                 <div class="col-4 text-end">Activate:</div>
                 <input class="col-2" type="number" max="@(VillageMgr.Count - VillageMgr.Active)" min="0" @oninput="ActivateChanged"
-                       value="@Order!.Activate" />
+                       value="@OrderCopy!.Activate" />
             </div>
         }
         @if (VillageMgr.Active > 0)
@@ -36,7 +36,7 @@
             <div class="row">
                 <div class="col-4 text-end">Deactivate:</div>
                 <input class="col-2" type="number" max="@VillageMgr.Active" min="0" @oninput="DeactivateChanged"
-                       value="@Order!.Deactivate" />
+                       value="@OrderCopy!.Deactivate" />
             </div>
         }
         <br />
@@ -65,11 +65,12 @@
 
 @code
 {
-    [Parameter] public Action<VillageMgr>? Submit { get; set; } = default!;
+  //  [Parameter] public Action<VillageMgr>? Submit { get; set; } = default!;
     [Parameter, EditorRequired] public InfoPackage InfoPackage { get; set; } = default!;
+    private TaskCompletionSource<bool>? _Completion;
 
     public VillageMgr VillageMgr { get; set; } = default!;
-    private VillageOrder Order { get; set; } = default!;
+    private VillageOrder OrderCopy { get; set; } = default!;
 
 
     private string Title { get; set; } = default!;
@@ -81,22 +82,24 @@
 
     private bool IsVisible = false;
 
-    public void Show(VillageMgr villageMgr)
+    public Task<bool> Show(VillageMgr villageMgr)
     {
+        _Completion = new TaskCompletionSource<bool>();
         VillageMgr = villageMgr;
-        Order = villageMgr.Order;
+        OrderCopy = villageMgr.Order.DeepCopy();
         Title = $"Adjust {villageMgr.Identity.District}: {villageMgr.Identity.Name}";
-        UpdateData();
+        UpdateImpact();
         IsVisible = true;
         StateHasChanged();
+        return _Completion.Task;
     }
 
-    private void UpdateData()
+    private void UpdateImpact()
     {
         VillageParm? villageParm = InfoPackage.EconParms.FindVillageParm(VillageMgr?.Identity.Name);
         int netActive = VillageMgr!.NetActive;
-        ActivationCosts = villageParm?.Activation?.MultiplyBy(Order?.Activate).AssetString() ?? "none";
-        ConstructionCosts = villageParm?.Construction?.MultiplyBy(Order?.Build).AssetString() ?? "none";
+        ActivationCosts = villageParm?.Activation?.MultiplyBy(OrderCopy?.Activate).AssetString() ?? "none";
+        ConstructionCosts = villageParm?.Construction?.MultiplyBy(OrderCopy?.Build).AssetString() ?? "none";
         OperationCosts = villageParm?.Operation?.MultiplyBy(netActive).AssetString() ?? "none";
         Production = villageParm?.Production?.MultiplyBy(netActive).ToString() ?? "none";
     }
@@ -105,10 +108,10 @@
     {
         if (e.Value is string value && int.TryParse(value, out int result))
         {
-            Order!.Build = result;
-            Order!.Activate = VillageMgr!.Count - VillageMgr!.Active;
-            Order.Deactivate = 0;
-            UpdateData();
+            OrderCopy!.Build = result;
+            OrderCopy!.Activate = VillageMgr!.Count - VillageMgr!.Active;
+            OrderCopy.Deactivate = 0;
+            UpdateImpact();
             StateHasChanged();
         }
     }
@@ -116,10 +119,10 @@
     {
         if (e.Value is string value && int.TryParse(value, out int result))
         {
-            Order!.Activate = result;
-            Order.Deactivate = 0;
-            Order.Build = 0;
-            UpdateData();
+            OrderCopy!.Activate = result;
+            OrderCopy.Deactivate = 0;
+            OrderCopy.Build = 0;
+            UpdateImpact();
             StateHasChanged();
         }
     }
@@ -127,22 +130,24 @@
     {
         if (e.Value is string value && int.TryParse(value, out int result))
         {
-            Order!.Deactivate = result;
-            Order.Activate = 0;
-            Order.Build = 0;
-            UpdateData();
+            OrderCopy!.Deactivate = result;
+            OrderCopy.Activate = 0;
+            OrderCopy.Build = 0;
+            UpdateImpact();
             StateHasChanged();
         }
     }
     private void OnSubmit()
     {
-        VillageMgr!.HasChanged = true;
-        Submit?.Invoke(VillageMgr);
-        Close();
+        IsVisible = false;
+        VillageMgr!.ChangeOrder(OrderCopy);
+        _Completion?.SetResult(true);
+ //       Submit?.Invoke(VillageMgr);
+ //       Close();
     }
     public void Close()
     {
         IsVisible = false;
-        StateHasChanged();
+        _Completion?.SetResult(false);
     }
 }

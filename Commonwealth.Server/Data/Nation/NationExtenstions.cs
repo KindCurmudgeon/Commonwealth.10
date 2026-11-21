@@ -38,15 +38,43 @@ public partial class Nation : IBlobObject
     //     NationReport.AddTitledList("<b><u>Economics Summary</u></b>:", Economics.Economics.SummarizeEcon(GoodsAvailable));
     // }
 
-    public void SeasonUpdate(NationMgr mgr, List<DistrictMgr> myDistricts, List<string> goodNames)
+    public void SeasonUpdate(NationMgr nationMgr, List<DistrictMgr> myDistrictMgrs, List<VillageMgr> myVillageMgrs, GameDate gameDate, List<string> goodNames)
     {
         //  List<DistrictMgr>? withOrder = myDistricts.Where(d => d.Order is not null).ToList();
         //   DistrictOrders = withOrder?.Select(d => d.Order!).ToList();
-        Population = myDistricts.Sum(d => d.Population);
+        SeasonCount = gameDate.SeasonCount;
+        Population = myDistrictMgrs.Sum(d => d.Population);
         OrdersState = OrdersState.AwaitOrders;
-        GoodsAvailable = mgr.Final;
-        NationReport = mgr.CreateReport("Last Season", myDistricts, goodNames);
-        //  CreateReport(myDistricts, mgr, gameDate);
+        GoodsAvailable = nationMgr.Final;
+        UpdateSpies();
+        UpdateTrades();
+        UpdateVillages();
+        NationReport = nationMgr.CreateReport("Last Season", myDistrictMgrs, goodNames);
+
+        void UpdateSpies()
+        {
+            foreach (SpyMgr spyMgr in nationMgr.SpyMgrs)
+            {
+                Spy? spy = Spies.Find(s=>s.Id == spyMgr.Id);
+                spy?.SeasonUpdate(spyMgr,this);
+            }
+            Spies.RemoveAll(s=>s.Order.Status == SpyState.ToBeRetired);
+        }
+        void UpdateTrades()
+        {
+            Trades.RemoveAll(t=>t.Order.IsStandingTrade == false);
+        }
+        void UpdateVillages()
+        {
+            foreach (VillageMgr villageMgr in myVillageMgrs)
+            {
+                Village? village = Villages.Find(v=>v.Identity.District == villageMgr.Identity.District && v.Identity.Name == villageMgr.Identity.Name);
+                village?.SeasonUpdate(villageMgr);
+            }
+        }
+
+
+
     }
     // public void CreateReport(NationMgr mgr, GameDate? gameDate)
     // {

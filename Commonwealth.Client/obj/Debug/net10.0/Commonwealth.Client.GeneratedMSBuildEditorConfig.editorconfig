@@ -45,8 +45,24 @@ build_metadata.AdditionalFiles.CssScope =
 build_metadata.AdditionalFiles.TargetPath = Q29tcG9uZW50cy9Gb3JtRW50cnlFcnJvck1lc3NhZ2VzLnJhem9y
 build_metadata.AdditionalFiles.CssScope = 
 
+[/Users/michaelgrimes/Library/CloudStorage/Dropbox-Personal/Software Projects/Commonwealth.10/Commonwealth.Client/Components/GameEditMgr.razor]
+build_metadata.AdditionalFiles.TargetPath = Q29tcG9uZW50cy9HYW1lRWRpdE1nci5yYXpvcg==
+build_metadata.AdditionalFiles.CssScope = 
+
+[/Users/michaelgrimes/Library/CloudStorage/Dropbox-Personal/Software Projects/Commonwealth.10/Commonwealth.Client/Components/GameEditPopup.razor]
+build_metadata.AdditionalFiles.TargetPath = Q29tcG9uZW50cy9HYW1lRWRpdFBvcHVwLnJhem9y
+build_metadata.AdditionalFiles.CssScope = 
+
 [/Users/michaelgrimes/Library/CloudStorage/Dropbox-Personal/Software Projects/Commonwealth.10/Commonwealth.Client/Components/ModalBase.razor]
 build_metadata.AdditionalFiles.TargetPath = Q29tcG9uZW50cy9Nb2RhbEJhc2UucmF6b3I=
+build_metadata.AdditionalFiles.CssScope = 
+
+[/Users/michaelgrimes/Library/CloudStorage/Dropbox-Personal/Software Projects/Commonwealth.10/Commonwealth.Client/Components/NationEditMgr.razor]
+build_metadata.AdditionalFiles.TargetPath = Q29tcG9uZW50cy9OYXRpb25FZGl0TWdyLnJhem9y
+build_metadata.AdditionalFiles.CssScope = 
+
+[/Users/michaelgrimes/Library/CloudStorage/Dropbox-Personal/Software Projects/Commonwealth.10/Commonwealth.Client/Components/NationEditPopup.razor]
+build_metadata.AdditionalFiles.TargetPath = Q29tcG9uZW50cy9OYXRpb25FZGl0UG9wdXAucmF6b3I=
 build_metadata.AdditionalFiles.CssScope = 
 
 [/Users/michaelgrimes/Library/CloudStorage/Dropbox-Personal/Software Projects/Commonwealth.10/Commonwealth.Client/Components/Report/ReportList.razor]
@@ -133,12 +149,8 @@ build_metadata.AdditionalFiles.CssScope =
 build_metadata.AdditionalFiles.TargetPath = UGFnZXMvUG9ydGZvbGlvL0dhbWVDb2x1bW4ucmF6b3I=
 build_metadata.AdditionalFiles.CssScope = 
 
-[/Users/michaelgrimes/Library/CloudStorage/Dropbox-Personal/Software Projects/Commonwealth.10/Commonwealth.Client/Pages/Portfolio/GameEditPopup.razor]
-build_metadata.AdditionalFiles.TargetPath = UGFnZXMvUG9ydGZvbGlvL0dhbWVFZGl0UG9wdXAucmF6b3I=
-build_metadata.AdditionalFiles.CssScope = 
-
-[/Users/michaelgrimes/Library/CloudStorage/Dropbox-Personal/Software Projects/Commonwealth.10/Commonwealth.Client/Pages/Portfolio/NationEditPopup.razor]
-build_metadata.AdditionalFiles.TargetPath = UGFnZXMvUG9ydGZvbGlvL05hdGlvbkVkaXRQb3B1cC5yYXpvcg==
+[/Users/michaelgrimes/Library/CloudStorage/Dropbox-Personal/Software Projects/Commonwealth.10/Commonwealth.Client/Pages/Portfolio/NationColumn.razor]
+build_metadata.AdditionalFiles.TargetPath = UGFnZXMvUG9ydGZvbGlvL05hdGlvbkNvbHVtbi5yYXpvcg==
 build_metadata.AdditionalFiles.CssScope = 
 
 [/Users/michaelgrimes/Library/CloudStorage/Dropbox-Personal/Software Projects/Commonwealth.10/Commonwealth.Client/Pages/Portfolio/Portfolio.razor]

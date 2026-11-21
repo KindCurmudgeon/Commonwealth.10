@@ -8,7 +8,7 @@ using Commonwealth.Shared.EndpointDTOs;
 
 namespace Commonwealth.Shared.EconomicMgrs;
 
-public class DistrictMgr : EconActivity, IEconActivity
+public class DistrictMgr : Accounting, IEconActivity
 {
     //   public bool HasChanged { get; set; } = false;
     public required string Name { get; set; }
@@ -17,22 +17,26 @@ public class DistrictMgr : EconActivity, IEconActivity
     public List<string> Adjustments { get; set; } = [];
     public int? Owner { get; set; }
     public int Population { get; set; }
-    public List<string>? AllowedVillages { get; set; }
-    public FoodMetrics? FoodMetrics { get; set; }
+    public List<string> AllowedVillages { get; set; } = [];
+    public required FoodMetrics FoodMetrics { get; set; }
     public int StaffAvailable { get; set; }
     public int ForeignVillageCount { get; set; }
+    public List<VillageMgr> VillageMgrs {get;set;} = [];
 
     [JsonConstructor] public DistrictMgr() { }
     [SetsRequiredMembers]
-    public DistrictMgr(string name, List<Asset>? goods, int staffAvailable) : base(goods, staffAvailable)
+    public DistrictMgr(string name, List<Asset> goods, FoodMetrics foodMetrics, int staffAvailable, List<VillageMgr> villageMgrs) : base(goods, staffAvailable)
     {
         Name = name;
+        FoodMetrics = foodMetrics;
+        StaffAvailable = staffAvailable;
+        VillageMgrs = villageMgrs;
     }
     public void Reset()
     {
         ResetEconActivity(StaffAvailable);
     }
-    public Report CreateGoodsReport(string? appendix, List<string>? goodNames)
+    public Report CreateGoodsReport(string? appendix, List<string> goodNames)
     {
         Report report = new Report($"{Name} Goods - {appendix}");
         switch (FoodMetrics?.FoodStatus)
@@ -47,7 +51,7 @@ public class DistrictMgr : EconActivity, IEconActivity
         ReportTableData tableData = new ReportTableData("Activity")
         {
             FirstHeading = "",
-            ColumnHeadings = goodNames ?? [],
+            ColumnHeadings = goodNames,
             RowDatas = CreateTableRows(goodNames)
         };
         report.AddTable(tableData);
@@ -57,7 +61,7 @@ public class DistrictMgr : EconActivity, IEconActivity
     {
         Report report = new Report($"{Name} Villages - {appendix}");
         report.AddTextEntry($"Population: {Population}");
-        int unemployed = Population - (int)(StaffRemaining ?? 0);
+        int unemployed = Population - StaffRemaining;
         if (Population > 0)
         {
             int pcu = (int)(unemployed / Population) * 100;
@@ -71,31 +75,35 @@ public class DistrictMgr : EconActivity, IEconActivity
         return econMath.GetDistrictNeed(this, myVillagesHere);
     }
 
-    public void HandlePopulationConsumption(EconMath econMath)
-    {
-        List<Asset>? foodConsumed = FoodMetrics?.AllocatedFoodConsumed ?? [];
-        ConsumeGoods(nameof(EconActivity.Food), foodConsumed);
-    }
-    public void HandleVillageTransactions(EconomicMgr econMgr, EconMath econMath)
-    {
-        List<VillageMgr> prioritizedMgrs = GatherAndPrioritizeVillageMgrsHere();
-        foreach (VillageMgr mgr in prioritizedMgrs) mgr.Activation(this, econMgr, econMath);
-        foreach (VillageMgr mgr in prioritizedMgrs) mgr.Operation(this, econMgr, econMath);
-        foreach (VillageMgr mgr in prioritizedMgrs) mgr.Construction(this, econMgr, econMath);
-        foreach (VillageMgr mgr in prioritizedMgrs) mgr.Production(this, econMgr, econMath);
+    // public void HandlePopulationConsumption(EconMath econMath)
+    // {
+    //     List<Asset> foodConsumed = FoodMetrics.AllocatedFoodConsumed;
+    //     ConsumeGoods(nameof(EconActivity.Food), foodConsumed);
+    // }
+    // public void HandleVillageTransactions(EconomicMgr econMgr, EconMath econMath)
+    // {
+    //     List<VillageMgr> prioritizedMgrs = GatherAndPrioritizeVillageMgrsHere();
+    //     foreach (VillageMgr mgr in prioritizedMgrs) mgr.Activation(this, econMgr, econMath);
+    //     foreach (VillageMgr mgr in prioritizedMgrs) mgr.Operation(this, econMgr, econMath);
+    //     foreach (VillageMgr mgr in prioritizedMgrs) {
+    //         Console.WriteLine($"Constuction Build Before: {mgr.Order.Build}");
+    //         mgr.Construction(this, econMgr, econMath);
+    //         Console.WriteLine($"Constuction Build After: {mgr.Order.Build}");
+    //     }
+    //     foreach (VillageMgr mgr in prioritizedMgrs) mgr.Production(this, econMgr, econMath);
 
-        List<VillageMgr> GatherAndPrioritizeVillageMgrsHere()
-        {
-            List<VillageMgr> priority = [];
-            List<VillageMgr> villagesHere = econMgr.AllVillageMgrs.Here(Name);
-            priority = villagesHere.OwnedBy(Owner ?? 0);
-            priority = priority.OrderByDescending(vm => vm.Order.PremiumWages).ToList();
-            List<VillageMgr> remaining = villagesHere.Except(priority).ToList();
-            remaining = remaining.OrderByDescending(vm => vm.Order.PremiumWages).ToList();
-            priority.AddRange(remaining);
-            return priority;
-        }
-    }
+    //     List<VillageMgr> GatherAndPrioritizeVillageMgrsHere()
+    //     {
+    //         List<VillageMgr> priority = [];
+    //         List<VillageMgr> villagesHere = econMgr.AllVillageMgrs.Here(Name);
+    //         priority = villagesHere.OwnedBy(Owner ?? 0);
+    //         priority = priority.OrderByDescending(vm => vm.Order.PremiumWages).ToList();
+    //         List<VillageMgr> remaining = villagesHere.Except(priority).ToList();
+    //         remaining = remaining.OrderByDescending(vm => vm.Order.PremiumWages).ToList();
+    //         priority.AddRange(remaining);
+    //         return priority;
+    //     }
+    // }
 }
 // public partial class DistrictInfo : EconActivity
 // {
@@ -113,7 +121,7 @@ public class DistrictMgr : EconActivity, IEconActivity
 // }
 public class FoodMetrics
 {
-    public List<Asset>? AllocatedFoodConsumed { get; set; } = [];
+    public List<Asset> AllocatedFoodConsumed { get; set; } = [];
     public double SeasonsOfFood { get; set; }
     public double ProductionCapacity { get; set; }
     public FoodStatus FoodStatus { get; set; }
@@ -134,8 +142,8 @@ public partial class EconomicMgr
 {
     public static void HandleFoodConsumption(DistrictMgr mgr)
     {
-        List<Asset>? foodConsumed = mgr.FoodMetrics?.AllocatedFoodConsumed ?? [];
-        mgr.ConsumeGoods(nameof(EconActivity.Food), foodConsumed);
+        List<Asset> foodConsumed = mgr.FoodMetrics.AllocatedFoodConsumed;
+        mgr.ConsumeGoods(nameof(Accounting.Food), foodConsumed);
     }
 
 }

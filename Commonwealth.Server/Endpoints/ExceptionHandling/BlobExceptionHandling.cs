@@ -22,7 +22,7 @@ public static class BlobExceptionHandling
                 response.AddError(Message.Unexpected("Blob Failure"));
                 break;
         }
-        response.Response.ExceptionMessage = ex.Message;
+        response.MetaData.ExceptionMessage = ex.Message;
         Debug.WriteLine(ex.Message);
     }
 }

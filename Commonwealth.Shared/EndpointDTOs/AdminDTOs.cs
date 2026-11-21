@@ -3,7 +3,7 @@ namespace Commonwealth.Shared.EndpointDTOs;
 public class AdminRequest : RequestBase
 {
     public Actions Action { get; set; }
-    public List<string>? Args {get;set;}
+    public string? TargetName {get;set;}
     // public string? Arg1 { get; set; }
     // public string? Arg2 { get; set; }
 }
@@ -11,9 +11,9 @@ public class AdminRequest : RequestBase
 public class AdminResponse : ResponseBase
 {
     public Actions Action { get; set; }
-    public List<string>? Args {get;set;}
-    public List<string>? Items { get; set; }
-    public string? JsonString { get; set; }
+    public GameNationSummary? GameNationSummary {get;set;}
+    public List<NationSummary>? NationSummaries {get;set;}
+    public List<string>? PlayerGameNames {get;set;}
 }
 
 public class ParmUploadRequest
@@ -30,8 +30,8 @@ public enum Actions
 {
     NONE = 0,
     ListGamesOfPlayer = 10, // Arg=UserName
-    EditGame = 100, // Arg = GameName
-    EditNation = 200, // Arg = GameName, NationCode
+    GetGameNationSummary = 100, // Arg = GameName
+
     // GetPlayersInGame = 100, // Arg = GameName
     // GetGamesOfPlayer = 200, // Arg = UserName
     // RemoveGame = 500, // Arg = GameName

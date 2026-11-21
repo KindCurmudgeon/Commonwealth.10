@@ -78,7 +78,6 @@
     }
     <div>@OrderCopy.Summary()</div>
     <div>@(OrderCopy.Send?.AssetString() ?? "NONE")</div>
-    <div>@debug</div>
 </ModalBase>
 
 
@@ -93,11 +92,9 @@
     [Parameter] public List<string> ConnectedDistricts { get; set; } = default!;
 //    [Parameter] public List<DistrictMgr>? DistrictMgrs { get; set; }
     [Parameter] public MgrPackage MgrPackage {get;set;} = default!;
-    [Parameter, EditorRequired] public required EconMath EconMath {get;set;}
+    [Parameter, EditorRequired] public required EconService EconService {get;set;}
     [Parameter] public InfoPackage InfoPackage {get;set;} = default!;
     [Parameter] public EventCallback CloseCallback { get; set; }
-
-    string debug = "Debug";
 
     protected override void OnParametersSet()
     {
@@ -111,35 +108,11 @@
         OrderCopy.SendNeededGoods = (bool)(e.Value ?? false);
         if (OrderCopy.SendNeededGoods)
         {
-            debug += "1";
-            DistrictMgr? mgr = MgrPackage.OwnedDistrictMgrs?.Find(d => d.Name == OrderCopy.DistrictName);
-            debug += (mgr is null) ? "mnull; ": "mOK; ";
-                        debug += $"VC{MgrPackage.OwnedVillageMgrs.Count} ";
-            List<Asset>? needed = mgr?.GetDistrictNeed(MgrPackage.OwnedVillageMgrs, EconMath );
-          //  List<Asset>? needed = mgr?.GetDistrictNeed(MgrPackage.VillageMgrs,InfoPackage.EconParms.VillageParms, InfoPackage.EconParms.GoodParms);
-                debug += needed?.AssetString() ?? "No Need";
+            DistrictMgr? mgr = MgrPackage.DistrictMgrs?.Find(d => d.Name == OrderCopy.DistrictName);
+            List<Asset> needed = EconService.GetDistrictNeed(mgr) ;
             OrderCopy.Send!.MapAssetAmounts(needed);    
         }
     }
-
-        @* public List<Asset> GetDistrictNeed(DistrictMgr? mgr, List<VillageMgr> myVillagesHere, List<VillageParm> villageParms)
-    {
-        List<Asset> assets = mgr?.Initial?.DeepCopy() ?? [];
-                    debug += $"B {assets.AssetString()}";
-        assets.ConsumeWithoutLimits(mgr?.FoodMetrics?.AllocatedFoodConsumed);
-        foreach (VillageMgr villageMgr in myVillagesHere)
-        {
-            VillageParm? villageParm = villageParms.Find(p=>p.Name == villageMgr.Identity.Name);
-            int count = villageMgr.Order.Build;
-            debug += villageParm is null ? "Pnull":"POK";
-            debug += $"X:{count} ;";
-            assets.ConsumeWithoutLimits(villageParm?.Activation?.MultiplyBy(count));
-            assets.ConsumeWithoutLimits(villageParm?.Operation?.MultiplyBy(count));
-            assets.ConsumeWithoutLimits(villageParm?.Construction?.MultiplyBy(count));
-        }
-        debug += $"A {assets.AssetString()}";
-        return assets.ExtractNegatives();
-    } *@
 
     private void OnDistrictSelected(ChangeEventArgs e)
     {
@@ -157,6 +130,4 @@
     {
         CloseCallback.InvokeAsync();
     }
-
-
 }

@@ -26,10 +26,11 @@
         </th>
         @foreach (string villageName in InfoPackage?.VillageNames ?? [])
         {
+
             CellData cell = GetCellData(villageName);
             if (cell.Click is true)
             {
-                <td class="text-center cellclick" @onclick="(() => ShowAdjustWrapper(villageName))">
+                <td class="text-center cellclick" @onclick="(() => VillagePopupWrapper(villageName))">
                     <div>@cell.Contents</div>
                     <div>@cell.Activity</div>
                 </td>
@@ -48,8 +49,8 @@
     [Parameter, EditorRequired] public InfoPackage InfoPackage { get; set; } = default!;
     [Parameter, EditorRequired] public MgrPackage MgrPackage { get; set; } = default!;
     [Parameter, EditorRequired] public DistrictMgr DistrictMgr { get; set; } = default!;
-    [Parameter, EditorRequired] public List<VillageMgr> VillagesHere { get; set; } = default!;
-    [Parameter] public Action<VillageMgr?>? ShowAdjust { get; set; }
+    [Parameter, EditorRequired] public required List<VillageMgr> VillagesHere { get; set; }
+    [Parameter, EditorRequired] public required Func<string,string,Task> OnVillageSelected { get; set; }
     [Parameter] public Action<DistrictMgr>? DistrictLeftClick { get; set; }
     [Parameter] public Action<DistrictMgr>? DistrictRightClick { get; set; }
     [Parameter] public Action<DistrictMgr>? RemoveExpansionDistrict { get; set; }
@@ -74,9 +75,10 @@
 
     private CellData GetCellData(string colName)
     {
-        VillageMgr? result = VillagesHere?.Find(o => o.Identity.Name == colName);
-        if (result is null) return GetNoVillageCellData();
-        return GetVillageCellData(result);
+        VillageMgr? vMgr = VillagesHere?.Find(o => o.Identity.Name == colName);
+        if (vMgr is null) return GetNoVillageCellData();
+Console.WriteLine($"GetCellData: Found Village {colName}: Build: {vMgr.Order.Build}");
+        return GetVillageCellData(vMgr);
 
         CellData GetNoVillageCellData()
         {
@@ -87,46 +89,46 @@
                 return new CellData("", null, false);
             }
         }
-        CellData GetVillageCellData(VillageMgr result)
+        CellData GetVillageCellData(VillageMgr villageMgr)
         {
-            VillageOrder orders = result.Order;
+            VillageOrder orders = villageMgr.Order;
             string contents = "";
             string? activity = Activity();
-            if (result.Count == 0)
+            if (villageMgr.Count == 0)
             {
                 contents = (activity is null) ? "-" : "";
             }
             else
             {
-                contents = (result!.Count == result.Active) ? result.Count.ToString() :
-                $"{result.Active}/{result.Count}";
+                contents = (villageMgr!.Count == villageMgr.Active) ? villageMgr.Count.ToString() :
+                $"{villageMgr.Active}/{villageMgr.Count}";
             }
             return new CellData(contents, Activity(), true);
 
             string? Activity()
             {
-                if (orders.Build > 0) return $"\u21D2{result.Count + orders.Build}";
+                if (orders.Build > 0) return $"\u21D2{villageMgr.Count + orders.Build}";
                 if (orders.Activate > 0)
                 {
-                    if (result.Active + orders.Activate == result.Count) return $"\u21D2{result.Count}";
-                    return $"\u21D2{result.Active + orders.Activate}/{result.Count}";
+                    if (villageMgr.Active + orders.Activate == villageMgr.Count) return $"\u21D2{villageMgr.Count}";
+                    return $"\u21D2{villageMgr.Active + orders.Activate}/{villageMgr.Count}";
                 }
-                if (orders.Deactivate > 0) return $"\u21D2{result.Active - orders.Deactivate}/{result.Count}";
+                if (orders.Deactivate > 0) return $"\u21D2{villageMgr.Active - orders.Deactivate}/{villageMgr.Count}";
                 return null;
             }
         }
     }
 
-    private void ShowAdjustWrapper(string villageName)
+    private void VillagePopupWrapper(string villageName)
     {
-        VillageMgr? result = VillagesHere?.Find(v => v.Identity.Name == villageName);
+        @* VillageMgr? result = VillagesHere?.Find(v => v.Identity.Name == villageName);
         if (result is null)
         {
             VillageIdentity identity = new VillageIdentity(DistrictMgr.Name, villageName, MgrPackage.NationMgr.NationCode);
             result = new VillageMgr(new VillageOrder(identity)) { HasChanged = true };
             result.Order.Build = 1;
-        }
-        ShowAdjust?.Invoke(result);
+        } *@
+        OnVillageSelected.Invoke(DistrictMgr.Name, villageName);
     }
     private void RemoveExpansion()
     {

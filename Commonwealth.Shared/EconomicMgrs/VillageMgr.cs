@@ -37,62 +37,62 @@ public class VillageMgr : IOrderMgr<VillageOrder>
         string x = $"{nationPssv} {Identity.Name} Village";
         return x.Pluralize(Count);
     }
-    public void Activation(DistrictMgr districtMgr, EconomicMgr econMgr, EconMath econMath)
-    {
-        if (Order.Activate <= 0) return;
-        List<Asset>? cost = econMath.EconParms.FindVillageParm(Identity.Name)?.Activation;
-        int villageCount = Order.Activate;
-        NationMgr? nationMgr = econMgr.AllNationMgrs.Find(n => n.Identity.NationCode == Identity.Owner);
-        (int alteredVillages, REASON reason) = econMath.DependentConsume(villageCount, cost, districtMgr, nationMgr, districtMgr, nameof(EconActivity.Villages), null);
-        if (alteredVillages > 0)
-        {
-            Order.Activate -= alteredVillages;
-            Adjustments.Add(EconMath.CreateAjustmentString(alteredVillages, ADJTYPE.ACTIVATION, reason));
-        }
-    }
-    public void Operation(DistrictMgr districtMgr, EconomicMgr econMgr, EconMath econMath)
-    {
-        if (NetActive <= 0) return;
-        VillageParm? villageParm = econMath.EconParms.FindVillageParm(Identity.Name);
-        List<Asset>? cost = villageParm?.Operation;
-        int? staffNeeded = villageParm?.Workers;
-        NationMgr? nationMgr = econMgr.AllNationMgrs.Find(n => n.Identity.NationCode == Identity.Owner);
-        switch (districtMgr.FoodMetrics?.FoodStatus)
-        {
-            case FoodStatus.RATIONING:
-                break;
-            case FoodStatus.FAMINE:
-                break;
-        }
-        (int alteredVillages, REASON reason) = econMath.DependentConsume(NetActive, cost, districtMgr, nationMgr, districtMgr, nameof(EconActivity.Villages), staffNeeded);
-        if (alteredVillages > 0)
-        {
-            Order.Deactivate += alteredVillages;
-            Adjustments.Add(EconMath.CreateAjustmentString(alteredVillages, ADJTYPE.OPERATION, reason));
-        }
-    }
-    public void Construction(DistrictMgr districtMgr, EconomicMgr econMgr, EconMath econMath)
-    {
-        if (Order.Build <= 0) return;
-        List<Asset>? cost = econMath.EconParms.FindVillageParm(Identity.Name)?.Construction;
-        int villageCount = Order!.Build;
-        NationMgr? nationMgr = econMgr.AllNationMgrs.Find(n => n.Identity.NationCode == Identity.Owner);
-        (int alteredVillages, REASON reason) = econMath.DependentConsume(villageCount, cost, districtMgr, nationMgr, districtMgr, nameof(EconActivity.Villages), null);
-        if (alteredVillages > 0)
-        {
-            Order.Build -= alteredVillages;
-            Adjustments.Add(EconMath.CreateAjustmentString(alteredVillages, ADJTYPE.CONSTRUCTION, reason));
-        }
-    }
-    public void Production(DistrictMgr districtMgr, EconomicMgr econMgr, EconMath econMath)
-    {
-        if (Active <= 0) return;
-        Asset? production = econMath.EconParms.FindVillageParm(Identity.Name)?.Production;
-        if (production is null) return;
-        production = production.MultiplyBy(Active);
-        NationMgr? nationMgr = econMgr.AllNationMgrs.Find(n => n.Identity.NationCode == Identity.Owner);
-        nationMgr?.AddGoods(nameof(EconActivity.Production), new List<Asset>() { production });
-    }
+    // public void Activation(DistrictMgr districtMgr, EconomicMgr econMgr, EconMath econMath)
+    // {
+    //     if (Order.Activate <= 0) return;
+    //     List<Asset> cost = econMath.EconParms.FindVillageParm(Identity.Name)?.Activation ?? [];
+    //     int villageCount = Order.Activate;
+    //     NationMgr? nationMgr = econMgr.AllNationMgrs.Find(n => n.Identity.NationCode == Identity.Owner);
+    //     (int alteredVillages, REASON reason) = econMath.DependentConsume(villageCount, cost, districtMgr, nationMgr, districtMgr, nameof(EconActivity.Villages), 0);
+    //     if (alteredVillages > 0)
+    //     {
+    //         Order.Activate -= alteredVillages;
+    //         Adjustments.Add(EconMath.CreateAjustmentString(alteredVillages, ADJTYPE.ACTIVATION, reason));
+    //     }
+    // }
+    // public void Operation(DistrictMgr districtMgr, EconomicMgr econMgr, EconMath econMath)
+    // {
+    //     if (NetActive <= 0) return;
+    //     VillageParm? villageParm = econMath.EconParms.FindVillageParm(Identity.Name);
+    //     List<Asset> cost = villageParm?.Operation ?? [];
+    //     int staffNeeded = villageParm?.Workers ?? 0;
+    //     NationMgr? nationMgr = econMgr.AllNationMgrs.Find(n => n.Identity.NationCode == Identity.Owner);
+    //     switch (districtMgr.FoodMetrics?.FoodStatus)
+    //     {
+    //         case FoodStatus.RATIONING:
+    //             break;
+    //         case FoodStatus.FAMINE:
+    //             break;
+    //     }
+    //     (int alteredVillages, REASON reason) = econMath.DependentConsume(NetActive, cost, districtMgr, nationMgr, districtMgr, nameof(EconActivity.Villages), staffNeeded);
+    //     if (alteredVillages > 0)
+    //     {
+    //         Order.Deactivate += alteredVillages;
+    //         Adjustments.Add(EconMath.CreateAjustmentString(alteredVillages, ADJTYPE.OPERATION, reason));
+    //     }
+    // }
+    // public void Construction(DistrictMgr districtMgr, EconomicMgr econMgr, EconMath econMath)
+    // {
+    //     if (Order.Build <= 0) return;
+    //     List<Asset> cost = econMath.EconParms.FindVillageParm(Identity.Name)?.Construction ?? [];
+    //     int villageCount = Order!.Build;
+    //     NationMgr? nationMgr = econMgr.AllNationMgrs.Find(n => n.Identity.NationCode == Identity.Owner);
+    //     (int alteredVillages, REASON reason) = econMath.DependentConsume(villageCount, cost, districtMgr, nationMgr, districtMgr, nameof(EconActivity.Villages), 0);
+    //     if (alteredVillages > 0)
+    //     {
+    //         Order.Build -= alteredVillages;
+    //         Adjustments.Add(EconMath.CreateAjustmentString(alteredVillages, ADJTYPE.CONSTRUCTION, reason));
+    //     }
+    // }
+    // public void Production(DistrictMgr districtMgr, EconomicMgr econMgr, EconMath econMath)
+    // {
+    //     if (Active <= 0) return;
+    //     Asset? production = econMath.EconParms.FindVillageParm(Identity.Name)?.Production;
+    //     if (production is null) return;
+    //     production = production.MultiplyBy(Active);
+    //     NationMgr? nationMgr = econMgr.AllNationMgrs.Find(n => n.Identity.NationCode == Identity.Owner);
+    //     nationMgr?.AddGoods(nameof(EconActivity.Production), new List<Asset>() { production });
+    // }
 
 }
 public class VillageOrder

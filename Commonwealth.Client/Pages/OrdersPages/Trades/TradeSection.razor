@@ -34,7 +34,6 @@
         <button class="btn btnsave" onclick="@(() => AddTradeClick(TRADETYPE.MARKET))">Add Market Trade</button>
     </span>
 </div>
-<div>@Debug</div>
 @if (ShowDistrictTradePopup) {
 <DistrictTradePopup
     tradeMgr="SelectedMgr" 
@@ -42,7 +41,7 @@
     ConnectedDistricts="InfoPackage.ConnectedDistrictNames"
     MgrPackage = "MgrPackage"
     InfoPackage="InfoPackage"
-    EconMath = "EconMath"
+    EconService = "EconService"
     SubmitCallback="@(()=>HandleTradeSubmit())"
     CloseCallback =  "()=>ShowDistrictTradePopup = false"
     />
@@ -51,19 +50,17 @@
 
 @code {
     [Parameter, EditorRequired] public InfoPackage InfoPackage { get; set; } = default!;
-    [Parameter, EditorRequired] public ClientEconomicMgr EconomicsUpdater { get; set; } = default!;
+    [Parameter, EditorRequired] public EconService EconService { get; set; } = default!;
     [Parameter, EditorRequired] public MgrPackage MgrPackage { get; set; } = default!;
-    [Parameter, EditorRequired] public required EconMath EconMath {get;set;}
+  //  [Parameter, EditorRequired] public required EconMath EconMath {get;set;}
     [Parameter, EditorRequired] public Action RefreshOrders { get; set; } = default!;
     private List<TradeMgr> TradeMgrs { get; set; } = default!;
         
     private bool ShowDistrictTradePopup = false;
     TradeMgr? SelectedMgr {get;set;}
-    private string Debug = "Debug: ";
-
     protected override void OnParametersSet()
     {
-        TradeMgrs = MgrPackage.TradeMgrs;
+        TradeMgrs = MgrPackage.NationMgr.TradeMgrs;
     }
 
     private void NewDistrictTrade()
@@ -93,12 +90,10 @@
     }
     private void HandleTradeSubmit()
     {
-    Debug += $"HSz; {SelectedMgr!.Order!.Send!.AssetString()}";
         SelectedMgr!.HasChanged = true;
         int index = TradeMgrs.FindIndex(t => t.Id == SelectedMgr.Id);
         if (index < 0) TradeMgrs.Add(SelectedMgr);
         else TradeMgrs[index] = SelectedMgr;
-    Debug += "TM; ";    
         ShowDistrictTradePopup = false;
         RefreshOrders.Invoke();
     }

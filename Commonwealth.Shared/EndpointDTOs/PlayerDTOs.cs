@@ -1,3 +1,4 @@
+using System.Diagnostics.CodeAnalysis;
 using System.Text.Json.Serialization;
 
 
@@ -6,20 +7,21 @@ namespace Commonwealth.Shared.EndpointDTOs;
 public class PlayerRequest : RequestBase
 {
     public PlayerRequestType? RequestType { get; set; }
-    public List<string>? FriendIds { get; set; }
+    public List<string> FriendUserNames { get; set; } = [];
 }
 public enum PlayerRequestType { NONE = 0, GetProfile=10, GetPortfolio = 20, GetFriends = 30, AddFriends = 35, RemoveFriends = 39, NewPlayer = 90, RemovePlayer = 99 };
 
 public class PlayerResponse : ResponseBase
 {
-    public List<GameSummary>? GameSummaries { get; set; }
+    public List<GameNationSummary> GameSummaries { get; set; } = [];
    // public string? PlayerName { get; set; }
     public PlayerProfile? PlayerProfile {get;set;}
 }
 
-public class GameSummary
+public class GameNationSummary
 {
     public required string GameName { get; set; }
+    public int OrdersPeriodDays { get; set; }
     public GameState GameState { get; set; }
     public bool IsGamemaster { get; set; }
     public bool IsCreator { get; set; }
@@ -27,19 +29,21 @@ public class GameSummary
     public int NationsReadyCount {get;set;}
     public int NationsCount {get;set;}
     public string? GameDate { get; set; }
-    public string? StatusMsg { get; set; }
+    public bool IsReadyToAdvance {get;set;}
     public bool? TimedOut { get; set; }
-    public NationSummaryDTO? NationSummary { get; set; }
-    public bool ArchiveRequestState { get; set; }
+    public NationSummary? NationSummary { get; set; }
 }
 public record GamemasterOption(string Text,  bool IsDisabled);
-public class NationSummaryDTO
+public class NationSummary
 {
     public required NationIdentity Identity { get; set; }
+    public required string PlayerName {get; set;}
     public LineupState EntryState { get; set; }
     public NationNaming? Naming { get; set; }
     public string? HomeDistrict { get; set; }
     public OrdersState OrdersState { get; set; }
+
+    [JsonConstructor] public NationSummary(){}
 }
 public partial class PlayerProfile
 {

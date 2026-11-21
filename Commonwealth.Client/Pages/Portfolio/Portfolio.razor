@@ -20,104 +20,56 @@
 }
 else
 {
-
     @if (Summaries.Count == 0)
     {
         <div>No Games in your current portfolio.</div>
     }
     else
     {
-        <div class="table-responsive">
-            <table class="table table-bordered table-auto">
-                <thead>
-                    <tr class="bg-light">
-                        <th>Nation</th>
-                        <th>Game</th>
+        <table class="table table-bordered">
+            <thead>
+                <tr class="bg-light">
+                    <th class="fs-5">Nation</th>
+                    <th class="fs-5">Game</th>
+                </tr>
+            </thead>
+            @foreach (GameNationSummary gameSummary in Summaries)
+            {
+                NationSummary? nationSummary = gameSummary.NationSummary;
+                <tbody>
+                    <tr>
+                        <td>
+                            <NationColumn nationSummary="@nationSummary" gameState="@gameSummary.GameState" Refresh="RefreshAsync" />
+                        </td>
+                        <td>
+                            <GameColumn  Summary="gameSummary" Refresh="RefreshAsync"/>
+                        </td>
                     </tr>
-                </thead>
-                @foreach (GameSummary gameSummary in Summaries)
-                {
-                    NationSummaryDTO? nationSummary = gameSummary.NationSummary;
-                    <tbody>
-                        <tr>
-                            <td>
-                                <div>
-                                    @if (nationSummary is not null)
-                                    {
-                                        <span class="ms-1 fw-bold clicktext" @onclick="(() => NationLeftClick(gameSummary))"
-                                              @oncontextmenu:preventDefault="true" @oncontextmenu="(() => NationRightClick(gameSummary))">
-                                            @(nationSummary.Naming?.FormalNation ?? "TBD")
-                                        </span>
-                                    }
-                                    else
-                                    {
-                                        <span class="ms-1">(none)</span>
-                                    }
-                                </div>
-                                <div>
-                                    @if (nationSummary is not null)
-                                    {
-                                        @if (gameSummary.GameState == GameState.Created)
-                                        {
-                                            @switch (nationSummary.EntryState)
-                                            {
-                                                case LineupState.Invited:
-                                                    <span class="ps-2 clicktext text-success" onclick="@(() => AcceptAsync(nationSummary, true))">Accept</span>
-                                                    <span class="ps-2 clicktext text-danger" onclick="@(() => AcceptAsync(nationSummary, false))">Regrets</span>
-                                                    break;
-                                                case LineupState.Accepted:
-                                                    <span class="ps-2 text-success">Accepted</span>
-                                                    <span class="ps-2 clicktext" onclick="@(() => AcceptAsync(nationSummary, false))">Regrets</span>
-                                                    break;
-                                                case LineupState.Regrets:
-                                                    <span class="ps-2 text-danger">Regreted</span>
-                                                    <span class="ps-2 clicktext" onclick="@(() => AcceptAsync(nationSummary, true))">Accept</span>
-                                                    break;
-                                            }
-                                        }
-                                        @if (gameSummary.GameState == GameState.Activated)
-                                        {
-                                            @switch (nationSummary.OrdersState)
-                                            {
-                                                case OrdersState.AwaitOrders:
-                                                    <span class="ps-2">Awaiting Orders</span>
-                                                    break;
-                                                case OrdersState.OrdersSubmitted:
-                                                    <span class="ps-2 text-success">Orders Submitted</span>
-                                                    break;
-                                            }
-                                        }
-                                    }
-                                </div>
-                            </td>
-                            <td>
-                                <GameColumn  Summary="gameSummary" Refresh="RefreshAsync"/>
-                            </td>
-                        </tr>
-                    </tbody>
-                }
-            </table>
-        </div>
+                </tbody>
+            }
+        </table>
     }
 
     <hr style="height:4px;color:black; opacity:100">
-    <div class="clicktext my-1" @onclick="CreateGame">Create a New Game</div>
+    <div>
+        <div class="clicktext my-1" @onclick="CreateGame">Create a New Game</div>
+    </div>
     <hr style="height:4px;color:black; opacity:100">
-<div>@debugString</div>
-    <NationEditPopup @ref="NationEditRef" />
+    <NationEditMgr @ref = "NationEditMgrRef" Refresh="RefreshAsync" />
+    <GameEditMgr @ref="GameEditMgrRef" Refresh="RefreshAsync" />
 }
 @code
 {
     // public PlayerResponse? Response { get; set; }
     bool IsVisible = false;
-    private List<GameSummary> Summaries { get; set; } = default!;
+    private List<GameNationSummary> Summaries { get; set; } = default!;
 
-    private NationEditPopup NationEditRef = new();
-    private GameEditPopup GameEditPopupRef = new();
-    private ConfirmPopup ConfirmPopupRef = new();
+    //  private NationEditPopup NationEditRef = new();
+    private NationEditMgr NationEditMgrRef = new();
+    private GameEditMgr GameEditMgrRef = new();
+    @* private ConfirmPopup ConfirmPopupRef = new();
     private UserPopup UserPopupRef = new();
-    List<string> GMoptions = [];
-    private string? debugString;
+    List<string> GMoptions = []; *@
 
     protected override async Task OnInitializedAsync()
     {
@@ -125,61 +77,54 @@ else
         await RefreshAsync();
     }
 
-    private async Task RefreshAsync(bool? forceStateChange = null)
+    private async Task RefreshAsync()
     {
         PlayerRequest request = new() 
         {
              RequestType = PlayerRequestType.GetPortfolio, 
              Token = DataService.Token 
         };
-        PlayerResponse? response = await ApiService.SendRequest<PlayerRequest, PlayerResponse>(Endpoints.Player, request);
-        if (response is not null && response.Response.Status is true)
+
+        PlayerResponse? response = await ApiService.SendRequest<PlayerRequest, PlayerResponse>(Endpoints.Player, request);     
+        if (response is not null && response.MetaData.Status is true)
         {
             IsVisible = true;
             Summaries = response.GameSummaries ?? []; 
-            DataService.SetManagingAs(response.PlayerProfile?.UserName);
-            if (forceStateChange is true) StateHasChanged();
+            StateHasChanged();
         }
     }
 
-
-    private string GameResponsibility(GameSummary dto)
-    {
-        if (dto.IsCreator) return "(C/GM)";
-        if (dto.IsGamemaster) return "(GM)";
-        return "";
-    }
-
-    private void NationLeftClick(GameSummary dto)
+@* 
+    private void NationLeftClick(GameNationSummary dto)
     {
         if (dto.GameState == GameState.Activated)
         {
-            DataService.NationIdentity = dto.NationSummary!.Identity;
+            DataService.SetNationIdentity(dto.NationSummary!.Identity);
             NavMgr.NavigateTo(PageLink.Orders);
         }
     }
 
-    private void NationRightClick(GameSummary dto)
+    private async Task NationRightClick(GameNationSummary dto)
     {
-        NationEditRef?.Show(dto.NationSummary!.Identity);
+        if (dto.NationSummary is null) return;
+      await NationEditMgrRef.Go(dto.NationSummary.Identity);
     }
-    private async Task AcceptAsync(NationSummaryDTO nationInfo, bool accept)
+    private async Task AcceptAsync(NationSummary nationSummary, bool accept)
     {
         NationRequest request = new()
         {
             RequestType = NationRequestType.AcceptReject,
-            Identity = nationInfo.Identity,
+            NationSummary = nationSummary,
             IsAccepted = accept,
             Token = DataService.Token
         };
         NationResponse? response = await ApiService.SendRequest<NationRequest, NationResponse>
         (Endpoints.Nation, request);
-        if (response?.Response.Status is true) await RefreshAsync(true);
-    }
+        if (response?.MetaData.Status is true) await RefreshAsync();
+    } *@
 
     private async Task CreateGame()
     {
-        debugString = "Creating new game";
         GamemasterRequest request = new()
         {
             RequestType = GM_RequestType.GetTemplate,
@@ -187,47 +132,21 @@ else
         };
         GamemasterResponse? response = await 
             ApiService.SendRequest<GamemasterRequest, GamemasterResponse>(Endpoints.Gamemaster, request);
-        debugString += $"Response: {response?.Response.Status}";
-        if (response is null || response.Response.Status is false) return;
-        await GameEditPopupRef.Show(response.GameDTO!, true, true);
+        if (ApiService.IsBadResponse(response))return;
+        await GameEditMgrRef.Go(response!.GameDefn!.GameName, true, true);
     }
-
-
-    private async Task Activate(GameSummary dto)
+    @* private async Task SaveGame(GameDefn dto)
     {
-        debugString = $"Activating {dto.GameName}";
-        if (dto.HasGamemasterPriviledge is false) return;
-        debugString += ";  Has GM";
+
         GamemasterRequest request = new()
         {
-            RequestType = GM_RequestType.Activate,
-            GameName = dto.GameName,
+            RequestType = GM_RequestType.Create,
+            GameDefn = dto,
             Token = DataService.Token
         };
-        await SendRequest(request);
-    debugString += ";  Rcv";
-    }
-
-    private async Task Advance(GameSummary dto, bool? useHistory = false)
-    {
-        if (dto.IsGamemaster is false) return;
-        GamemasterRequest request = new()
-        {
-            RequestType = GM_RequestType.SeasonUpdate,
-            GameName = dto.GameName,
-            Token = DataService.Token,
-            UseHistory = useHistory
-        };
-        await SendRequest(request);
-    }
-    private async Task SendRequest(GamemasterRequest request)
-    {
-        GamemasterResponse? response =
-            await ApiService.SendRequest<GamemasterRequest, GamemasterResponse>(Endpoints.Gamemaster, request);
-        if (response?.Response.Status is true)
-        {
-            await RefreshAsync(true);
-        }
-    }
-
+        GamemasterResponse? response = await 
+            ApiService.SendRequest<GamemasterRequest, GamemasterResponse>(Endpoints.Gamemaster, request); 
+        if (response?.MetaData.Status is false)  return;
+        await RefreshAsync();
+    } *@
 }

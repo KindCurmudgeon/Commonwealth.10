@@ -24,31 +24,31 @@ public static class VillageDisplayExtensions
         if (orders.Deactivate > 0) return $"\u21D2 {result.Active - orders.Deactivate} Active";
         return null;
     }
-    public static CellData SummaryCell(this VillageMgr result)
+    public static CellData SummaryCell(this VillageMgr villageMgr)
     {
-        VillageOrder villageOrders = result.Order;
+        VillageOrder villageOrders = villageMgr.Order;
         string contents = "";
         string? activity = Activity();
-        if (result.Count == 0)
+        if (villageMgr.Count == 0)
         {
             contents = (activity is null) ? "-" : "";
         }
         else
         {
-            contents = (result!.Count == result.Active) ? result.Count.ToString() :
-            $"{result.Active}/{result.Count}";
+            contents = (villageMgr!.Count == villageMgr.Active) ? villageMgr.Count.ToString() :
+            $"{villageMgr.Active}/{villageMgr.Count}";
         }
         return new CellData(contents, Activity(), true);
 
         string? Activity()
         {
-            if (villageOrders.Build > 0) return $"\u21D2{result.Count + villageOrders.Build}";
+            if (villageOrders.Build > 0) return $"\u21D2{villageMgr.Count + villageOrders.Build}";
             if (villageOrders.Activate > 0)
             {
-                if (result.Active + villageOrders.Activate == result.Count) return $"\u21D2{result.Count}";
-                return $"\u21D2{result.Active + villageOrders.Activate}/{result.Count}";
+                if (villageMgr.Active + villageOrders.Activate == villageMgr.Count) return $"\u21D2{villageMgr.Count}";
+                return $"\u21D2{villageMgr.Active + villageOrders.Activate}/{villageMgr.Count}";
             }
-            if (villageOrders.Deactivate > 0) return $"\u21D2{result.Active - villageOrders.Deactivate}/{result.Count}";
+            if (villageOrders.Deactivate > 0) return $"\u21D2{villageMgr.Active - villageOrders.Deactivate}/{villageMgr.Count}";
             return null;
         }
     }

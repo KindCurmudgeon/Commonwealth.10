@@ -8,49 +8,40 @@
 
 @inject NavigationManager NavMgr;
 @inject SharedDataService DataService;
-@inject ApiService ApiService;
+@inject NotificationService NotificationService;
 
 @namespace Commonwealth.Client.Layout
 
 <PageTitle>Commonwealth</PageTitle>
-<div class="container-fluid">
-    <div class="row px-2 py-0 my-0 py-0" style="background-color:black">
-        <div class="text-center py-0 my-0">
-            <img src="TitleBar.png" class="w-50 py-0 my-0" @onclick="() => ForDev()"></img>
+<div class="col-12 col-md-9 col-lg-6">
+    <div class="container-fluid">
+        <div class="row px-2 py-0 my-0 py-0" style="background-color:black">
+            <div class="text-center py-0 my-0">
+                <img src="TitleBar.png" class="w-50 py-0 my-0" @onclick="() => ForDev()"></img>
+            </div>
         </div>
-    </div>
-    @if (DataService.PlayerProfile is not null)
-    {
-        <div class="row px-2 py-0 my-0" style="background-color:black">
-            <div class="col text-start">
-                <span class="text-warning">User ID:</span>
-                <span class="text-info"><b>@DataService.PlayerProfile.UserName</b></span>
-                <span class="text-warning">Debug:</span>
-                <span class="text-warning">@Debug</span>
-            </div>
-            <div class="col text-center">
-                <div class="text-center text-warning clicktext" @onclick="Reshow">Show Last Alert</div>
-            </div>
-            <div class="col text-end">
-                <div class="text-warning text-end clicktext" @onclick="Logout" role="button">Logout</div>
-            </div>
-            }
-        </div>
-        @if (DataService.ManagingAs is not null)
+        @if (DataService.PlayerProfile is not null)
         {
             <div class="row px-2 py-0 my-0" style="background-color:black">
                 <div class="col text-start">
-                    <span class="text-warning">Managing As:</span>
-                    <span class="text-info"><b>@DataService.ManagingAs</b></span>
+                    <span class="text-warning">User ID:</span>
+                    <span class="text-info"><b>@DataService.PlayerProfile.UserName</b></span>
                 </div>
+                <div class="col text-center">
+                    <div class="text-center text-warning clicktext" @onclick="Reshow">Show Last Alert</div>
+                </div>
+                <div class="col text-end">
+                    <div class="text-warning text-end clicktext" @onclick="Logout" role="button">Logout</div>
+                </div>
+                }
             </div>
         }
-    }
-    <article class="content px-2">
-        @Body
-    </article>
-    <AlertPopup @ref="AlertPopup" />
-    <ReportPopup @ref="ReportPopupRef" />
+        <article class="content px-2">
+            @Body
+        </article>
+        <AlertPopup @ref="AlertPopup" />
+        <ReportPopup @ref="ReportPopupRef" />
+    </div>
 </div>
 @code {
     public ReportPopup ReportPopupRef { get; set; } = new();
@@ -59,17 +50,61 @@
 
     protected override void OnInitialized()
     {
+        NotificationService.OnTryResponseAlert += ShowResponseAlert;
+        NotificationService.OnShowMessage += ShowMessage;
+
         DataService.SetMainLayout(this);
-        DataService.SetApiService(ApiService);
-        ApiService.SetDataService(DataService);
-        DataService.NavMgr = NavMgr;
+        // ApiService.SetDataService(DataService);
+        // DataService.NavMgr = NavMgr;
+    }
+    public void Refresh()
+    {
+        StateHasChanged();
+    }
+    public void ShowMessage(string? message, string? title)
+    {
+        AlertPopup.ShowMessages(new List<string> { message ?? "No Message" }, title ?? "Notice");
     }
 
-    public void ShowAlert(ResponseBase responseBase)
+    public void ShowResponseAlert(ResponseBase response)
     {
-        lastResponse = responseBase;
-        AlertPopup.Show(responseBase, 1);
+        List<string> messages = response.MetaData.Warnings;
+        messages.AddRange(response.MetaData.Messages);
+        if (messages.Count == 0) return;
+        lastResponse = response;
+        string title = response.MetaData.Status ? "Notice" : "Alert";
+        string backGround = response.MetaData.Status ? "greenyellow" : "lightpink";
+        AlertPopup.ShowMessages(messages, title, 3, backGround);
     }
+    @* public bool CheckAlerts(ResponseBase? response)
+    {
+      if (response is null) return false;
+      if (response.MetaData.Messages.Count > 0  || response.MetaData.Warnings.Count > 0)
+      {
+          lastResponse = response;
+          AlertPopup.Show(response, 1);
+          return true;
+      }
+    }  *@
+    @* if (response is null) return;
+        bool AlertNeeded = CheckResposeForAlert(response);
+        if (AlertNeeded)
+        {
+            lastResponse = response;
+            AlertPopup.Show(response, 1);
+        } *@
+    // {
+    // string? nav = NavigateToAfterAlert;
+    // NavigateToAfterAlert = null;
+    // if (nav is not null) NavMgr?.NavigateTo(nav);
+    // return;
+    // }
+    // if (response.MetaData.Messages.Count > 0)
+    // {
+    // _mainLayout?.ShowAlert(response);
+    // }
+    // }
+
     public void Reshow()
     {
         if (lastResponse is null) return;
@@ -101,16 +136,10 @@
     // if (response is null || response.Response.Status is false) return null;
     // return response.UserDTO;
     // }
-
-    string Debug = "0";
     private void ForDev()
     {
-        Debug += "; 1";
-        string level = (DataService.PlayerProfile?.AuthorityLevel ?? -1).ToString();
-        Debug += level;
         if (DataService.PlayerProfile?.AuthorityLevel >= RoleLevel.Admin)
         {
-            Debug += "; 2";
             NavMgr.NavigateTo(PageLink.Admin);
         }
     }

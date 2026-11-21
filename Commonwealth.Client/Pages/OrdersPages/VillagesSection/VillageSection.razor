@@ -10,34 +10,28 @@
 {
     <div class="tabletitle">Villages</div>
     <table class="table table-responsive align-middle">
-        <TableHeader HeadingClass="tablevillage-header"
-                     FirstHeading="<div>Districts</div>" Headings="InfoPackage.VillageNames" />
+        <TableHeader HeadingClass="tablevillage-header" FirstHeading="<div>Districts</div>"
+                     Headings="InfoPackage.VillageNames" />
         <tbody>
             @{
                 int rowCount = 0;
             }
-                @foreach (DistrictMgr mgr in MgrPackage.OwnedDistrictMgrs)
+            @foreach (DistrictMgr districtMgr in MgrPackage.DistrictMgrs)
             {
+                if (districtMgr.Owner != NationCode) continue;
                 rowCount++;
-                List<VillageMgr> villagesHere = MgrPackage.OwnedVillageMgrs.Here(mgr.Name).ToList();
-                <VillageRow DistrictMgr="mgr" 
-                             ShowAdjust="ShowAdjust"
-                             DistrictLeftClick="DistrictLeftClick"
-                             DistrictRightClick="DistrictRightClick"
-                             InfoPackage="InfoPackage"
-                             MgrPackage="MgrPackage"
-                             VillagesHere="villagesHere"/>
+                @* List<VillageMgr> villagesHere = MgrPackage.OwnedVillageMgrs.Here(districtMgr.Name); *@
+                <VillageRow DistrictMgr="districtMgr" OnVillageSelected="OnVillageSelected"
+                            DistrictLeftClick="DistrictLeftClick" DistrictRightClick="DistrictRightClick" InfoPackage="InfoPackage"
+                            MgrPackage="MgrPackage" VillagesHere="@(VillagesHere(districtMgr.Name))" />
             }
-            @foreach (DistrictMgr mgr in MgrPackage.ExpansionDistrictMgrs)
+            @foreach (DistrictMgr districtMgr in MgrPackage.DistrictMgrs)
             {
+                if (districtMgr.Owner == NationCode) continue;
                 rowCount++;
-                List<VillageMgr> villagesHere = MgrPackage.OwnedVillageMgrs.Here(mgr.Name).ToList();
-                <VillageRow DistrictMgr="mgr"
-                            ShowAdjust="ShowAdjust"
-                            RemoveExpansionDistrict="RemoveExpansion"
-                            InfoPackage="InfoPackage"
-                            MgrPackage="MgrPackage"
-                            VillagesHere="villagesHere" />
+                <VillageRow DistrictMgr="districtMgr" OnVillageSelected="OnVillageSelected"
+                            RemoveExpansionDistrict="RemoveExpansion" InfoPackage="InfoPackage" MgrPackage="MgrPackage"
+                            VillagesHere="@(VillagesHere(districtMgr.Name))" />
             }
 
             @if (rowCount > 1)
@@ -71,7 +65,7 @@
     }
 
     <SelectStringPopup @ref="ExpansionPopup" Submit="ExpansionSubmitCallBack" />
-    <VillagePopup @ref="@VillagePopup" InfoPackage="InfoPackage" Submit="VillageSubmitCallBack" />
+    <VillagePopup @ref="@VillagePopup" InfoPackage="InfoPackage" />
     <DistrictVillagesPopup @ref="DistrictVillagesPopupRef" InfoPackage="InfoPackage" MgrPackage="@MgrPackage" />
 
 }
@@ -91,37 +85,51 @@
     private List<VillageMgr> VillageCensus { get; set; } = default!;
     private DistrictMgr Totals { get; set; } = default!;
     private bool IsVisible = false;
+    private int NationCode { get; set; }
 
     protected override void OnParametersSet()
     {
         // NationMgr = InfoPackage.NationMgr;
         // VillageMgrs = NationMgr.VillageMgrs;
         // DistrictMgrs = NationMgr.DistrictMgrs;
+        NationCode = MgrPackage.NationMgr.Identity.NationCode;
         ExpansionTargets = InfoPackage.ExpansionTargets ?? [];
         Totals = DistrictMgrFactory.CreateExpansionDistrict("Totals");
         TakeVillageCensus();
         IsVisible = true;
     }
+    List<VillageMgr> VillagesHere(string districtName)
+    {
+        List<VillageMgr> accum = [];
+        foreach (DistrictMgr districtMgr in MgrPackage.DistrictMgrs)
+        {
+            foreach (VillageMgr villageMgr in districtMgr.VillageMgrs)
+            {
+                accum.Add(villageMgr);
+            }
+        }
+        return accum;
+    }
 
-
-    private void ShowExpansion() => ExpansionPopup.Show(InfoPackage?.ExpansionTargets, "Select Expansion District");
+    private void ShowExpansion() => ExpansionPopup.Show(InfoPackage.ExpansionTargets, "Select Expansion District");
     private void ExpansionSubmitCallBack(string newDistrict)
     {
         if (newDistrict is null) return;
         DistrictMgr result = DistrictMgrFactory.CreateExpansionDistrict(newDistrict);
-        MgrPackage.ExpansionDistrictMgrs.Add(result);
-        InfoPackage.UpdateExpansionTargets(MgrPackage.ExpansionDistrictMgrs);
+        MgrPackage.DistrictMgrs.Add(result);
+        InfoPackage.UpdateExpansionTargets(MgrPackage.DistrictMgrs);
         ExpansionPopup.Close();
         RefreshOrders.Invoke();
     }
     private void RemoveExpansion(DistrictMgr mgr)
     {
-        if (mgr.Owner == MgrPackage.NationMgr.NationCode) return;
+        @* if (mgr.Owner == MgrPackage.NationMgr.NationCode) return;
+        MgrPackage.DistrictMgrs.RemoveAll(dm =>dm.Name == mgr.Name);
         MgrPackage.OwnedVillageMgrs.RemoveAll(vm => vm.Identity.District == mgr.Name);
         MgrPackage.TradeMgrs.RemoveAll(tm => tm.Order.DistrictName == mgr.Name);
         InfoPackage.UpdateExpansionTargets(MgrPackage.ExpansionDistrictMgrs);
         RefreshOrders.Invoke();
-        InfoPackage.ExpansionTargets?.Add(mgr.Name);
+        InfoPackage.ExpansionTargets?.Add(mgr.Name); *@
     }
     private void DistrictLeftClick(DistrictMgr mgr)
     {
@@ -132,49 +140,52 @@
         DataService.ShowReport(mgr.LastSeasonVillageReport);
     }
 
-    public void ShowAdjust(VillageMgr villageMgr)
+    public async Task OnVillageSelected(string districtName, string villageName)
     {
-        VillagePopup.Show(villageMgr);
+        Console.WriteLine($"OnVillageSelected: {districtName} - {villageName}");
+        DistrictMgr? districtMgr = MgrPackage.DistrictMgrs.Find(dm => dm.Name == districtName);
+        VillageMgr? villageMgr = districtMgr?.VillageMgrs.Find(v => v.Identity.Name == villageName);
+        bool isNewVillage = (villageMgr is null);
+        Console.WriteLine($"isNewVillage: {isNewVillage}");
+        if (isNewVillage)
+        {
+            VillageOrder newOrder = new VillageOrder(new VillageIdentity(districtName, villageName,
+MgrPackage.NationMgr.NationCode));
+            newOrder.Build = 1;
+            villageMgr = new VillageMgr(newOrder);
+        }
+        bool result = await VillagePopup.Show(villageMgr!);
+        Console.WriteLine($"VillagePopup result: {result}");
+        if (result == true)
+        {
+            if (isNewVillage)
+            {
+                districtMgr?.VillageMgrs.Add(villageMgr!);
+                Console.WriteLine($"Mgr Added: {villageMgr!.Identity.District}:{villageMgr!.Identity.Name} Build: {villageMgr!.Order.Build}");
+            }
+            TakeVillageCensus();
+            RefreshOrders.Invoke();
+        }
     }
 
-    // public void ShowDistrict(DistrictMgr mgr)
-    // {
-    //     string title = $"{mgr.Name} - {InfoPackage?.GameDate?.ToString()}";
-    //     DataService.ShowReport(mgr.Report);
-    //     // DistrictPopup.Show(title, mgr);
-    // }
-    // public void DistrictSubmitCallBack(DistrictOrder order)
-    // {
-    //     DistrictMgr? match = DistrictMgrs?.Find(d => d.Name == order.Name);
-    //     match?.ChangeOrder(order);
-    //     DistrictGoodsPopupRef.Close();
-    //     InfoPackage?.OrdersChanged?.Invoke(true);
-    // }
-    public void VillageSubmitCallBack(VillageMgr villageMgr)
-    {
-        villageMgr.HasChanged = true;
-        VillageMgr? match = MgrPackage.OwnedVillageMgrs.Find(v => villageMgr.Identity.Equals(v.Identity));
-        if (match is null) { MgrPackage.OwnedVillageMgrs.Add(villageMgr); }
-        else { match = villageMgr; }
-        VillagePopup.Close();
-        TakeVillageCensus();
-        RefreshOrders.Invoke();
-    }
     public void TakeVillageCensus()
     {
         VillageCensus = [];
-        foreach (VillageMgr villageMgr in MgrPackage.OwnedVillageMgrs)
+        foreach (DistrictMgr districtMgr in MgrPackage.DistrictMgrs)
         {
-            VillageMgr? existing = VillageCensus.Find(d => d.Identity!.Name == villageMgr.Identity.Name);
-            if (existing == null)
+            foreach (VillageMgr villageMgr in districtMgr.VillageMgrs)
             {
-                existing = new VillageMgr(new VillageOrder(villageMgr.Identity));
-                VillageCensus.Add(existing);
+                VillageMgr? existing = VillageCensus.Find(d => d.Identity!.Name == villageMgr.Identity.Name);
+                if (existing == null)
+                {
+                    existing = new VillageMgr(new VillageOrder(villageMgr.Identity));
+                    VillageCensus.Add(existing);
+                }
+                existing.Count += villageMgr.Count;
+                existing.Active += villageMgr.Active;
+                existing.Order.Activate += villageMgr.Order.Activate;
+                existing.Order.Build += villageMgr.Order.Build;
             }
-            existing.Count += villageMgr.Count;
-            existing.Active += villageMgr.Active;
-            existing.Order.Activate += villageMgr.Order.Activate;
-            existing.Order.Build += villageMgr.Order.Build;
         }
     }
 }

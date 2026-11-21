@@ -10,7 +10,7 @@ namespace Commonwealth.Server.Endpoints;
 
 public static partial class GamemasterEndpoints
 {
-    public static async Task CreateGameAsync(GameDTO gameDTO, PlayerProfile creator,
+    public static async Task CreateGameAsync(GameDefn gameDTO, PlayerProfile creator,
                             BlobService blobService, ResponseBase response)
     {
         gameDTO.GameName = Util.TitleCase(gameDTO.GameName);

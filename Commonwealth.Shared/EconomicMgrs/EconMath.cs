@@ -16,14 +16,14 @@ public class EconMath
 
      public (int, REASON) DependentConsume(
                 int count,
-                List<Asset>? cost,
-                EconActivity? goodsSource,
-                EconActivity? currencySource,
-                EconActivity? staffingSource,
+                List<Asset> cost,
+                Accounting? goodsSource,
+                Accounting? currencySource,
+                Accounting? staffingSource,
                 string account,
-                int? staffNeeded = null)
+                int staffNeeded)
      {
-          if (count == 0 || cost is null) return (0, REASON.NONE);
+          if (count == 0) return (0, REASON.NONE);
           return IsClient ?
                FullConsume(count, cost, goodsSource, currencySource, staffingSource, account, staffNeeded) :
                LimitedConsume(count, cost, goodsSource, currencySource, staffingSource, account, staffNeeded);
@@ -31,17 +31,20 @@ public class EconMath
      private (int, REASON) FullConsume(
              int count,
              List<Asset> cost,
-             EconActivity? goodsSource,
-             EconActivity? currencySource,
-             EconActivity? staffSource,
+             Accounting? goodsSource,
+             Accounting? currencySource,
+             Accounting? staffSource,
              string account,
-             int? staffNeeded)
+             int staffNeeded)
      {
           while (count > 0)
           {
-               if ((staffSource?.StaffRemaining ?? 0) < (staffNeeded ?? 0)) return (count, REASON.STAFFING);
                List<Asset> goodsCost = ExtractAllButTypeFrom(cost, GOODTYPE.CURRENCY);
                List<Asset> currencyCost = ExtractTypeFrom(cost, GOODTYPE.CURRENCY);
+               if (goodsCost.IsEmpty() is false && goodsSource is not null) return (count, REASON.NOGOODSOURCE);
+               if (currencyCost.IsEmpty() is false && currencySource is not null) return (count, REASON.NOCURRENCYSOURCE);
+               if (staffNeeded > 0 && staffSource is null) return (count, REASON.NOSTAFFSOURCE);
+               if ((staffSource?.StaffRemaining ?? 0) < staffNeeded) return (count, REASON.STAFFING);
                goodsSource?.ConsumeGoods(account, goodsCost);
                currencySource?.ConsumeGoods(account, currencyCost);
                staffSource?.ConsumeStaff(staffNeeded);
@@ -52,21 +55,25 @@ public class EconMath
      private (int, REASON) LimitedConsume(
                 int count,
                 List<Asset> cost,
-                EconActivity? goodsSource,
-                EconActivity? currencySource,
-                EconActivity? staffSource,
+                Accounting? goodsSource,
+                Accounting? currencySource,
+                Accounting? staffSource,
                 string account,
-                int? staffNeeded)
+                int staffNeeded)
      {
           while (count > 0)
-          {
-               List<Asset> goods = ExtractAllButTypeFrom(goodsSource?.Final, GOODTYPE.CURRENCY);
+          {    
                List<Asset> goodsCost = ExtractAllButTypeFrom(cost, GOODTYPE.CURRENCY);
+               List<Asset> currencyCost = ExtractTypeFrom(cost, GOODTYPE.CURRENCY);
+               if (goodsCost.IsEmpty() is false && goodsSource is not null) return (count, REASON.NOGOODSOURCE);
+               if (currencyCost.IsEmpty() is false && currencySource is not null) return (count, REASON.NOCURRENCYSOURCE);
+               if (staffNeeded > 0 && staffSource is null) return (count, REASON.NOSTAFFSOURCE);
+               
+               List<Asset> goods = ExtractAllButTypeFrom(goodsSource?.Final, GOODTYPE.CURRENCY);
                if (goods.IsSufficient(goodsCost) is false) return (count, REASON.GOODS);
                List<Asset> currency = ExtractTypeFrom(currencySource?.Final, GOODTYPE.CURRENCY);
-               List<Asset> currencyCost = ExtractTypeFrom(cost, GOODTYPE.CURRENCY);
                if (currency.IsSufficient(currencyCost) is false) return (count, REASON.MONEY);
-               if ((staffSource?.StaffRemaining ?? 0) < (staffNeeded ?? 0)) return (count, REASON.STAFFING);
+               if ((staffSource?.StaffRemaining ?? 0) < staffNeeded) return (count, REASON.STAFFING);
                goodsSource?.ConsumeGoods(account, goodsCost);
                currencySource?.ConsumeGoods(account, currencyCost);
                staffSource?.ConsumeStaff(staffNeeded);
@@ -109,6 +116,9 @@ public class EconMath
                REASON.STAFFING => "staffing",
                REASON.GOODS => "goods",
                REASON.MONEY => "money",
+               REASON.NOGOODSOURCE => "no good source",
+               REASON.NOCURRENCYSOURCE => "no currency source",
+               REASON.NOSTAFFSOURCE => "no staff source",
                _ => "unknown"
           };
           return $"{typeString.Pluralize(amount)} rescinded due to {reasonString}.";
@@ -116,14 +126,14 @@ public class EconMath
      public List<Asset> GetDistrictNeed(DistrictMgr districtMgr, List<VillageMgr> myVillagesHere)
      {
           List<Asset> assets = districtMgr.Initial?.DeepCopy() ?? [];
-          assets.ConsumeWithoutLimits(districtMgr.FoodMetrics?.AllocatedFoodConsumed);
+          assets.ConsumeWithoutLimits(districtMgr.FoodMetrics.AllocatedFoodConsumed);
           foreach (VillageMgr villageMgr in myVillagesHere)
           {
                VillageParm? villageParm = EconParms.VillageParms.Find(p => p.Name == villageMgr.Identity.Name);
 
-               assets.ConsumeWithoutLimits(villageParm?.Activation?.MultiplyBy(villageMgr.Order.Activate));
-               assets.ConsumeWithoutLimits(villageParm?.Operation?.MultiplyBy(villageMgr.NetActive));
-               assets.ConsumeWithoutLimits(villageParm?.Construction?.MultiplyBy(villageMgr.Order.Build));
+               assets.ConsumeWithoutLimits(villageParm?.Activation?.MultiplyBy(villageMgr.Order.Activate) ?? []);
+               assets.ConsumeWithoutLimits(villageParm?.Operation?.MultiplyBy(villageMgr.NetActive) ?? []);
+               assets.ConsumeWithoutLimits(villageParm?.Construction?.MultiplyBy(villageMgr.Order.Build) ?? []);
           }
           return ExtractAllButTypeFrom(assets, GOODTYPE.CURRENCY).ExtractNegatives();
      }
@@ -136,6 +146,6 @@ public class EconMath
           //    MarketPrice? price = MarketPrices.Find(p => p.Name == asset.Name)
      }
 }
-public enum REASON { NONE, STAFFING, GOODS, MONEY }
+public enum REASON { NONE, STAFFING, GOODS, MONEY, NOGOODSOURCE, NOCURRENCYSOURCE, NOSTAFFSOURCE }
 public record Adjustment(int Amount, ADJTYPE Type, REASON Reason);
 public enum ADJTYPE { ACTIVATION, OPERATION, CONSTRUCTION }

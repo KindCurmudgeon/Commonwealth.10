@@ -21,30 +21,29 @@ public class OrdersResponse : ResponseBase
 public class MgrPackage
 {
     public NationMgr NationMgr { get; set; } = default!;
-    public List<DistrictMgr> OwnedDistrictMgrs { get; set; } = default!;
-    public List<DistrictMgr> ExpansionDistrictMgrs { get; set; } = default!;
-    public List<VillageMgr> OwnedVillageMgrs { get; set; } = default!;
-    //  public List<VillageMgr> ForeignVillageMgrs { get; set; } = default!;
-    public List<SpyMgr> SpyMgrs { get; set; } = default!;
-    public List<TradeMgr> TradeMgrs { get; set; } = default!;
+    public List<DistrictMgr> DistrictMgrs { get; set; } = [];
+  //  public List<DistrictMgr> ExpansionDistrictMgrs { get; set; } = [];
+    // public List<VillageMgr> OwnedVillageMgrs { get; set; } = [];
+    // public List<SpyMgr> SpyMgrs { get; set; } = [];
+    // public List<TradeMgr> TradeMgrs { get; set; } = [];
 }
 public class InfoPackage
 {
     public Report? WorldNews { get; set; }
     public Report? GameNews { get; set; }
-    public List<string>? NationGoodNames { get; set; }
-    public List<string>? DistrictGoodNames { get; set; }
+    public List<string> NationGoodNames { get; set; } = [];
+    public List<string> DistrictGoodNames { get; set; } = [];
     public EconParms EconParms { get; set; } = default!;
-    public List<MarketPrice>? MarketPrices { get; set; }
-    public List<string>? VillageNames { get; set; }
-    public List<NationNaming>? NationNamings { get; set; }
+    public List<MarketPrice> MarketPrices { get; set; } = [];
+    public List<string> VillageNames { get; set; } = [];
+    public List<NationNaming> NationNamings { get; set; } = [];
     //  public NationNaming? MyNationNaming { get; set; }
-    public List<string> OwnedDistricts { get; set; } = default!;
-    public List<string> OwnedDistrictConnections { get; set; } = default!;
-    public List<string> ExpansionTargets { get; set; } = default!;
-    public List<string> ConnectedDistrictNames { get; set; } = default!;
-    public List<string>? OwnedDistrictNames { get; set; } = default!;
-    public List<string>? NationTradeTargets { get; set; } = default!;
+    public List<string> OwnedDistricts { get; set; } = [];
+    public List<string> OwnedDistrictConnections { get; set; } = [];
+    public List<string> ExpansionTargets { get; set; } = [];
+    public List<string> ConnectedDistrictNames { get; set; } = [];
+    public List<string> OwnedDistrictNames { get; set; } = [];
+    public List<string> NationTradeTargets { get; set; } =[];
     public string? GameName { get; set; }
     public string? SeasonString { get; set; }
     public void UpdateExpansionTargets(List<DistrictMgr> expansionDistrictMgrs)

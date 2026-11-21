@@ -8,6 +8,7 @@
 @inject ApiService ApiService;
 @inject IdentityService IdentityService;
 @inject SharedDataService DataService;
+@inject NotificationService NotificationService;
 @namespace Commonwealth.Client.Pages
 
 <style>
@@ -47,11 +48,7 @@
 
     <FormEntryErrorMessages ErrorMessages="Errors" />
     <UserPopup @ref="UserPopupRef" OnSubmit="RegisterSubmit" />
-    <ConfirmPopup @ref="ConfirmPopupRef" TextTrue="Continue" TextFalse=null Callback="ConfirmCallback" />""
-</div>
-<div>
-    <span>Debug:</span>
-    <span>@DebugString</span>
+    <ConfirmPopup @ref="ConfirmPopupRef" TextTrue="Continue" TextFalse=null/>""
 </div>
 
 @code {
@@ -59,11 +56,9 @@
     private AuthProfileDTO? AuthProfileDTO { get; set; }
 
     private bool isFastLogin = true;
-    private List<string>? Errors { get; set; }
+    private List<string> Errors { get; set; } = [];
     private UserPopup UserPopupRef = new();
     private ConfirmPopup? ConfirmPopupRef { get; set; }
-private string DebugString = "0";
-
 
     protected override void OnInitialized()
     {
@@ -77,30 +72,23 @@ private string DebugString = "0";
 
     async Task OnSigninSubmit()
     {
-        DebugString += "; 1";
         if (IsSubmissionReady() is false) return;
-        DebugString += "; 2";
         string? token = await IdentityService.GetToken(AuthProfileDTO!.UserName, AuthProfileDTO.Password);
-        DebugString += "; 3";
         if (token is null)
         {
-                    DebugString += "; 3-null";
-            DataService.ShowErrorAlert("Trouble with Credentials.");
+            NotificationService.ShowMessage("Trouble with Credentials.", "Error");
             return;
         }
-        DebugString += "; 4";
         bool success = await SetProfile(token);
-               DebugString += $"; {success}";
         if (success) NavMgr.NavigateTo(PageLink.Portfolio);
     }
     private async Task<bool> SetProfile(string? token)
     {
         PlayerRequest request = new PlayerRequest() { RequestType = PlayerRequestType.GetProfile, Token = token };
+        Console.WriteLine("Get Profile");
         PlayerResponse? response = await ApiService.SendRequest<PlayerRequest, PlayerResponse>(Endpoints.Player, request);
-                DebugString += "; 5";
-        if (response?.Response.Status is true)
+        if (response?.MetaData.Status is true)
         {
-                    DebugString += "; 6";
             DataService?.SetToken(token);
             DataService?.SetPlayerProfile(response.PlayerProfile!);
             return true;
@@ -136,7 +124,7 @@ private string DebugString = "0";
         string? token = await IdentityService.RegisterNewUser(dto);
         if (token is null)
         {
-            DataService.ShowErrorAlert("Trouble Registering.");
+            NotificationService.ShowMessage("Trouble with registration.", "Error");
             return;
         }
         UserPopupRef.Close();
@@ -146,12 +134,11 @@ private string DebugString = "0";
             RequestType = PlayerRequestType.NewPlayer,
             Token = token
         };
-        DebugString += "; R1";
         PlayerResponse? response = await ApiService.SendRequest<PlayerRequest, PlayerResponse>(Endpoints.Player, request);
-        if (response?.Response.Status is true)
+        if (response?.MetaData.Status is true)
         {
             bool success = await SetProfile(token);
-            ConfirmPopupRef?.Show($"We bid you a fine Welcome, {response.PlayerProfile?.UserName}");
+            ConfirmPopupRef?.Show($"We bid you a fine Welcome, {response.PlayerProfile?.UserName}","Continue",null);
         }
         @* SigninRequest request = new() { RequestType = SigninRequestType.REGISTER, UserDTO = dto };
         SigninResponse? response = await ApiService.SendRequest<SigninRequest, SigninResponse>(Endpoints.Signin, request);

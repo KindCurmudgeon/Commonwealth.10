@@ -31,36 +31,36 @@ public class SpyMgr : IOrderMgr<SpyOrder>
         _order = order;
         HasChanged = true;
     }
-    public void HandleTransaction(NationMgr nationMgr, SpyParms spyParms, EconMath econMath)
-    {
-        List<Asset>? cost = GetCost();
-        (int adjustedCount, REASON reason) = econMath.DependentConsume(1, cost, null, nationMgr, null, nameof(EconActivity.Spying), null);
-        if (adjustedCount == 0 && Order.Status == SpyState.Inactive)
-        {
-            Order.Status = SpyState.Active;
-        }
-        if (adjustedCount > 0)
-        {
-            Order.Status = SpyState.Active;
-            nationMgr.Adjustments?.Add($"Spy {Name} inactive due to insufficient resources.");
-        }
+    // public void HandleTransaction(NationMgr nationMgr, SpyParms spyParms, EconMath econMath)
+    // {
+    //     List<Asset> cost = GetCost();
+    //     (int adjustedCount, REASON reason) = econMath.DependentConsume(1, cost, nationMgr, nationMgr, nationMgr, nameof(EconActivity.Spying), 0);
+    //     if (adjustedCount == 0 && Order.Status == SpyState.Inactive)
+    //     {
+    //         Order.Status = SpyState.Active;
+    //     }
+    //     if (adjustedCount > 0)
+    //     {
+    //         Order.Status = SpyState.Active;
+    //         nationMgr.Adjustments?.Add($"Spy {Name} inactive due to insufficient resources.");
+    //     }
 
-        List<Asset>? GetCost()
-        {
-            switch (Order.Status)
-            {
-                case SpyState.Added:
-                case SpyState.Registered:
-                    return spyParms.Training;
-                case SpyState.Active:
-                    return (Order.NewDistrict is null) ? spyParms.Operation : spyParms.Transfer;
-                case SpyState.ToBeRetired:
-                case SpyState.Inactive:
-                default:
-                    return null;
-            }
-        }
-    }
+    //     List<Asset> GetCost()
+    //     {
+    //         switch (Order.Status)
+    //         {
+    //             case SpyState.Added:
+    //             case SpyState.Registered:
+    //                 return spyParms.Training;
+    //             case SpyState.Active:
+    //                 return (Order.NewDistrict is null) ? spyParms.Operation : spyParms.Transfer;
+    //             case SpyState.ToBeRetired:
+    //             case SpyState.Inactive:
+    //             default:
+    //                 return [];
+    //         }
+    //     }
+    // }
 }
 
 public class SpyOrder

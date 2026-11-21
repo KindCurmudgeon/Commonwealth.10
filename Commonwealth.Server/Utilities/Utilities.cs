@@ -46,7 +46,7 @@ public static partial class Util
     // [GeneratedRegex("/s")]
     // private static partial Regex MyRegex();
 
-    public static void Shuffle<T>(List<T>? source)
+    public static void Shuffle<T>(List<T> source)
     {
         if (source is null) return;
         int n = source.Count;
@@ -56,7 +56,7 @@ public static partial class Util
             (source[k], source[n]) = (source[n], source[k]);
         }
     }
-    public static T? PickRandomFromList<T>(List<T>? source)
+    public static T? PickRandomFromList<T>(List<T> source)
     {
         if (source is null || source.Count == 0) return default;
         int index = Rand.Next(0, source.Count);
@@ -97,9 +97,9 @@ public static partial class Util
             return (index == -1);
         }
     }
-    public static List<E>? StringToEnumList<E>(List<string>? list)
+    public static List<E> StringToEnumList<E>(List<string>? list)
     {
-        if (list is null) return null;
+        if (list is null) return [];
         List<E> enumList = [];
         foreach (string item in list)
         {
@@ -187,9 +187,9 @@ public static partial class Util
         aList.Add((T)obj);
         return true;
     }
-    public static void AddListWithoutDuplicate<T>(this List<T> target, List<T>? source)
+    public static void AddListWithoutDuplicate<T>(this List<T> target, List<T> source)
     {
-        foreach (T item in source ?? [])
+        foreach (T item in source)
         {
             target.AddIfNotDuplicate(item);
         }

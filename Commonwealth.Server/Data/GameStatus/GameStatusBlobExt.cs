@@ -22,7 +22,7 @@ public partial class GameStatus : IBlobObject
         GameStatus status = await blobService.RetrieveAsync<GameStatus>(BlobPath(gameName));
         return status;
     }
-    public static async Task<GameStatus?> RetrieveIfExistsAsync(string gameName, BlobService blobService)
+    public static async Task<GameStatus?> TryRetrieveAsync(string gameName, BlobService blobService)
     {
         try
         {

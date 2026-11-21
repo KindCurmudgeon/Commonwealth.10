@@ -6,12 +6,13 @@ public class RequestBase
 }
 public class ResponseBase()
 {
-    public Response Response { get; set; } = new();
+    public MetaData MetaData { get; set; } = new();
 }
-public class Response
+public class MetaData
 {
     public bool Status { get; set; } = true;
     public List<string> Messages { get; set; } = [];
+    public List<string> Warnings { get; set; } = [];
     public string? ExceptionMessage { get; set; }
 
 }

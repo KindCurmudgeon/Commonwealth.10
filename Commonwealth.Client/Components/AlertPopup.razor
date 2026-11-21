@@ -19,15 +19,15 @@
 {
     private ModalBase AlertPopupRef = new();
     private string? Title { get; set; }
-    private List<string>? Messages { get; set; }
+    private List<string> Messages { get; set; } = [];
     private string? BackGround { get; set; }
     private bool IsVisible = false;
     private Timer? AutoCloseTimer {get;set;}
-    public void Show(ResponseBase response, int? autoClose=0)
+    public void ShowMessages(List<string> messages, string? title, int? autoClose = 0, string? background = null)
     {
-        Title = response.Response.Status ? "Notice" : "Alert";
-        BackGround = response.Response.Status ? "greenyellow" : "lightpink";
-        Messages = response.Response.Messages;
+        Title = title ?? "Notice";
+        BackGround = background;
+        Messages = messages;
         IsVisible = true;
         AutoCloseTimer?.Dispose();
         if (autoClose is not null && autoClose > 0)
@@ -38,7 +38,23 @@
             },null,((int)autoClose*1000),Timeout.Infinite);
         }
         StateHasChanged();
+    }
 
+    public void Show(ResponseBase response, int? autoClose=0)
+    {
+        Title = response.MetaData.Status ? "Notice" : "Alert";
+        BackGround = response.MetaData.Status ? "greenyellow" : "lightpink";
+        Messages = response.MetaData.Messages;
+        IsVisible = true;
+        AutoCloseTimer?.Dispose();
+        if (autoClose is not null && autoClose > 0)
+        {
+            AutoCloseTimer = new Timer(_ =>
+            {
+                OnClose();
+            },null,((int)autoClose*1000),Timeout.Infinite);
+        }
+        StateHasChanged();
     }
     public void OnClose()
     {

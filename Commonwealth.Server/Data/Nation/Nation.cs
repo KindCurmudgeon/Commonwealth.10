@@ -13,14 +13,15 @@ public partial class Nation : IBlobObject
   public required NationIdentity Identity { get; set; }
   public required string PlayerName { get; set; }
   public required NationNaming Naming { get; init; }
-  public string? HomeDistrict { get; private set; }
+ 
+ [JsonInclude] public string? HomeDistrict { get; private set; }
   public LineupState LineupState { get; set; }
   public int SeasonCount { get; set; }
   public OrdersState OrdersState { get; set; }
-  public List<Village>? Villages { get; set; }
-  public List<Spy>? Spies { get; set; }
-  public List<Trade>? Trades { get; set; }
-  public List<Asset>? GoodsAvailable { get; set; }
+  public List<Village> Villages { get; set; } = [];
+  public List<Spy> Spies { get; set; } = [];
+  public List<Trade> Trades { get; set; } = [];
+  public List<Asset> GoodsAvailable { get; set; } = [];
   public required int Population { get; set; }
   public Report? NationReport { get; set; }
 
@@ -35,6 +36,7 @@ public partial class Nation : IBlobObject
     SeasonCount = -1;
     Naming = new NationNaming() { NationCode = nationCode };
     LineupState = LineupState.Invited;
+    OrdersState = OrdersState.None;
   }
 
 }

@@ -18,11 +18,11 @@ public static partial class NationEndpoints
             {
                 ValidateRequest();
                 PlayerProfile profile = Authorization.ExtractPlayerProfilefromToken(request.Token);
-                Nation nation = await Nation.RetrieveAsync(request.Identity, blobService);
+                Nation nation = await Nation.RetrieveAsync(request.NationIdentity!, blobService);
                 nation.ConfirmPlayerAllowed(profile);
                 switch (request.RequestType)
                 {
-                    case NationRequestType.Get:
+                    case NationRequestType.GetSummary:
                         await GetNationAsync(nation, blobService, response);
                         break;
                     case NationRequestType.Update:
@@ -38,16 +38,19 @@ public static partial class NationEndpoints
 
             void ValidateRequest()
             {
+                if (request.NationIdentity == null) throw new AppException(ExceptionType.Endpoint, EndpointFailType.MissingData, "Nation Identity");
+
                 switch (request.RequestType)
                 {
-                    case NationRequestType.Get:
+                    case NationRequestType.GetSummary:
                     case NationRequestType.Resign:
-                    case NationRequestType.Update:
                     case NationRequestType.AcceptReject:
                         break;
-                    default: throw new AppException(ExceptionType.Endpoint, EndpointFailType.MissingData, request.RequestType.ToString());
+                    case NationRequestType.Update:
+                        if (request.NationSummary == null) throw new AppException(ExceptionType.Endpoint, EndpointFailType.MissingData, "Nation Summary");
+                        break;
+
                 }
-                if (request.Identity == null) throw new AppException(ExceptionType.Endpoint, EndpointFailType.MissingData, "Nation Identity");
             }
         });
     }

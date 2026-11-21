@@ -45,16 +45,20 @@ public static class ResponseExtenstions
 {
     public static void AddError(this ResponseBase response, string? message)
     {
-        if (message != null) response.Response.Messages.Add(message);
-        response.Response.Status = false;
+        if (message != null) response.MetaData.Messages.Add(message);
+        response.MetaData.Status = false;
+    }
+    public static void AddWarning(this ResponseBase response, string? message)
+    {
+        if (message != null) response.MetaData.Warnings.Add(message);
     }
     public static void AddMessage(this ResponseBase response, string? message)
     {
-        if (message != null) response.Response.Messages.Add(message);
+        if (message != null) response.MetaData.Messages.Add(message);
     }
     public static void AddDetails(this ResponseBase response, string details)
     {
-        response.Response.ExceptionMessage = details;
+        response.MetaData.ExceptionMessage = details;
     }
 }
 

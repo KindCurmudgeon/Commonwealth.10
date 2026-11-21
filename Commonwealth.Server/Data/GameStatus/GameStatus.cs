@@ -16,7 +16,7 @@ public partial class GameStatus : IBlobObject
   public GameDate GameDate { get; set; } = default!; // Seasonal
 //  public GameState GameState { get; set; } // Setup
  // public List<DistrictStatus> DistrictStatuses { get; set; } = default!;
-  public List<MarketData>? MarketDatas { get; set; } // Seasonal
+  public List<MarketData> MarketDatas { get; set; } = [];// Seasonal
   public Report? WorldNews { get; set; } // Seasonal
   public Report? GameNews { get; set; } // Seasonal
 

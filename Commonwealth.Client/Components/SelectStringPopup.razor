@@ -24,7 +24,7 @@
 
     private bool IsVisible = false;
     public string? Title { get; set; }
-    public List<string>? Items { get; set; }
+    public List<string> Items { get; set; } = [];
     public int Size = 4;
 
     private async Task OnSelected(ChangeEventArgs e)
@@ -34,9 +34,9 @@
         await Submit.InvokeAsync(item);
     }
 
-    public void Show(List<string>? items, string? title = null, int? size = null)
+    public void Show(List<string> items, string? title = null, int? size = null)
     {
-        if (items is null || items.Count == 0) return;
+        if (items.Count == 0) return;
         Items = items;
         Title = title ?? "Select Item";
         int s = size ?? 4;

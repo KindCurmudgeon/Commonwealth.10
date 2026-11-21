@@ -11,6 +11,6 @@
 </thead>
 @code {
     [Parameter] public string? FirstHeading { get; set; }
-    [Parameter] public List<string>? Headings { get; set; }
+    [Parameter] public List<string> Headings { get; set; } = [];
     [Parameter] public string? HeadingClass { get; set; }
 }

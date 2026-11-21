@@ -1,0 +1,124 @@
+@using Commonwealth.Client.Services
+@using Commonwealth.Shared.EndpointDTOs
+@using Commonwealth.Client.Components
+@inject ApiService ApiService;
+@inject SharedDataService DataService;
+@inject NavigationManager NavMgr;
+
+@if (nationSummary is null)
+{
+    <span class="ms-1">(none)</span>
+}
+else
+{
+    <div class="fw-bold" >
+        @(nationSummary.Naming?.FormalNation ?? "<tbd>")
+    </div>
+
+    <div>
+        @if (gameState == GameState.Created)
+        {
+            <div>
+            @switch (nationSummary.EntryState)
+            {
+                case LineupState.Invited:
+                    <span class="ps-2 clicktext text-success" onclick="@(() => AcceptAsync(nationSummary, true))">Accept</span>
+                    <span class="ps-2 clicktext text-danger" onclick="@(() => AcceptAsync(nationSummary, false))">Regrets</span>
+                    break;
+                case LineupState.Accepted:
+                    <span class="ps-2 text-success">Accepted</span>
+                    <span class="ps-2 clicktext" onclick="@(() => AcceptAsync(nationSummary, false))">Regrets</span>
+                    break;
+                case LineupState.Regrets:
+                    <span class="ps-2 text-danger">Regreted</span>
+                    <span class="ps-2 clicktext" onclick="@(() => AcceptAsync(nationSummary, true))">Accept</span>
+                    break;
+            }
+            </div>
+            <div class="clicktext" @onclick="EditNation">Edit Nation</div>
+        }
+        @if (gameState == GameState.Activated)
+        {
+            @switch (nationSummary.OrdersState)
+            {
+                case OrdersState.AwaitOrders:
+                    <div>Awaiting Orders</div>
+                    break;
+                case OrdersState.OrdersSubmitted:
+                    <div class="text-success">Orders Submitted</div>
+                    break;
+            }
+            <div>
+                <span class="clicktext" @onclick="OnOrdersClick">@OrdersText</span>
+                @if (OrdersExpanded == false)
+                {
+                    <span class="clicktext ps-2 small" @onclick="(()=>OrdersExpanded = true)">...more</span>
+                }
+                else
+                {
+                      <span class="clicktext ps-2 small" @onclick="(()=>OrdersExpanded = false)">..less</span>                  
+                }
+            </div>
+            @if (OrdersExpanded) 
+            {
+                    <div class="clicktext small" @onclick="EditNation">Edit Nation</div>
+                    <hr />
+                    <div class="clicktext small text-danger" @onclick="Resign">Resign</div>
+
+            }
+        }
+    </div>
+}
+
+@code {
+    [Parameter] public NationSummary? nationSummary { get; set; }
+    [Parameter] public GameState gameState { get; set; }
+    [Parameter] public EventCallback Refresh { get; set; }
+    bool OrdersExpanded;
+    string? OrdersText;
+    private NationEditMgr NationEditMgrRef = new();
+
+    protected override void OnParametersSet()
+    {
+        OrdersText = nationSummary?.OrdersState switch {OrdersState.AwaitOrders => "Create Orders", OrdersState.OrdersSubmitted => "Edit Orders", _=>null}; 
+    }
+
+    private void OnOrdersClick()
+    {
+        if (nationSummary?.Identity is null) return;
+        DataService.SetNationIdentity(nationSummary.Identity);
+        NavMgr.NavigateTo(PageLink.Orders);
+    }
+    private async Task EditNation()
+    {
+        if (nationSummary is null) return;
+        await NationEditMgrRef.Go(nationSummary.Identity);
+    }
+    private async Task Resign()
+    {
+        if (nationSummary is null) return;
+        NationRequest request = new()
+        {
+            RequestType = NationRequestType.Resign,
+            NationIdentity = nationSummary.Identity,
+            Token = DataService.Token
+        };
+        NationResponse? response = await ApiService.SendRequest<NationRequest, NationResponse>(Endpoints.Nation, request);
+            if (ApiService.IsBadResponse(response)) return;
+            await Refresh.InvokeAsync();
+    }
+    private async Task AcceptAsync(NationSummary nationSummary, bool accept)
+    {
+        NationRequest request = new()
+        {
+            RequestType = NationRequestType.AcceptReject,
+            NationSummary = nationSummary,
+            IsAccepted = accept,
+            Token = DataService.Token
+        };
+        NationResponse? response = await ApiService.SendRequest<NationRequest, NationResponse>
+        (Endpoints.Nation, request);
+        if (response?.MetaData.Status is true) await Refresh.InvokeAsync();
+    }
+
+}

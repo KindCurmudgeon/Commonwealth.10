@@ -82,7 +82,7 @@
 
     private bool IsNewUser { get; set; }
     private string? Title { get; set; }
-    private List<string>? Errors { get; set; }
+    private List<string> Errors { get; set; } = [];
 
     private bool IsVisible = false;
     private AuthProfileDTO ProfileDTO { get; set; } = default!;

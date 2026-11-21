@@ -134,6 +134,15 @@ public partial class GameStatus
         if ((GameDate?.IsSame(nation.SeasonCount) ?? false) == false)
             throw new AppException(ExceptionType.Endpoint, EndpointFailType.SeasonUpdated, $"{nation.Naming.Name}");
     }
+
+    public void SeasonUpdate(GameSetup gameSetup, Report? worldNews, Report? gameNews)
+    {
+        GameDate.SeasonUpdate();
+        OrdersDueDate = DateTime.Now + new TimeSpan(gameSetup.OrdersPeriodDays,0,0,0);
+        WorldNews = worldNews;
+        GameNews = gameNews;
+        foreach (MarketData marketData in MarketDatas) marketData.UpdatePrice();
+    }
     // public void Activate(GameSetup gameSetup)
     // {
     //     gameSetup.GameState = GameState.Activated;

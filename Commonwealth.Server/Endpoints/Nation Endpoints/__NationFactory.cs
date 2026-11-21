@@ -10,11 +10,9 @@ public static class NationFactory
     {
         string gameName = nation.Identity.GameName;
         GameSetup gameSetup = await GameSetup.RetrieveAsync(gameName, blobService);
-        response.Identity = new NationIdentity(gameName, nation.Identity.NationCode);
-        response.Naming = nation.Naming;
-        response.HomeDistrict = nation.HomeDistrict;
-        response.HomeChangeLocked = gameSetup.GameState >= GameState.Activated;
-        response.AvailableHomes = (response.HomeChangeLocked == true) ? null : await GatherDistrictOptions(nation, blobService);
+        response.NationSummary = UserFactory.CreateNationSummary(nation);
+        bool homeChangeLocked = gameSetup.GameState >= GameState.Activated;
+        response.AvailableHomes = (homeChangeLocked== true) ? [] : await GatherDistrictOptions(nation, blobService);
     }
     public static async Task<List<string>> GatherDistrictOptions(Nation nation, BlobService blobService)
     {
@@ -34,9 +32,9 @@ public static class NationFactory
         GameSetup gameSetup = await GameSetup.RetrieveAsync(nation.Identity!.GameName, blobService);
         if (gameSetup.GameState == GameState.Created) 
         {
-            if (nation.UpdateHomeDistrict(request.HomeDistrict)) isUpdated = true;
+            if (nation.UpdateHomeDistrict(request.NationSummary!.HomeDistrict)) isUpdated = true;
         }
-        if (nation.UpdateNaming(request.Naming)) isUpdated = true;
+        if (nation.UpdateNaming(request.NationSummary!.Naming)) isUpdated = true;
         if (isUpdated)
         {
             await nation.SaveAsync(blobService);

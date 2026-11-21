@@ -1,0 +1,40 @@
+@using Commonwealth.Client.Services
+@using Commonwealth.Shared.EndpointDTOs
+
+@inject SharedDataService DataService;
+@inject ApiService ApiService
+
+@namespace Commonwealth.Client.Components
+
+<GameEditPopup @ref="GameEditPopupRef" />
+
+@code {
+    [Parameter] public EventCallback Refresh { get; set; }
+    GameEditPopup GameEditPopupRef = new();
+
+    public async Task Go(string gameName, bool isNew, bool isEditable)
+    {
+        GamemasterRequest request = new()
+        {
+            RequestType = GM_RequestType.GetDefn,
+            GameName = gameName,
+            Token = DataService.Token
+        };
+        GamemasterResponse? response = await ApiService.SendRequest<GamemasterRequest, GamemasterResponse>
+            (Endpoints.Gamemaster, request);
+        if (ApiService.IsBadResponse(response)) return;
+        GameDefn gameDefn = response!.GameDefn!;
+        bool isUpdated = await GameEditPopupRef.Show(gameDefn!, isNew, isEditable);
+        if (isUpdated is false) return;
+        request = new GamemasterRequest()
+        {
+            RequestType = isNew ? GM_RequestType.Create : GM_RequestType.Update,
+            GameDefn = gameDefn,
+            Token = DataService.Token
+        };
+        response = await ApiService.SendRequest<GamemasterRequest, GamemasterResponse>
+            (Endpoints.Gamemaster, request);
+        if (ApiService.IsBadResponse(response)) return;
+        await Refresh.InvokeAsync();
+    }
+}

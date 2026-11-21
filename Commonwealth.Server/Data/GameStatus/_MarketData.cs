@@ -29,23 +29,8 @@ public class MarketData
     {
         Price = Math.Round((double)NominalInventory / Inventory, 2, MidpointRounding.AwayFromZero);
     }
-    public void SeasonUpdate(List<TradeMgr> AllTradeMgrs, List<MarketData> marketDatas)
+    public void SeasonUpdate()
     {
-        List<TradeMgr> marketTrades = AllTradeMgrs.Where(t => t.Order?.TradeType == TRADETYPE.MARKET).ToList();
-        foreach (TradeMgr tradeMgr in marketTrades)
-        {
-            TradeOrder? order = tradeMgr.Order;
-            if (order is null) continue;
-            if (order.IsNullified == true) continue;
-            foreach (Asset asset in tradeMgr.Order.Send ?? [])
-            {
-                //           MarketData? marketData = Game.MarketDatas?.Find(m => m.Name == asset.Name);
-                //           if (marketData is null) continue;
-                AdjustInventory(asset.Amount);
-            }
-            MarketData? marketData1 = marketDatas?.Find(m => m.Name == order.Receive?.Name);
-            marketData1?.AdjustInventory(-order.Receive!.Amount);
-        }
         UpdatePrice();
     }
 }

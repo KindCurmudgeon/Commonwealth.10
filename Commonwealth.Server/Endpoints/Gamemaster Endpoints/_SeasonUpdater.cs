@@ -12,12 +12,12 @@ public static partial class GamemasterEndpoints
         PlayerProfile requestor,
         bool? useHistory,
         BlobService blobService,
-        ResponseBase response)
+        GamemasterResponse response)
     {
         GameSetup gameSetup = await GameSetup.RetrieveAsync(gameName, blobService);
         gameSetup.ConfirmGamemasterAuthority(requestor);
 
-        await GameFactory.SeasonUpdate(gameSetup, blobService, response);
+        await SeasonFactory.Update(gameSetup, blobService, response);
 
         // List<Nation> nations;
         // if (useHistory is true && gameStatus?.GameDate?.SeasonCount >= 1)

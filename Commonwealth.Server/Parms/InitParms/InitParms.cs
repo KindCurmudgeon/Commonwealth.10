@@ -88,7 +88,7 @@ public class GoodStat
         Name = name;
         Stat = stat;
     }
-    public static List<Asset>? GetRandomGoodStat(List<GoodStat> source)
+    public static List<Asset> GetRandomGoodStat(List<GoodStat> source)
     {
         List<Asset> result = [];
         foreach (GoodStat goodStat in source)
@@ -96,6 +96,6 @@ public class GoodStat
             if (goodStat.Name is null || goodStat.Stat is null) continue;
             result.Add(new Asset(goodStat.Name, Util.GetRandomInclusive(goodStat.Stat)));
         }
-        return (result.Count == 0) ? null : result;
+        return result;
     }
 }

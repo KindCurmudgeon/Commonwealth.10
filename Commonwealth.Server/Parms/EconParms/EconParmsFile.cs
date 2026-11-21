@@ -12,13 +12,13 @@ public partial class EconParmsFile : IBlobObject
    //   public required ParmFileInfo ParmFileInfo { get; set; }
    public required List<GoodParm> GoodParms { get; set; }
    public required List<Resource> Resources { get; set; }
-   public required List<VillageParm>? VillageParms { get; set; }
+   public required List<VillageParm> VillageParms { get; set; }
    public required SpyParms? SpyParms { get; set; }
    public required decimal TaxRate { get; set; }
    public required double ActivationCostFactor { get; set; }
    public required double FoodConsumptionPerCapita { get; set; }
    public required int FoodRationingThreshhold { get; set; }
-   public required List<LookupPoint>? ProductionCapabilityCurve { get; set; }
+   public List<LookupPoint>? ProductionCapabilityCurve { get; set; }
 
    public int? MinVillagesNeededForDistrictOwnership { get; set; }
    public double? ImmigrationFactor { get; set; }

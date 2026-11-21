@@ -18,7 +18,8 @@ builder.Services.AddHttpClient<IdentityService>(client =>
      client.BaseAddress = new Uri("http://localhost:5029/");
      client.DefaultRequestHeaders.Add("Accept", "application/json");
 });
+builder.Services.AddSingleton<NotificationService>();
+builder.Services.AddSingleton<SharedDataService>();
 
-builder.Services.AddScoped<SharedDataService>();
 
 await builder.Build().RunAsync();

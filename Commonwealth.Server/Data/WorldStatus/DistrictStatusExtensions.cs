@@ -8,15 +8,14 @@ namespace Commonwealth.Server.Data;
 
 public partial class DistrictStatus
 {
-    public void SeasonUpdate(DistrictMgr? districtMgr,
-                List<VillageMgr> villageMgrsHere,
+    public void SeasonUpdate(DistrictMgr districtMgr,
                 Report? WorldNews,
                 List<NationNaming> namings,
                 EconParms econParms)
     {
-        if (districtMgr is null) return;
         DeltaPopulation = districtMgr.Population - Population;
         Population = districtMgr.Population;
+        List<VillageMgr> villageMgrsHere = districtMgr.VillageMgrs;
         Goods = districtMgr.Final;
         UpdateFoodMetrics(econParms);
         UpdateOwnership();
@@ -74,8 +73,8 @@ public partial class DistrictStatus
     public FoodMetrics UpdateFoodMetrics(EconParms econParms)
     {
         int nominalFoodConsumed = (int)Math.Floor(Population * econParms.FoodConsumptionPerCapita);
-        List<Asset>? foodAssets = GetFoodAssets(econParms, Goods);
-        int foodAvailableAmount = foodAssets?.Sum(a => a.Amount) ?? 0;
+        List<Asset> foodAssets = GetFoodAssets(econParms, Goods);
+        int foodAvailableAmount = foodAssets.Sum(a => a.Amount);
         double seasonsOfFood = (nominalFoodConsumed == 0) ? 99999 : Math.Round((double)foodAvailableAmount / nominalFoodConsumed, 1);
         FoodStatus foodStatus = GetFoodStatus();
         int actualFoodConsumed = (foodStatus != FoodStatus.OK) ?
@@ -102,9 +101,9 @@ public partial class DistrictStatus
             if (seasonsOfFood < econParms.FoodRationingThreshhold) return FoodStatus.RATIONING;
             return FoodStatus.OK;
         }
-        List<Asset>? GetAllocatedFoodConsumption(List<Asset>? foodAvail, int foodNeededAmount)
+        List<Asset> GetAllocatedFoodConsumption(List<Asset> foodAvail, int foodNeededAmount)
         {
-            if (foodAvail is null) return null;
+           // if (foodAvail is null) return null;
             int foodAvailableAmount = foodAvail.Sum(a => a.Amount);
             double foodRatio = (double)foodNeededAmount / foodAvailableAmount;
             List<Asset> allocated = [];
@@ -138,14 +137,14 @@ public partial class DistrictStatus
                 return maxIndex;
             }
         }
-        List<Asset>? GetFoodAssets(EconParms econParms, List<Asset>? goods)
+        List<Asset> GetFoodAssets(EconParms econParms, List<Asset> goods)
         {
-            return goods?.Where(g => econParms.FoodTypes.Contains(g.Name)).ToList();
+            return goods.Where(g => econParms.FoodTypes.Contains(g.Name)).ToList();
         }
     }
     public int GetAvailableStaff(EconParms econParms)
     {
-        double seasons = FoodMetrics?.SeasonsOfFood ?? 0.0;
+        double seasons = FoodMetrics.SeasonsOfFood;
         double factor = econParms.ProductionCapabilityCurve?.Lookup(seasons) ?? 1.0;
         return (int)Math.Round(Population * factor, MidpointRounding.AwayFromZero);
     }

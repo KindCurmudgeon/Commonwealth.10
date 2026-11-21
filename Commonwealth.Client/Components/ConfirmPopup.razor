@@ -20,12 +20,9 @@
                 <div class="modal-footer">
                     @if (TextFalse is not null)
                     {
-                        <button type="button" class="btn btn-danger" @onclick="(() => OnSelectionAsync(false))">@TextFalse</button>
+                        <button type="button" class="btn btn-danger" @onclick="(() => OnSubmit(false))">@TextFalse</button>
                     }
-                    @if (TextTrue is not null)
-                    {
-                        <button type="button" class="btn btn-success" @onclick="(() => OnSelectionAsync(true))">@TextTrue</button>
-                    }
+                    <button type="button" class="btn btn-success" @onclick="(() => OnSubmit(true))">@TextTrue</button>
                 </div>
             </div>
         </div>
@@ -33,42 +30,37 @@
 }
 @code
 {
-    [Parameter] public Action<bool, object?>? Callback { get; set; }
-    [Parameter] public Func<bool, object?, Task>? CallbackAsync { get; set; }
-    //   [Parameter] public Action<object?>? ConfirmCallback { get; set; }
-    [Parameter] public string? TextTrue { get; set; } = "Confirm";
-    [Parameter] public string? TextFalse { get; set; } = "Cancel";
+    // [Parameter] public Action<bool, object?>? Callback { get; set; }
+    // [Parameter] public Func<bool, object?, Task>? CallbackAsync { get; set; }
+    // [Parameter] public Action<object?>? ConfirmCallback { get; set; }
+    private TaskCompletionSource<bool?>? _Completion;
+    [Parameter] public string TextTrue { get; set; } = default!;
+    [Parameter] public string? TextFalse { get; set; }
     [Parameter] public string Size { get; set; } = "";
     [Parameter] public string BGcolor { get; set; } = "Cornsilk";
 
     bool IsVisible = false;
     string? Message { get; set; }
-    Object? OptionalObject { get; set; }
 
-
-    public void Show(string? message, Object? obj = null)
+    public Task<bool?> Show(string? message, string? textTrue = null, string? textFalse = null)
     {
+        _Completion = new TaskCompletionSource<bool?>();
         Message = message;
-        OptionalObject = obj;
+        TextTrue = textTrue ?? "Confirm";
+        TextFalse = textFalse;
         IsVisible = true;
         StateHasChanged();
+        return _Completion.Task;
     }
 
     public void Close()
     {
         IsVisible = false;
-        StateHasChanged();
+       _Completion?.SetResult(null);
     }
-    public async Task OnSelectionAsync(bool disposition)
+    private void OnSubmit(bool confirmation)
     {
-        Close();
-        if (CallbackAsync is not null)
-        {
-            await InvokeAsync(() => CallbackAsync(disposition, OptionalObject));
-        }
-        else
-        {
-            Callback?.Invoke(disposition, OptionalObject);
-        }
+        IsVisible = false;
+        _Completion?.SetResult(confirmation);
     }
 }

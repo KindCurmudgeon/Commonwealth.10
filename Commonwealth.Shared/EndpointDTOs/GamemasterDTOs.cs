@@ -4,22 +4,22 @@ public class GamemasterRequest : RequestBase
 {
     public required GM_RequestType RequestType { get; set; }
     public string? GameName { get; set; }
-    public GameDTO? GameDTO { get; set; }
+    public GameDefn? GameDefn { get; set; }
     public bool? UseHistory { get; set; }
 
 }
 public enum LineupAction { NONE = 0, Added = 10, ChangePlayer = 99, ToBeRemoved = -99 }
 
-public enum GM_RequestType { NONE = 0, Create= 5, GetTemplate=10, Get = 20, Update = 30, Activate = 40, SeasonUpdate = 50, Remove = 99 }
+public enum GM_RequestType { NONE = 0, Create= 5, GetTemplate=10, GetDefn = 20, Update = 30, Activate = 40, SeasonUpdate = 50, Remove = 99 }
 public class GamemasterResponse : ResponseBase
 {
-    public GameDTO? GameDTO { get; set; }
+    public GameDefn? GameDefn { get; set; }
  //   public List<LineupDTO>? LineupDTOs { get; set; }
  //   public bool? IsGamemaster { get; set; }
  //   public List<string>? Friends { get; set; }
 }
 
-public class GameDTO
+public class GameDefn
 {
     public required string GameName { get; set; }
     public int OrdersPeriodDays { get; set; }
@@ -29,9 +29,9 @@ public class GameDTO
     public string? EconFileName { get; set; }
     public string? InitFileName { get; set; }
     public DateTime? CreationDateTime { get; set; }
-    public List<string>? Gamemasters { get; set; }
+    public List<string> Gamemasters { get; set; } = [];
     public bool HasGamemasterAuthority {get;set;}
-    public List<LineupDTO>? LineupDTOs { get; set; } = [];
+    public List<LineupDTO> LineupDTOs { get; set; } = [];
     public string? GameStateString()
     {
         switch (GameState)
@@ -44,9 +44,9 @@ public class GameDTO
             default: return null;
         }
     }
-    public GameDTO DeepCopy()
+    public GameDefn DeepCopy()
     {
-        return new GameDTO()
+        return new GameDefn()
         {
             GameName = GameName,
             GameState = GameState,
@@ -57,7 +57,7 @@ public class GameDTO
             InitFileName = InitFileName,
             CreationDateTime = CreationDateTime,
             Gamemasters = Gamemasters,
-            LineupDTOs = LineupDTOs?.Select(l => new LineupDTO()
+            LineupDTOs = LineupDTOs.Select(l => new LineupDTO()
             {
                 LineupId = l.LineupId,
                 PlayerName = l.PlayerName,
@@ -105,12 +105,11 @@ public class LineupDTO
             default: return null;
         }
     }
-
 }
 
 public enum GameState
 {
-    None = 0, Created = 10, Activated = 100, Completed = 500, Archived = 600, ToBeRemoved = -99
+    None = 0, Created = 10, Activated = 100, Completed = 500, Archived = 600, Error=900, ToBeRemoved = -999
 }
 public enum LineupState
 {

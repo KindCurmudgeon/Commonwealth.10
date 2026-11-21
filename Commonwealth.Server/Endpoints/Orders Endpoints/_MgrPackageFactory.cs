@@ -1,38 +1,47 @@
 using Commonwealth.Server.Data;
 using Commonwealth.Shared.Common;
+using Commonwealth.Shared.EconomicMgrs;
 using Commonwealth.Shared.EndpointDTOs;
 
 namespace Commonwealth.Server.MgrFactory;
 
 public static class MgrPackageFactory
 {
-     public static MgrPackage Create(Nation nation, List<DistrictStatus> ownedDistricts, List<Village> villages, WorldSetup worldSetup)
+     public static MgrPackage Create(Nation nation, WorldSetup worldSetup, WorldStatus worldStatus, List<Nation> nations)
      {
           return new MgrPackage()
           {
                NationMgr = nation.CreateMgr(),
-               OwnedVillageMgrs = nation.AssembleVillageMgrs(),
-               OwnedDistrictMgrs = ownedDistricts.AssembleDistrictMgrs(worldSetup),
-               ExpansionDistrictMgrs = ownedDistricts.AssembleExpansionDistrictMgrs(villages, nation.Trades),
-               SpyMgrs = nation.AssembleSpyMgrs(),
-               TradeMgrs = nation.AssembleTradeMgrs(),
+               DistrictMgrs = AssembleDistrictMgrs(),
           };
 
-          // List<DistrictStatus> GetExpansionDistricts()
-          // {
-          //      List<DistrictStatus> unowned = new List<DistrictStatus>(gameStatus.DistrictStatuses).NotOwneBy(nation.Identity.NationCode);
-          //      List<Village> myVillages = villages.Where(v=>v.Identity.Owner == nation.Identity.NationCode).ToList();
-          //      foreach(DistrictStatus districtStatus in unowned)
-          //      {
-          //           if (AnyInterestsHere(districtStatus.Name))
-          //      }
+          List<DistrictMgr> AssembleDistrictMgrs()
+          {
+               List<DistrictStatus> districts = worldStatus.Districts.Where(d => d.Owner == nation.Identity.NationCode).ToList();
+               foreach (Village village in nation.Villages)
+               {
+                    AddIfNew(village.Identity.District);
+               }
+               foreach (Trade trade in nation.Trades)
+               {
+                    if (trade.Order.TradeType == TRADETYPE.DISTRICT) AddIfNew(trade.Order.DistrictName);
+               }
+               List<DistrictMgr> districtMgrs = [];
+               foreach (DistrictStatus status in districts)
+               {
+                    DistrictSetup setup = worldSetup.GetDistrict(status.Name);
+                    districtMgrs.Add(DistrictMgrFactory.Create(status, setup, nations));
+               }
+               return districtMgrs;
 
-          // }
+               void AddIfNew(string? districtName)
+               {
+                    DistrictStatus? existing = districts.Find(d => d.Name == districtName);
+                    if (existing is null)
+                    {
+                         districts.Add(worldStatus.GetDistrict(districtName));
+                    }
+               }
+          }
      }
-     // public static bool AnyInterestsHere(string districtName)
-     // {
-     //      int myVillagesHereCount = allVillages?.Count(v => v.Identity.District == districtName) ?? 0;
-     //      if (myVillagesHereCount > 0) return true;
-     //      return trades?.Any(t => t.Order.DistrictName == districtName) ?? false;
-     // }
 }

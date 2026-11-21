@@ -33,7 +33,7 @@ public static class EndpointExceptionHandling
                 response.AddError(Message.Unexpected("Endpoint Failure"));
                 break;
         }
-        response.Response.ExceptionMessage = ex.Message;
+        response.MetaData.ExceptionMessage = ex.Message;
         Debug.WriteLine(ex.Message);
     }
 }
