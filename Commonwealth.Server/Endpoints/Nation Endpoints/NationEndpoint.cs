@@ -30,6 +30,7 @@ public static partial class NationEndpoints
                         await NationUpdateAsync(nation, request, blobService, response);
                         break;
                     case NationRequestType.Resign:
+                        await NationResignAsync(nation.Identity, blobService, response);
                         throw new AppException(ExceptionType.Endpoint, EndpointFailType.NotImplemented, request.RequestType.ToString());
                 }
             }

@@ -15,7 +15,7 @@ public static class LineupFactory
         ResponseBase response)
     {
         await HandleAnyAddedNationsAsync(gameSetup, gameStatus, lineupDTOs, blobService, response);
-        await HandleAnyRemovedNationsAsync(gameSetup, lineupDTOs, blobService, response);
+        await HandleAnyRemovedNationsAsync(lineupDTOs, gameSetup.GameState, blobService, response);
         await HandlePlayerChanges(gameSetup, gameStatus, lineupDTOs, blobService);
     }
 
@@ -32,11 +32,11 @@ public static class LineupFactory
             try
             {
                 Player newPlayer = await Player.RetrieveAsync(dto.NewPlayer, blobService);
-                Nation nation = await Nation.RetrieveAsync(dto.Identity, blobService); 
-               Player oldPlayer = await Player.RetrieveAsync(nation.PlayerName, blobService);
+                Nation nation = await Nation.RetrieveAsync(dto.Identity, blobService);
+                Player oldPlayer = await Player.RetrieveAsync(nation.PlayerName, blobService);
 
                 // GameRole gameRole = new GameRole(dto.Identity!.GameName, GameRoleType.Nation, dto.Identity.NationCode);
-                oldPlayer.RemoveAsNation(setup.GameName, dto.Identity.NationCode);
+                oldPlayer.RemoveAsNation(dto.Identity);
                 newPlayer.AddAsNation(setup.GameName, dto.Identity.NationCode);
                 nation.PlayerName = newPlayer.UserName;
                 nation.LineupState = LineupState.Invited;
@@ -112,30 +112,63 @@ public static class LineupFactory
             return index;
         }
     }
-    public static async Task HandleAnyRemovedNationsAsync(GameSetup gameSetup, List<LineupDTO> lineupDTOs, BlobService blobService, ResponseBase response)
+    // public static async Task HandleAnyRemovedNationsAsync(GameSetup gameSetup, List<LineupDTO> lineupDTOs, BlobService blobService, ResponseBase response)
+    // {
+    //     List<LineupDTO> removals = lineupDTOs.Where(r => r.OrdersState == OrdersState.Remove).ToList();
+    //     if (removals.Count == 0) return;
+    //     List<Nation> nations = await GameFactory.GatherNationsAsync(gameSetup.GameName, blobService);
+    //     foreach (LineupDTO lineupDTO in removals)
+    //     {
+    //         if (lineupDTO.Identity is null) continue;
+    //         Nation? nation = nations.Find(n => n.Identity.NationCode == lineupDTO.Identity.NationCode);
+    //         if (nation is null) continue;
+    //         if (gameSetup.GameState == GameState.Created)
+    //         {
+    //             Player? player = await Player.RetrieveAsync(lineupDTO.PlayerName, blobService);
+    //             await blobService.RemoveJsonAsync(player.BlobPath());
+    //             player.RemoveAsNation(gameSetup.GameName, lineupDTO.Identity.NationCode);
+    //             await player.SaveAsync(blobService);
+    //         }
+    //         if (gameSetup.GameState == GameState.Activated)
+    //         {
+    //             nation.OrdersState = OrdersState.Remove;
+    //             await nation.SaveAsync(blobService);
+    //         }
+    //         response.AddMessage($"Nation '{nation.Naming.Name}' marked for removal.");
+    //     }
+    // }
+
+    public static async Task HandleAnyRemovedNationsAsync(List<LineupDTO> lineupDTOs, GameState gameState, BlobService blobService, ResponseBase response)
     {
-        List<LineupDTO> removals = lineupDTOs.Where(r => r.OrdersState == OrdersState.Remove).ToList();
-        if (removals.Count == 0) return;
-        List<Nation> nations = await GameFactory.GatherNationsAsync(gameSetup.GameName, blobService);
-        foreach (LineupDTO lineupDTO in removals)
+        //      List<Nation> nations = await GameFactory.GatherNationsAsync(gameSetup.GameName, blobService);
+        foreach (LineupDTO lineupDTO in lineupDTOs)
         {
             if (lineupDTO.Identity is null) continue;
-            Nation? nation = nations.Find(n => n.Identity.NationCode == lineupDTO.Identity.NationCode);
-            if (nation is null) continue;
-            if (gameSetup.GameState == GameState.Created)
-            {
-                Player? player = await Player.RetrieveAsync(lineupDTO.PlayerName, blobService);
-                await blobService.RemoveJsonAsync(player.BlobPath());
-                player.RemoveAsNation(gameSetup.GameName, lineupDTO.Identity.NationCode);
-                await player.SaveAsync(blobService);
-            }
-            if (gameSetup.GameState == GameState.Activated)
-            {
-                nation.OrdersState = OrdersState.Remove;
-                await nation.SaveAsync(blobService);
-            }
+            await HandleRemoveNation(lineupDTO.Identity, gameState, blobService, response);
+        }
+    }
+    public static async Task HandleRemoveNation(NationIdentity identity, GameState gameState, BlobService blobService, ResponseBase response)
+    {
+        Nation? nation = await Nation.RetrieveAsync(identity, blobService);
+        if (gameState == GameState.Created)
+        {
+            await RemoveNationAsync(nation, blobService, response);
+        }
+        if (gameState == GameState.Activated)
+        {
+            nation.OrdersState = OrdersState.Remove;
+            await nation.SaveAsync(blobService);
             response.AddMessage($"Nation '{nation.Naming.Name}' marked for removal.");
         }
+    }
+    public static async Task RemoveNationAsync(Nation nation, BlobService blobService, ResponseBase response)
+    {
+
+        Player? player = await Player.RetrieveAsync(nation.PlayerName, blobService);
+        await blobService.RemoveJsonAsync(nation.BlobPath());
+        await player.SaveAsync(blobService);
+        player.RemoveAsNation(nation.Identity);
+        response.AddMessage($"Nation {nation.Naming.Name} removed from {nation.Identity.GameName} & {player.UserName}");
     }
 }
 

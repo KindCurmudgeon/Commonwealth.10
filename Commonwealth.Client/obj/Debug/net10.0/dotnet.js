@@ -5,7 +5,7 @@ var e=!1;const t=async()=>WebAssembly.validate(new Uint8Array([0,97,115,109,1,0,
   "mainAssemblyName": "Commonwealth.Client",
   "applicationEnvironment": "Development",
   "resources": {
-    "hash": "sha256-pFGSI4/idm9uNKl4TkUuYo3fwiyG9dQsfWdSIemOkoQ=",
+    "hash": "sha256-tb1oo0K5GXvf+gE7fujvpygNUk3JK7t/pxm81nGCtCY=",
     "jsModuleNative": [
       {
         "name": "dotnet.native.b6l13xorvf.js"
@@ -1242,14 +1242,14 @@ var e=!1;const t=async()=>WebAssembly.validate(new Uint8Array([0,97,115,109,1,0,
       },
       {
         "virtualPath": "Commonwealth.Shared.wasm",
-        "name": "Commonwealth.Shared.akwgo90iwe.wasm",
-        "hash": "sha256-2mTr99WvC1ZjhWP70XFXgvRKcXGAp7UBz54Qxpzs6Rg=",
+        "name": "Commonwealth.Shared.jefrgmuxd7.wasm",
+        "hash": "sha256-u8663wDlBlIWPiIX9yDZkZVK3brfKQTgdMDC/4ZoqPI=",
         "cache": "force-cache"
       },
       {
         "virtualPath": "IdentityProvider.Shared.wasm",
-        "name": "IdentityProvider.Shared.b4cmxjn263.wasm",
-        "hash": "sha256-JTyfO3sxhPe66N+QKLDg3uahoYB3/3NymXEv+yTi5S0=",
+        "name": "IdentityProvider.Shared.aof6e8cjo9.wasm",
+        "hash": "sha256-2gKgLeDwtfcipqpX7MdOxoEl33Y4C+gIFddmNY940bw=",
         "cache": "force-cache"
       },
       {
@@ -1260,28 +1260,28 @@ var e=!1;const t=async()=>WebAssembly.validate(new Uint8Array([0,97,115,109,1,0,
       },
       {
         "virtualPath": "Commonwealth.Client.wasm",
-        "name": "Commonwealth.Client.ooc1nwtmev.wasm",
-        "hash": "sha256-eD0bJzkQmCZdQC9jRitLfgYJzuJkj6Ft4Vh2JXzDEE0=",
+        "name": "Commonwealth.Client.zcwd0ud91y.wasm",
+        "hash": "sha256-7dKp49Hv02/kGfqAsUGCgJhLXwwC313JHNOHPij0yuU=",
         "cache": "force-cache"
       }
     ],
     "pdb": [
       {
         "virtualPath": "Commonwealth.Shared.pdb",
-        "name": "Commonwealth.Shared.kgd51kdm82.pdb",
-        "hash": "sha256-ZJQvum/oYM976tZZDdJf3L7PSpWf2WFOpSwn3RWBjSE=",
+        "name": "Commonwealth.Shared.xzcb9gwd87.pdb",
+        "hash": "sha256-jT+YzHaeyQdCgLQo0jyYlvSJlrYjREOL5jCqbehcbLM=",
         "cache": "force-cache"
       },
       {
         "virtualPath": "IdentityProvider.Shared.pdb",
-        "name": "IdentityProvider.Shared.6x01r1tbi1.pdb",
-        "hash": "sha256-FhYp94N0SKf7N3nNMWgYf3/ac4SXHbW7T0O5oI7G1vI=",
+        "name": "IdentityProvider.Shared.a4jqf5d99p.pdb",
+        "hash": "sha256-SpaZmhmB8WZKXJtDa9vwbCgqNjftiRw/LbFOp0HBX/8=",
         "cache": "force-cache"
       },
       {
         "virtualPath": "Commonwealth.Client.pdb",
-        "name": "Commonwealth.Client.27ucvn7rlc.pdb",
-        "hash": "sha256-3o4X1ej50qcCYtTqnuxGEF+QdtSuw4gL7grJXnQoRU0=",
+        "name": "Commonwealth.Client.az1vlkkjk2.pdb",
+        "hash": "sha256-xiCd/BoB+5pejnQTg786yIBgXbmBzxhEyfCkBbaUpdc=",
         "cache": "force-cache"
       }
     ],

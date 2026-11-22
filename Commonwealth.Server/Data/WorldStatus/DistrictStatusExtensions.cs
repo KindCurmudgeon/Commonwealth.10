@@ -160,41 +160,42 @@ public partial class DistrictStatus
     // public void CreateReport(DistrictMgr mgr, GameDate gameDate, List<Village>? VillagesHere, List<NationNaming> namings, List<VillageParm> villageParms)
     // {
     //     Report report = new Report($"{Name} - Last Season");
-    //     report.AddItem($"Owner: {namings.NameOf(Owner)}");
-    //     report.AddItem($"Population: {Population} ({Util.SignedWithPlus(DeltaPopulation)})");
-    //     report.AddItem($"Goods Available: {Goods?.AssetString()}");
-    //     report.AddItem(FoodMetrics?.Summary ?? "");
-    //     report.AddTitledList("<b><u>Economic Activity</u></b>:", mgr.SummarizeEcon());
-    //     report.AddTitledList("<b><u>Villages</u></b>:", GatherVillageSummaries());
-    //     report.AddItem($"Unemployed: {CreateEmploymentString()}");
-    //     Report = report;
-    //     List<string> GatherVillageSummaries()
-    //     {
-    //         List<string> summaries = [];
-    //         foreach (Village village in VillagesHere?.Where(v => v.Identity.Owner == Owner).ToList() ?? [])
-    //         {
-    //             NationNaming? naming = namings.Find(n => n.NationCode == village.Identity.Owner);
-    //             string item = $"{naming?.Possessive} {village.Identity.Name} village".Pluralize(village.Count);
-    //             summaries.Add(item);
-    //         }
-    //         List<Village> otherVillages = VillagesHere?.Where(v => v.Identity.Owner != Owner).ToList() ?? [];
-    //         otherVillages.GroupBy(v => v.Identity.Owner).ToList();
-    //         ForeignVillageCount = 0;
-    //         foreach (Village village in otherVillages)
-    //         {
-    //             NationNaming? naming = namings.Find(n => n.NationCode == village.Identity.Owner);
-    //             string item = $"{naming?.Possessive} {village.Identity.Name} village".Pluralize(village.Count);
-    //             summaries.Add(item);
-    //             ForeignVillageCount++;
-    //         }
-    //         return summaries;
-    //     }
-    //     string CreateEmploymentString()
-    //     {
-    //         int workers = 0;
-    //         foreach (Village village in VillagesHere ?? [])
-    //         {
-    //             VillageParm? parm = villageParms.Find(v => v.Name == village.Identity.Name);
+    //     report.AddTextEntry($"Owner: {namings.NameOf(Owner)}");
+    //     report.AddTextEntry($"Population: {Population} ({Util.SignedWithPlus(DeltaPopulation)})");
+        
+        // report.AddTextEntry($"Goods Available: {Goods?.AssetString()}");
+        // report.AddTextEntry(FoodMetrics?.Summary ?? "");
+        // report.AddTitledList("<b><u>Economic Activity</u></b>:", mgr.CreateGoodsReport("Last Season", econ));
+        // report.AddTitledList("<b><u>Villages</u></b>:", GatherVillageSummaries());
+        // report.AddTextEntry($"Unemployed: {CreateEmploymentString()}");
+        // Report = report;
+        // List<string> GatherVillageSummaries()
+        // {
+            // List<string> summaries = [];
+            // foreach (Village village in VillagesHere?.Where(v => v.Identity.Owner == Owner).ToList() ?? [])
+            // {
+            //     NationNaming? naming = namings.Find(n => n.NationCode == village.Identity.Owner);
+            //     string item = $"{naming?.Possessive} {village.Identity.Name} village".Pluralize(village.Count);
+            //     summaries.Add(item);
+            // }
+            // List<Village> otherVillages = VillagesHere?.Where(v => v.Identity.Owner != Owner).ToList() ?? [];
+            // otherVillages.GroupBy(v => v.Identity.Owner).ToList();
+            // ForeignVillageCount = 0;
+            // foreach (Village village in otherVillages)
+            // {
+            //     NationNaming? naming = namings.Find(n => n.NationCode == village.Identity.Owner);
+            //     string item = $"{naming?.Possessive} {village.Identity.Name} village".Pluralize(village.Count);
+            //     summaries.Add(item);
+            //     ForeignVillageCount++;
+            // }
+        //     return summaries;
+        // }
+        // string CreateEmploymentString()
+        // {
+        //     int workers = 0;
+        //     foreach (Village village in VillagesHere ?? [])
+        //     {
+        //         VillageParm? parm = villageParms.Find(v => v.Name == village.Identity.Name);
     //             workers += (parm?.Workers ?? 0) * village.Active;
     //         }
     //         int unemployed = Population - workers;

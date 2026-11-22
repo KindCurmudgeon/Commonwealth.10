@@ -1,4 +1,5 @@
 using Commonwealth.Server.Utilities;
+using Commonwealth.Shared.EndpointDTOs;
 
 namespace Commonwealth.Server.Data;
 
@@ -26,11 +27,11 @@ public partial class Player
           }
           match.IsGamemaster = true;
      }
-     public void RemoveAsNation(string gameName, int nationCode)
+     public void RemoveAsNation(NationIdentity identity)
      {
-          GameParticpation? match = _games.Find(g => g.GameName == gameName);
+          GameParticpation? match = _games.Find(g => g.GameName == identity.GameName);
           if (match is null) return;
-          match.NationCodes.Remove(nationCode);
+          match.NationCodes.Remove(identity.NationCode);
           RemoveIfNoLongerParticipating(match);
      }
      public void RemoveAsGamemaster(string gameName)

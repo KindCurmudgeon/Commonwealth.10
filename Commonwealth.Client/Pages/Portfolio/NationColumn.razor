@@ -14,7 +14,9 @@ else
     <div class="fw-bold" >
         @(nationSummary.Naming?.FormalNation ?? "<tbd>")
     </div>
-
+    @if(ShowPlayerName) {
+        <div>@($"Player: {nationSummary.PlayerName}")</div>
+    }
     <div>
         @if (gameState == GameState.Created)
         {
@@ -73,6 +75,7 @@ else
 @code {
     [Parameter] public NationSummary? nationSummary { get; set; }
     [Parameter] public GameState gameState { get; set; }
+    [Parameter] public bool ShowPlayerName {get;set;} = false;
     [Parameter] public EventCallback Refresh { get; set; }
     bool OrdersExpanded;
     string? OrdersText;

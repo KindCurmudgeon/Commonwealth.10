@@ -33,7 +33,8 @@
     @foreach (NationSummary nationSummary in NationSummaries!)
     {
         <div class="ps-3 border rounded py-1">
-        <NationColumn Refresh="RefreshAsync" nationSummary="nationSummary" gameState="GameNationSummary.GameState"/>
+        <NationColumn Refresh="RefreshAsync" nationSummary="nationSummary" gameState="GameNationSummary.GameState"
+            ShowPlayerName=true/>
         </div>
     }
 }
@@ -44,7 +45,6 @@
 
 
 @code {
-    //    string? PlayerName;
     string? BoundGameName;
     string? GameName;
     GameNationSummary? GameNationSummary;
@@ -78,36 +78,6 @@
         NationSummaries = response!.NationSummaries;    
         StateHasChanged();
     }
-    private async Task EditGame(GameDefn gameDefn)
-    {
-        BoundGameName = gameDefn.GameName;
-        await GameEditMgrRef.Go(gameDefn.GameName, false, true);
-    }
-
-    private async Task OrderNation(NationSummary summary)
-    {
-
-    }
-    private async Task EditNation(NationSummary summary)
-    {
-        await NationEditMgrRef.Go(summary.Identity);
-    }
-    private async Task Resign(NationSummary summary)
-    {
-
-    }
-    private async Task AcceptReject(NationSummary summary, bool isAccepted)
-    {
-        NationResponse? response = await ApiService.NationAcceptReject(summary.Identity, isAccepted);
-        if (ApiService.IsBadResponse(response)) return;
-    Console.WriteLine("OK Response");
-        await RefreshAsync();
-    }
-    List<string> ParseGame(string item)
-    {
-        return item.Split(",").ToList();
-    }
-
     public async Task RefreshAsync()
     {
         await GetGameNationSummary();
