@@ -2,13 +2,13 @@ using Commonwealth.Shared.EconomicMgrs;
 
 namespace Commonwealth.Shared.Common;
 
-public class ClientEconMath : IEconMath
+public class ClientEconMath : IAccountingMath
 {
          public (int, REASON) Consume(
           int itemCount,
           List<Asset> goodsCost,
          int staffCost,
-          Accounting source,
+          IAccounting source,
           string account)
      {
           while (itemCount > 0)

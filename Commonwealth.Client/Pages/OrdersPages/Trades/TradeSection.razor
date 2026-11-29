@@ -34,30 +34,25 @@
         <button class="btn btnsave" onclick="@(() => AddTradeClick(TRADETYPE.MARKET))">Add Market Trade</button>
     </span>
 </div>
-@if (ShowDistrictTradePopup) {
-<DistrictTradePopup
-    tradeMgr="SelectedMgr" 
-    OwnedDistricts="InfoPackage.OwnedDistrictNames"
-    ConnectedDistricts="InfoPackage.ConnectedDistrictNames"
-    MgrPackage = "MgrPackage"
-    InfoPackage="InfoPackage"
-    EconService = "EconService"
-    SubmitCallback="@(()=>HandleTradeSubmit())"
-    CloseCallback =  "()=>ShowDistrictTradePopup = false"
-    />
+@if (ShowDistrictTradePopup)
+{
+    <DistrictTradePopup tradeMgr="SelectedMgr" OwnedDistricts="InfoPackage.OwnedDistrictNames"
+                        ConnectedDistricts="InfoPackage.ConnectedDistrictNames" MgrPackage="MgrPackage" InfoPackage="InfoPackage"
+                        EconService="EconService" SubmitCallback="@(()=>HandleTradeSubmit())"
+                        CloseCallback="()=>ShowDistrictTradePopup = false" />
 }
 
 
 @code {
     [Parameter, EditorRequired] public InfoPackage InfoPackage { get; set; } = default!;
-    [Parameter, EditorRequired] public EconService EconService { get; set; } = default!;
+    [Parameter, EditorRequired] public AccountingService EconService { get; set; } = default!;
     [Parameter, EditorRequired] public MgrPackage MgrPackage { get; set; } = default!;
-  //  [Parameter, EditorRequired] public required EconMath EconMath {get;set;}
+    // [Parameter, EditorRequired] public required EconMath EconMath {get;set;}
     [Parameter, EditorRequired] public Action RefreshOrders { get; set; } = default!;
     private List<TradeMgr> TradeMgrs { get; set; } = default!;
         
     private bool ShowDistrictTradePopup = false;
-    TradeMgr? SelectedMgr {get;set;}
+    TradeMgr? SelectedMgr { get; set; }
     protected override void OnParametersSet()
     {
         TradeMgrs = MgrPackage.NationMgr.TradeMgrs;

@@ -13,16 +13,16 @@
 <ModalBase Title="District Trade" OnClose="Close" Submit="OnSubmit">
     @if (IsNewTrade)
     {
-        <select class="form-select" value="@OrderCopy.DistrictName" @onchange="OnDistrictSelected">
+        <select class="form-select" value="@DistrictName" @onchange="OnDistrictSelected">
             <!-- 1. The default/null choice uses an empty string value -->
-            <option value="" hidden="@(!string.IsNullOrEmpty(OrderCopy.DistrictName))">--Select a District--</option>
+            <option value="" hidden="@(!string.IsNullOrEmpty(DistrictName))">--Select a District--</option>
             @if (OwnedDistricts.Count > 0)
             {
                 <optgroup label="Owned">
                     @foreach (string option in OwnedDistricts)
                     {
                         <!-- 2. Standard options display their text normally -->
-                        <option value="@option" selected="@(option == OrderCopy.DistrictName)">
+                        <option value="@option" selected="@(option == DistrictName)">
                             @option
                         </option>
                     }
@@ -34,7 +34,7 @@
                     @foreach (string option in ConnectedDistricts)
                     {
                         <!-- 2. Standard options display their text normally -->
-                        <option value="@option" selected="@(option == OrderCopy.DistrictName)">
+                        <option value="@option" selected="@(option == DistrictName)">
                             @option
                         </option>
                     }
@@ -44,7 +44,7 @@
     }
     else
     {
-        <div>@($"District: {OrderCopy.DistrictName}")</div>
+        <div>@($"District: {DistrictName}")</div>
     }
     <br />
     <div class="form-check">
@@ -92,23 +92,25 @@
     [Parameter] public List<string> ConnectedDistricts { get; set; } = default!;
 //    [Parameter] public List<DistrictMgr>? DistrictMgrs { get; set; }
     [Parameter] public MgrPackage MgrPackage {get;set;} = default!;
-    [Parameter, EditorRequired] public required EconService EconService {get;set;}
+    [Parameter, EditorRequired] public required AccountingService EconService {get;set;}
     [Parameter] public InfoPackage InfoPackage {get;set;} = default!;
     [Parameter] public EventCallback CloseCallback { get; set; }
+    string? DistrictName {get;set;}
 
     protected override void OnParametersSet()
     {
         OrderCopy = tradeMgr.Order.DeepCopy();
-        IsNewTrade = OrderCopy.DistrictName is null;
+        DistrictName = OrderCopy.Receiver?.Name;
+        IsNewTrade = OrderCopy.Receiver is null;
     }
-    private bool TargetSelected => !string.IsNullOrEmpty(OrderCopy.DistrictName);
+    private bool TargetSelected => !string.IsNullOrEmpty(DistrictName);
 
     private void SendNeededGoodsChanged(ChangeEventArgs e)
     {
         OrderCopy.SendNeededGoods = (bool)(e.Value ?? false);
         if (OrderCopy.SendNeededGoods)
         {
-            DistrictMgr? mgr = MgrPackage.DistrictMgrs?.Find(d => d.Name == OrderCopy.DistrictName);
+            DistrictMgr? mgr = MgrPackage.DistrictMgrs?.Find(d => d.Name == DistrictName);
             List<Asset> needed = EconService.GetDistrictNeed(mgr) ;
             OrderCopy.Send!.MapAssetAmounts(needed);    
         }
@@ -116,7 +118,8 @@
 
     private void OnDistrictSelected(ChangeEventArgs e)
     {
-        OrderCopy.DistrictName = e.Value?.ToString();
+        DistrictName = e.Value?.ToString();
+        OrderCopy.Receiver = MgrPackage.DistrictMgrs.Find(m=>m.Name == DistrictName);
     }
 
 

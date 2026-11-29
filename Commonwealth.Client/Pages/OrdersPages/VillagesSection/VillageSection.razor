@@ -59,10 +59,7 @@
             }
         </tbody>
     </table>
-    @if (InfoPackage?.ExpansionTargets?.Count > 0)
-    {
-        <button class="btn btnsave" onclick="@ShowExpansion">Expand Districts</button>
-    }
+
 
     <SelectStringPopup @ref="ExpansionPopup" Submit="ExpansionSubmitCallBack" />
     <VillagePopup @ref="@VillagePopup" InfoPackage="InfoPackage" />
@@ -80,7 +77,7 @@
     private DistrictVillagesPopup DistrictVillagesPopupRef = new();
     private VillagePopup VillagePopup = new();
     private SelectStringPopup ExpansionPopup = new();
-    private List<string> ExpansionTargets { get; set; } = default!;
+  //  private List<string> ExpansionTargets { get; set; } = default!;
 
     private List<VillageMgr> VillageCensus { get; set; } = default!;
     private DistrictMgr Totals { get; set; } = default!;
@@ -93,7 +90,7 @@
         // VillageMgrs = NationMgr.VillageMgrs;
         // DistrictMgrs = NationMgr.DistrictMgrs;
         NationCode = MgrPackage.NationMgr.Identity.NationCode;
-        ExpansionTargets = InfoPackage.ExpansionTargets ?? [];
+     //   ExpansionTargets = InfoPackage.ExpansionTargets ?? [];
         Totals = DistrictMgrFactory.CreateExpansionDistrict("Totals");
         TakeVillageCensus();
         IsVisible = true;
@@ -111,13 +108,12 @@
         return accum;
     }
 
-    private void ShowExpansion() => ExpansionPopup.Show(InfoPackage.ExpansionTargets, "Select Expansion District");
+  //  private void ShowExpansion() => ExpansionPopup.Show(InfoPackage.ExpansionTargets, "Select Expansion District");
     private void ExpansionSubmitCallBack(string newDistrict)
     {
         if (newDistrict is null) return;
         DistrictMgr result = DistrictMgrFactory.CreateExpansionDistrict(newDistrict);
         MgrPackage.DistrictMgrs.Add(result);
-        InfoPackage.UpdateExpansionTargets(MgrPackage.DistrictMgrs);
         ExpansionPopup.Close();
         RefreshOrders.Invoke();
     }

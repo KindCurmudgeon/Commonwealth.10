@@ -3,14 +3,13 @@ using Commonwealth.Shared.EconomicMgrs;
 
 namespace Commonwealth.Server.Endpoints;
 
-public class ServerEconMath : IEconMath
+public class ServerEconMath : IAccountingMath
 {
-
       public (int, REASON) Consume(
           int itemCount,
           List<Asset> goodsCost,
           int staffCost,
-          Accounting source,
+          IAccounting source,
           string account)
      {
           while (itemCount > 0)

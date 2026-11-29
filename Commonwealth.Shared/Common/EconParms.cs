@@ -1,3 +1,4 @@
+using System.ComponentModel.Design.Serialization;
 using System.Text.Json.Serialization;
 
 namespace Commonwealth.Shared.Common;
@@ -8,6 +9,7 @@ public partial class EconParms
     public required List<VillageParm> VillageParms { get; set; }
     public required List<Resource> Resources { get; set; }
     public required SpyParms SpyParms { get; set; }
+    public required ExpeditionParms ExpeditionParms {get;set;}
     public required List<string> FoodTypes { get; set; }
     public required List<LookupPoint>? ProductionCapabilityCurve { get; set; }
     //   public required List<string> ProductionVillageTypes { get; set; }
@@ -70,9 +72,17 @@ public enum VillageConstraint { NONE, SEACOAST, ISLAND }
 public partial class SpyParms
 {
     public List<Asset> Training { get; set; } = default!;
-    public List<Asset> Operation { get; set; }= default!;
-    public List<Asset> Transfer { get; set; }= default!;
+    public List<Asset> Operation { get; set; } = default!;
+    public List<Asset> Transfer { get; set; } = default!;
     [JsonConstructor] public SpyParms() { }
+
+}
+public partial class ExpeditionParms
+{
+    public List<Asset> Claim { get; set; } = default!;
+    public List<Asset> Maintain { get; set; } = default!;
+    public List<Asset> Support { get; set; } = default!;
+    public List<Asset> Return { get; set; } = default!;
 
 }
 public partial class MarketParms

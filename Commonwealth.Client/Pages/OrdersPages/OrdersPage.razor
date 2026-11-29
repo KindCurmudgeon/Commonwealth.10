@@ -2,6 +2,7 @@
 @using System.Diagnostics
 @using Commonwealth.Client.ClientEconomics;
 @using Commonwealth.Client.Components;
+@using Commonwealth.Client.Pages.OrdersPages.ExpeditionsSection;
 @using Commonwealth.Client.Services;
 @using Commonwealth.Shared.Common;
 @using Commonwealth.Shared.EconomicMgrs;
@@ -66,10 +67,12 @@ else
     <hr />
     <GoodsSection InfoPackage="@InfoPackage" MgrPackage="@MgrPackage" />
     <hr />
-    <TradeSection MgrPackage="@MgrPackage" InfoPackage="@InfoPackage" EconService="@EconService"
+    <TradeSection MgrPackage="@MgrPackage" InfoPackage="@InfoPackage" EconService="@Accounting"
                   RefreshOrders="@RefreshOrders" />
     <hr />
     <SpySection MgrPackage="@MgrPackage" InfoPackage="@InfoPackage" RefreshOrders="@RefreshOrders" />
+    <hr />
+    <ExpeditionsSection MgrPackage="@MgrPackage" InfoPackage="@InfoPackage" RefreshOrders="@RefreshOrders" />
     <hr />
     <ConfirmPopup @ref="ConfirmPopupRef" />
 }
@@ -81,33 +84,32 @@ else
     public OrderStatus Status { get; set; }
     public bool IsVisible { get; set; } = false;
     // public ClientEconomicMgr ClientEconomicMgr { get; set; } = default!;
-    public EconService EconService { get; set; } = default!;
+    public AccountingService Accounting { get; set; } = default!;
 
     ConfirmPopup ConfirmPopupRef = new();
 
     protected override async Task OnParametersSetAsync()
     {
         if (DataService.Token is null || DataService.NationIdentity is null) NavMgr.NavigateTo(PageLink.Splash);
-Console.WriteLine(" --- OrdersPage 1");        
+        Console.WriteLine(" --- OrdersPage 1");        
         OrdersRequest request = new()
         {
             RequestType = OrdersRequestType.GET,
             Identity = DataService.NationIdentity!,
             Token = DataService.Token
         };
-Console.WriteLine($" --- Identity: {DataService.NationIdentity?.GameName}:{DataService.NationIdentity?.NationCode}");
+        Console.WriteLine($" --- Identity: {DataService.NationIdentity?.GameName}:{DataService.NationIdentity?.NationCode}");
         OrdersResponse? response = await ApiService.SendRequest<OrdersRequest, OrdersResponse>(Endpoints.Orders, request);
-Console.WriteLine(" --- OrdersPage 2");              
+        Console.WriteLine(" --- OrdersPage 2");              
         if (response is null) return;
-Console.WriteLine(" --- OrdersPage 3");  
+        Console.WriteLine(" --- OrdersPage 3");  
         MgrPackage = response.MgrPackage;
         InfoPackage = response.InfoPackage;
         Status = (MgrPackage.NationMgr.OrdersState == OrdersState.OrdersSubmitted) ? OrderStatus.Submitted : OrderStatus.Saved;
         List<NationMgr> nationMgrs = new List<NationMgr> { MgrPackage.NationMgr };
-        EconService = new EconService(nationMgrs, MgrPackage.DistrictMgrs, new ClientEconMath(), InfoPackage.EconParms);
+        Accounting = new AccountingService(nationMgrs, MgrPackage.DistrictMgrs, new ClientEconMath(), InfoPackage.EconParms);
 
-        EconService.GetResults();
-        // ClientEconomicMgr?.DetermineResults();
+        Accounting.Execute();
         IsVisible = true;
         StateHasChanged();
     }
@@ -128,9 +130,10 @@ Console.WriteLine(" --- OrdersPage 3");
             Identity = MgrPackage.NationMgr.Identity,
             SubmissionState = (readiness) ? OrdersState.OrdersSubmitted : OrdersState.AwaitOrders,
 
-            VillageMgrs = GetChangedVillages(),
-            UpdatedSpyMgrs = GetChangedSpies(),
-            TradeMgrs = GetChangedTrades(),
+            VillageMgrs = Accounting.AllDistrictMgrs.SelectMany(d=>d.VillageMgrs).Where(f=>f.HasChanged == true).ToList(),
+            SpyMgrs = Accounting.AllNationMgrs.SelectMany(n=>n.SpyMgrs).Where(f=>f.HasChanged == true).ToList(),
+            TradeMgrs = Accounting.AllNationMgrs.SelectMany(n=>n.TradeMgrs).Where(f=>f.HasChanged == true).ToList(),
+            ExpeditionMgrs = Accounting.AllNationMgrs.SelectMany(n=>n.ExpeditionMgrs).Where(f=>f.HasChanged == true).ToList(),
             SeasonCount = MgrPackage.NationMgr.SeasonCount,
             Token = DataService.Token
         };
@@ -143,58 +146,10 @@ Console.WriteLine(" --- OrdersPage 3");
         }
         return false;
     }
-    private List<VillageMgr> GetChangedVillages()
-    {
-        List<VillageMgr> accum = [];
-        foreach (DistrictMgr mgr in EconService.AllDistrictMgrs)
-        {
-            foreach (VillageMgr villageMgr in mgr.VillageMgrs)
-            {
-                if (villageMgr.HasChanged) accum.Add(villageMgr);
-            }
-        }
-        return accum;
-    }
-    private List<SpyMgr> GetChangedSpies()
-    {
-        List<SpyMgr> accum = [];
-        foreach (NationMgr mgr in EconService.AllNationMgrs)
-        {
-            foreach (SpyMgr spyMgr in mgr.SpyMgrs)
-            {
-                if (spyMgr.HasChanged) accum.Add(spyMgr);
-            }
-        }
-        return accum;
-    }
-    private List<TradeMgr> GetChangedTrades()
-    {
-        List<TradeMgr> accum = [];
-        foreach (NationMgr mgr in EconService.AllNationMgrs)
-        {
-            foreach (TradeMgr tradeMgr in mgr.TradeMgrs)
-            {
-                if (tradeMgr.HasChanged) accum.Add(tradeMgr);
-            }
-        }
-        return accum;
-    }
-
-
-    @* public List<U> ExtractChangedMgrs<U, T>(List<U> mgrs) where U : IOrderMgr<T> where T : class
-    {
-        List<U> changedMgrs = [];
-        foreach (IOrderMgr<T> mgr in mgrs)
-        {
-            if (mgr.Order is null) continue;
-            if (mgr.HasChanged) changedMgrs.Add((U)mgr);
-        }
-        return changedMgrs;
-    } *@
     public void RefreshOrders()
     {
         Status = OrderStatus.Changed;
-        EconService.GetResults();
+        Accounting.Execute();
         StateHasChanged();
     }
 

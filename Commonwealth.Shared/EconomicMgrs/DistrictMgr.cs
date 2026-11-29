@@ -8,7 +8,7 @@ using Commonwealth.Shared.EndpointDTOs;
 
 namespace Commonwealth.Shared.EconomicMgrs;
 
-public class DistrictMgr : Accounting, IEconActivity
+public partial class DistrictMgr : Accounting, IAccountingManager
 {
     //   public bool HasChanged { get; set; } = false;
     public required string Name { get; set; }
@@ -70,10 +70,7 @@ public class DistrictMgr : Accounting, IEconActivity
         return report;
     }
 
-    public List<Asset> GetDistrictNeed(List<VillageMgr> myVillagesHere, EconMath econMath)
-    {
-        return econMath.GetDistrictNeed(this, myVillagesHere);
-    }
+  
 
     // public void HandlePopulationConsumption(EconMath econMath)
     // {

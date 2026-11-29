@@ -48,28 +48,24 @@ else
                 </tbody>
             }
         </table>
-    }
 
+    }
+    <NationEditMgr @ref = "NationEditMgrRef" Refresh="RefreshAsync" />
+    <GameEditMgr @ref="GameEditMgrRef" Refresh="RefreshAsync" />
     <hr style="height:4px;color:black; opacity:100">
     <div>
         <div class="clicktext my-1" @onclick="CreateGame">Create a New Game</div>
     </div>
     <hr style="height:4px;color:black; opacity:100">
-    <NationEditMgr @ref = "NationEditMgrRef" Refresh="RefreshAsync" />
-    <GameEditMgr @ref="GameEditMgrRef" Refresh="RefreshAsync" />
+
 }
 @code
 {
-    // public PlayerResponse? Response { get; set; }
     bool IsVisible = false;
     private List<GameNationSummary> Summaries { get; set; } = default!;
 
-    //  private NationEditPopup NationEditRef = new();
     private NationEditMgr NationEditMgrRef = new();
     private GameEditMgr GameEditMgrRef = new();
-    @* private ConfirmPopup ConfirmPopupRef = new();
-    private UserPopup UserPopupRef = new();
-    List<string> GMoptions = []; *@
 
     protected override async Task OnInitializedAsync()
     {
@@ -94,59 +90,8 @@ else
         }
     }
 
-@* 
-    private void NationLeftClick(GameNationSummary dto)
-    {
-        if (dto.GameState == GameState.Activated)
-        {
-            DataService.SetNationIdentity(dto.NationSummary!.Identity);
-            NavMgr.NavigateTo(PageLink.Orders);
-        }
-    }
-
-    private async Task NationRightClick(GameNationSummary dto)
-    {
-        if (dto.NationSummary is null) return;
-      await NationEditMgrRef.Go(dto.NationSummary.Identity);
-    }
-    private async Task AcceptAsync(NationSummary nationSummary, bool accept)
-    {
-        NationRequest request = new()
-        {
-            RequestType = NationRequestType.AcceptReject,
-            NationSummary = nationSummary,
-            IsAccepted = accept,
-            Token = DataService.Token
-        };
-        NationResponse? response = await ApiService.SendRequest<NationRequest, NationResponse>
-        (Endpoints.Nation, request);
-        if (response?.MetaData.Status is true) await RefreshAsync();
-    } *@
-
     private async Task CreateGame()
     {
-        GamemasterRequest request = new()
-        {
-            RequestType = GM_RequestType.GetTemplate,
-            Token = DataService.Token
-        };
-        GamemasterResponse? response = await 
-            ApiService.SendRequest<GamemasterRequest, GamemasterResponse>(Endpoints.Gamemaster, request);
-        if (ApiService.IsBadResponse(response))return;
-        await GameEditMgrRef.Go(response!.GameDefn!.GameName, true, true);
+        GameEditMgrRef?.Go(null,true, true);
     }
-    @* private async Task SaveGame(GameDefn dto)
-    {
-
-        GamemasterRequest request = new()
-        {
-            RequestType = GM_RequestType.Create,
-            GameDefn = dto,
-            Token = DataService.Token
-        };
-        GamemasterResponse? response = await 
-            ApiService.SendRequest<GamemasterRequest, GamemasterResponse>(Endpoints.Gamemaster, request); 
-        if (response?.MetaData.Status is false)  return;
-        await RefreshAsync();
-    } *@
 }

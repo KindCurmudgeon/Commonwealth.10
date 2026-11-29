@@ -1,0 +1,66 @@
+@using Commonwealth.Client.Components
+@using Commonwealth.Shared.EconomicMgrs
+@using Commonwealth.Shared.EndpointDTOs
+@if (IsVisible)
+{
+    <ModalBase Title="Expedition" OnClose="Close" Submit="OnSubmit" Size="">
+        <SelectFromStrings Options="@Districts" @bind-Selection="@OrderCopy.District" PlaceHolder="Select District"/>
+
+ <div class="form-check">
+    <input class="form-check-input" type="radio" name="ExpeditionActionGroup" id="radioClaim"
+           checked="@(OrderCopy.ExpeditionAction == ExpeditionAction.CLAIM)"
+           @onchange="@(() => OrderCopy.ExpeditionAction = ExpeditionAction.CLAIM)" />
+    <label class="form-check-label" for="radioClaim">
+        Claim
+    </label>
+</div>
+
+<div class="form-check">
+    <input class="form-check-input" type="radio" name="ExpeditionActionGroup" id="radioMaintain"
+           checked="@(OrderCopy.ExpeditionAction == ExpeditionAction.MAINTAIN)"
+           @onchange="@(() => OrderCopy.ExpeditionAction = ExpeditionAction.MAINTAIN)" />
+    <label class="form-check-label" for="radioMaintain">
+        Maintain
+    </label>
+</div>
+
+    </ModalBase>
+}
+
+
+@code
+{
+    [Parameter, EditorRequired] public InfoPackage InfoPackage { get; set; }
+    TaskCompletionSource<bool>? _Completion { get; set; }
+    bool IsVisible { get; set; }
+    ExpeditionMgr ExpeditionMgr {get;set;} = default!;
+    ExpeditionOrder OrderCopy { get; set; } = default!;
+    List<string> Districts { get; set; } = default!;
+    
+
+    public Task<bool> Show(ExpeditionMgr expeditionMgr, List<string> districts)
+    {
+        _Completion = new TaskCompletionSource<bool>();
+        ExpeditionMgr = expeditionMgr;
+        OrderCopy = expeditionMgr.Order.DeepCopy();
+        Districts = districts;
+        IsVisible = true;
+        StateHasChanged();
+        return _Completion.Task;
+    }
+    void OnSubmit()
+    {
+Console.WriteLine($"OnSubmit: {OrderCopy.District}"); 
+        ExpeditionMgr.ChangeOrder(OrderCopy);     
+        IsVisible = false;
+        StateHasChanged();
+        _Completion?.SetResult(true);
+    }
+
+    public void Close()
+    {
+        IsVisible = false;
+        StateHasChanged();
+        _Completion?.SetResult(false);
+    }
+}

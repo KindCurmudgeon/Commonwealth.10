@@ -4,11 +4,13 @@ using Commonwealth.Server.Endpoints;
 using Commonwealth.Server.Endpoints.ExceptionHandling;
 using Commonwealth.Server.MgrFactory;
 using Commonwealth.Server.Parameters;
+using Commonwealth.Server.SeasonServices;
 using Commonwealth.Server.ServerEconomics;
 using Commonwealth.Server.Utilities;
 using Commonwealth.Shared.Common;
 using Commonwealth.Shared.EconomicMgrs;
 using Commonwealth.Shared.EndpointDTOs;
+using Microsoft.AspNetCore.Components.Server.ProtectedBrowserStorage;
 
 public static class ActivationFactory
 {
@@ -24,8 +26,9 @@ public static class ActivationFactory
         WorldStatus worldStatus = new WorldStatus(worldSetup, nations, initParms, gameSetup.EconParms);
         GameStatus gameStatus = GameStatus.Create(gameSetup, worldSetup, initParms);
 
-        EconService econService = SeasonFactory.CreateEconService(nations, gameSetup, worldStatus, worldSetup);
-        econService.GetResults();
+        SeasonService seasonService = new SeasonService(gameSetup,gameStatus, worldSetup, worldStatus, nations);
+        seasonService.ExecuteSeasonUpdate();
+    
 
         gameSetup.GameState = GameState.Activated;
 
@@ -34,6 +37,7 @@ public static class ActivationFactory
         await worldStatus.SaveAsync(blobService);
         foreach (Nation nation in nations) await nation.SaveAsync(blobService);
     }
+
     public static async Task AssignNations(WorldSetup worldSetup, List<Nation> nations, bool prescribedNations = false)
     {
         List<string> availableHomes = GameFactory.GatherUnclaimedDistricts(worldSetup, nations);

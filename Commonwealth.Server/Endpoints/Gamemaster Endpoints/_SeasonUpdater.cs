@@ -2,6 +2,8 @@ using Commonwealth.Server.Data;
 using Commonwealth.Server.ServerEconomics;
 using Commonwealth.Server.Utilities;
 using Commonwealth.Shared.EndpointDTOs;
+using Commonwealth.Server.SeasonServices;
+using Commonwealth.Shared.EconomicMgrs;
 
 namespace Commonwealth.Server.Endpoints;
 
@@ -17,7 +19,20 @@ public static partial class GamemasterEndpoints
         GameSetup gameSetup = await GameSetup.RetrieveAsync(gameName, blobService);
         gameSetup.ConfirmGamemasterAuthority(requestor);
 
-        await SeasonFactory.Update(gameSetup, blobService, response);
+
+        GameStatus gameStatus = await GameStatus.RetrieveAsync(gameName, blobService);
+        WorldSetup worldSetup = await WorldSetup.RetrieveAsync(gameName, blobService);
+        WorldStatus worldStatus = await WorldStatus.RetrieveAsync(gameName, blobService);
+        List<Nation> nations = await GameFactory.GatherNationsAsync(gameName, blobService);
+        SeasonService seasonService = new SeasonService(gameSetup, gameStatus, worldSetup, worldStatus, nations);
+        seasonService.ExecuteSeasonUpdate();
+
+// ******** SAVE EVERYTHING HERE -- INCLUDING ANY PLAYER UPDATES from Lineup Changes **********
+//             Add ModifiedPlayers to SeasonService.
+
+
+
+
 
         // List<Nation> nations;
         // if (useHistory is true && gameStatus?.GameDate?.SeasonCount >= 1)

@@ -5,6 +5,6 @@ public interface IOrderMgr<T>
 {
      T? Order { get; }
      void ChangeOrder(T order);
-     bool HasChanged { get; set; }
+     bool HasChanged { get; }
      List<string> Adjustments { get; set; }
 }

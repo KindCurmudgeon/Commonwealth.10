@@ -2,9 +2,9 @@
 using System.Reflection;
 using Commonwealth.Shared.Common;
 
-namespace Commonwealth.Client;
+namespace Commonwealth.Shared.Utilities;
 
-public static partial class Utilities
+public static class Utilities
 {
     public static void CheckStringEntry(this List<string> errors, string? entry, string name, int max = 20, int min = 0)
     {

@@ -271,3 +271,15 @@ code {
 .fs-7 {
     font-size: 0.8rem; /* Adjust as needed */
 }
+div.modal {
+    position: absolute !important;
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 100%;
+}
+
+div.modal .modal-dialog-scrollable {
+    max-height: calc(100% - 1rem);
+    margin: 0.5rem auto;
+}

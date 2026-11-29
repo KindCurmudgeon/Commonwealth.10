@@ -1,0 +1,94 @@
+@using System.Runtime.InteropServices
+@using Commonwealth.Shared.EconomicMgrs
+@using Commonwealth.Shared.EndpointDTOs
+
+<div class="tabletitle_left">Expeditions</div>
+<div class="clicktext" @onclick="@(() => ShowExisting = !ShowExisting)">Show Existing Expeditions</div>
+<table class="table table-sm align-middle">
+    <thead>
+        <tr>
+            <th>District</th>
+            <th>Actions</th>
+        </tr>
+    </thead>
+    <tbody>
+        @foreach (ExpeditionMgr expeditionMgr in NewExpeditionMgrs)
+        {
+            <tr>
+                <td>
+                    <span>@expeditionMgr.Order.District</span>
+                    @if (expeditionMgr.Order.ExpeditionAction == ExpeditionAction.SUPPORT)
+                    {
+                        <span class="ps-1">- Supporting Expedition</span>
+                    }
+                    @if (expeditionMgr.Order.ExpeditionAction == ExpeditionAction.CLAIM)
+                    {
+                        <span class="ps-1">- Claiming Expedition</span>
+                    }
+                </td>
+                <td class="clicktext" @onclick="@(() => Rescind(expeditionMgr))">Rescind</td>
+            </tr>
+        }
+
+        @if (ShowExisting)
+        {
+            @foreach (ExpeditionMgr expeditionMgr in ExistingExpeditionMgrs)
+            {
+                <tr>
+                    <td>
+                        <span>@expeditionMgr.Order.District</span>
+                        <span class="ps-1">- Maintaining Ownership</span>
+                    </td>
+                    <td class="clicktext" @onclick="@(() => Rescind(expeditionMgr))">Recall</td>
+                </tr>
+            }
+        }
+    </tbody>
+</table>
+<div class="clicktext" @onclick="(()=>EditExpedition(null))">Add Expedition</div>
+<ExpeditionPopup @ref="ExpeditionPopupRef" InfoPackage="InfoPackage" />
+
+@code
+{
+    [Parameter, EditorRequired] public MgrPackage MgrPackage { get; set; }
+    [Parameter, EditorRequired] public InfoPackage InfoPackage { get; set; }
+    [Parameter, EditorRequired] public EventCallback RefreshOrders { get; set; }
+    ExpeditionPopup ExpeditionPopupRef = new();
+
+    List<ExpeditionMgr> AllExpeditionMgrs { get; set; } = default!;
+    List<ExpeditionMgr> NewExpeditionMgrs { get; set; } = default!;
+    List<ExpeditionMgr> ExistingExpeditionMgrs { get; set; } = default!;
+    bool ShowExisting = false;
+
+    protected override void OnParametersSet()
+    {
+        AllExpeditionMgrs= MgrPackage.NationMgr.ExpeditionMgrs;
+        NewExpeditionMgrs = AllExpeditionMgrs.Where(fm => fm.Order.Age == 0).ToList();
+        ExistingExpeditionMgrs = AllExpeditionMgrs.Where(fm => fm.Order.Age > 0).ToList();
+    }
+    async Task EditExpedition(ExpeditionMgr? expeditionMgr)
+    {
+        if (expeditionMgr is null) expeditionMgr = ExpeditionMgrFactory.CreateNew(MgrPackage.NationMgr.NationCode);
+        bool result = await ExpeditionPopupRef.Show(expeditionMgr, UpdateAvailableTargets());
+        if (result is false) return;
+        int index = MgrPackage.NationMgr.ExpeditionMgrs.FindIndex(fm=> fm.Order.Id == expeditionMgr.Order.Id);
+        if (index < 0) MgrPackage.NationMgr.ExpeditionMgrs.Add(expeditionMgr);
+        else MgrPackage.NationMgr.ExpeditionMgrs[index] = expeditionMgr;
+        await RefreshOrders.InvokeAsync();
+
+        List<string> UpdateAvailableTargets()
+        {
+            List<string> avail = new List<string>(InfoPackage.ConnectedDistrictNames);
+            List<string> taken = MgrPackage.NationMgr.ExpeditionMgrs.Select(fm=>fm.Order.District).ToList();
+            avail.RemoveAll(taken.Contains);
+            return avail;
+        }
+    }
+
+    void Rescind(ExpeditionMgr expeditionMgr)
+    {
+        ExpeditionOrder order = expeditionMgr.Order.DeepCopy();
+        order.ExpeditionAction = ExpeditionAction.RETURN;
+        expeditionMgr.ChangeOrder(order);
+    }
+}

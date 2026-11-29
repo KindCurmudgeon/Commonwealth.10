@@ -24,7 +24,7 @@ public static class MgrPackageFactory
                }
                foreach (Trade trade in nation.Trades)
                {
-                    if (trade.Order.TradeType == TRADETYPE.DISTRICT) AddIfNew(trade.Order.DistrictName);
+                    if (trade.Order.TradeType == TRADETYPE.DISTRICT) AddIfNew(trade.Order.Receiver?.Name);
                }
                List<DistrictMgr> districtMgrs = [];
                foreach (DistrictStatus status in districts)

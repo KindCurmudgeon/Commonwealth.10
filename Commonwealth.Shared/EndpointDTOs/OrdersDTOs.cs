@@ -9,9 +9,10 @@ public class OrdersRequest : RequestBase
     public required NationIdentity Identity { get; set; }
     public int? SeasonCount { get; set; }
     public OrdersState? SubmissionState { get; set; }
-    public List<SpyMgr>? UpdatedSpyMgrs { get; set; }
+    public List<SpyMgr>? SpyMgrs { get; set; }
     public List<VillageMgr>? VillageMgrs { get; set; }
     public List<TradeMgr>? TradeMgrs { get; set; }
+    public List<ExpeditionMgr>? ExpeditionMgrs {get;set;}
 }
 public class OrdersResponse : ResponseBase
 {
@@ -38,21 +39,14 @@ public class InfoPackage
     public List<string> VillageNames { get; set; } = [];
     public List<NationNaming> NationNamings { get; set; } = [];
     //  public NationNaming? MyNationNaming { get; set; }
-    public List<string> OwnedDistricts { get; set; } = [];
-    public List<string> OwnedDistrictConnections { get; set; } = [];
-    public List<string> ExpansionTargets { get; set; } = [];
+ //   public List<string> OwnedDistricts { get; set; } = [];
+//    public List<string> OwnedDistrictConnections { get; set; } = [];
+    //public List<string> ExpansionTargets { get; set; } = [];
     public List<string> ConnectedDistrictNames { get; set; } = [];
     public List<string> OwnedDistrictNames { get; set; } = [];
     public List<string> NationTradeTargets { get; set; } =[];
     public string? GameName { get; set; }
     public string? SeasonString { get; set; }
-    public void UpdateExpansionTargets(List<DistrictMgr> expansionDistrictMgrs)
-    {
-        List<string> expansionOptions = new(OwnedDistrictConnections ?? []);
-        IEnumerable<string> existingExpansion = expansionDistrictMgrs.Select(n => n.Name);
-        expansionOptions.RemoveAll(t => existingExpansion.Contains(t));
-        ExpansionTargets = expansionOptions;
-    }
 }
 
 public static class OrdersExtensions

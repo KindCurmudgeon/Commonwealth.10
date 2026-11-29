@@ -17,7 +17,7 @@
         {
             <tr>
                 <th scope="row">
-                    <span>@spy.Name ?? "Training"</span>
+                    <span>@spy.CodeName ?? "Training"</span>
                 </th>
 
                 <td class="text-center clicktext" @onclick="@(() => ShowReport(spy.Report))">@spy.District ?? "Unassigned"
@@ -83,7 +83,7 @@
     void OnAddClicked()
     {
 
-        SpyMgr mgr = SpyMgrFactory.Create(MgrPackage.NationMgr.NationCode);
+        SpyMgr mgr = SpyMgrFactory.CreateNew(MgrPackage.NationMgr.NationCode);
         SpyPopup.Show(mgr);
     }
     void OnAssignmentClick(SpyMgr mgr)

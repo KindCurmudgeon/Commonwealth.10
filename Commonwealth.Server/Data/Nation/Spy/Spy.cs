@@ -5,7 +5,7 @@ using Commonwealth.Shared.EconomicMgrs;
 
 namespace Commonwealth.Server.Data;
 
-public partial class Spy
+public partial class Spy: ICreationFactory<Spy, SpyMgr>
 {
     public Guid Id { get; set; }
     public int CodeName { get; set; }
@@ -14,15 +14,4 @@ public partial class Spy
     public required SpyOrder Order { get; set; }
     [JsonConstructor] public Spy() { }
     
-    [SetsRequiredMembers]
-    public Spy(SpyMgr mgr)
-    {
-        Id = mgr.Id;
-        CodeName = 0;
-        Order = mgr.Order;
-        District = null;
-        Report = null;
-    }
-
-
 }

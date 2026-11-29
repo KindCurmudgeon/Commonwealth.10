@@ -111,7 +111,4 @@ public class Accounting
     }
 }
 
-public interface IEconActivity
-{
-     public void Reset();
-}
+

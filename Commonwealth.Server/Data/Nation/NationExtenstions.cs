@@ -10,8 +10,6 @@ namespace Commonwealth.Server.Data;
 
 public partial class Nation : IBlobObject
 {
-
-
     public void Activate(InitParms initParms)
     {
         GoodsAvailable = GoodStat.GetRandomGoodStat(initParms.InitialNationGoods);
@@ -38,43 +36,14 @@ public partial class Nation : IBlobObject
     //     NationReport.AddTitledList("<b><u>Economics Summary</u></b>:", Economics.Economics.SummarizeEcon(GoodsAvailable));
     // }
 
-    public void SeasonUpdate(NationMgr nationMgr, List<DistrictMgr> myDistrictMgrs, List<VillageMgr> myVillageMgrs, GameDate gameDate, List<string> goodNames)
+    public void SeasonUpdate(NationMgr nationMgr, List<DistrictMgr> myDistrictMgrs, GameDate gameDate, List<string> goodNames)
     {
-        //  List<DistrictMgr>? withOrder = myDistricts.Where(d => d.Order is not null).ToList();
-        //   DistrictOrders = withOrder?.Select(d => d.Order!).ToList();
         SeasonCount = gameDate.SeasonCount;
         Population = myDistrictMgrs.Sum(d => d.Population);
         OrdersState = OrdersState.AwaitOrders;
         GoodsAvailable = nationMgr.Final;
-        UpdateSpies();
-        UpdateTrades();
-        UpdateVillages();
+
         NationReport = nationMgr.CreateReport("Last Season", myDistrictMgrs, goodNames);
-
-        void UpdateSpies()
-        {
-            foreach (SpyMgr spyMgr in nationMgr.SpyMgrs)
-            {
-                Spy? spy = Spies.Find(s=>s.Id == spyMgr.Id);
-                spy?.SeasonUpdate(spyMgr,this);
-            }
-            Spies.RemoveAll(s=>s.Order.Status == SpyState.ToBeRetired);
-        }
-        void UpdateTrades()
-        {
-            Trades.RemoveAll(t=>t.Order.IsStandingTrade == false);
-        }
-        void UpdateVillages()
-        {
-            foreach (VillageMgr villageMgr in myVillageMgrs)
-            {
-                Village? village = Villages.Find(v=>v.Identity.District == villageMgr.Identity.District && v.Identity.Name == villageMgr.Identity.Name);
-                village?.SeasonUpdate(villageMgr);
-            }
-        }
-
-
-
     }
     // public void CreateReport(NationMgr mgr, GameDate? gameDate)
     // {
@@ -86,59 +55,128 @@ public partial class Nation : IBlobObject
     //     NationReport.AddTitledList("<b><u>Economic Activity</u></b>:", mgr?.SummarizeEcon());
 
     // }
-    public void UpdateNaming(NationNaming newNaming, List<string> leaderTitles, List<string> governments)
+    public void SeasonUpdateSpies(List<SpyMgr> spyMgrs)
     {
-        Naming.Name = newNaming.Name;
-        Naming.Possessive = newNaming.Possessive ?? newNaming.Name + "n";
-        Naming.LeaderTitle = newNaming.LeaderTitle ?? Util.PickRandomFromList(leaderTitles);
-        Naming.Government = newNaming.Government ?? Util.PickRandomFromList(governments);
+        foreach (SpyMgr spyMgr in spyMgrs)
+        {
+            Spy? spy = Spies.Find(s => s.Id == spyMgr.Id);
+            spy?.SeasonUpdate(spyMgr, this.Spies);
+        }
+        Spies.RemoveAll(s => s.Order.Status == SpyState.ToBeRetired);
     }
+
+    public void SeasonUpdateTrades()
+    {
+        Trades.RemoveAll(t => t.Order.IsStandingTrade == false);
+    }
+
+    public void SeasonUpdateExpeditions(List<ExpeditionMgr> expeditionMgrs)
+    {
+        foreach (ExpeditionMgr expeditionMgr in expeditionMgrs)
+        {
+            Expedition? expedition = Expeditions.Find(e => e.Order.Id == expeditionMgr.Order.Id);
+            expedition?.SeasonUpdate(expeditionMgr);
+        }
+    }
+    public void SeasonUpdateVillages(List<VillageMgr> myVillageMgrs)
+    {
+        foreach (VillageMgr villageMgr in myVillageMgrs)
+        {
+            Village? village = Villages.Find(v => v.Identity.District == villageMgr.Identity.District && v.Identity.Name == villageMgr.Identity.Name);
+            village?.SeasonUpdate(villageMgr);
+        }
+    }
+
     public void ConfirmPlayerAllowed(PlayerProfile profile)
     {
         if (profile.UserName == PlayerName) return;
         if (profile.AuthorityLevel >= RoleLevel.Admin) return;
         throw new AppException(ExceptionType.Auth, AuthFailType.UserNotAuthorized, profile.UserName);
     }
-    public List<Asset> FoodGoodsProratedPerVillage(int foodPerVillage, List<string> foodTypes)
-    {
-        int foodAvail = NetFoodAvailable(foodTypes);
-        List<Asset> goodsNeeded = [];
-        int netGoodsPerVillage = 0;
-        foreach (Asset good in GoodsAvailable ?? [])
-        {
-            if (foodTypes.Contains(good.Name) is false) continue;
-            double ratio = (double)good.Amount / foodAvail;
-            int goodPerVillage = (int)Math.Floor(ratio * foodPerVillage);
-            goodsNeeded.Add(new Asset(good.Name, goodPerVillage));
-            netGoodsPerVillage += goodPerVillage;
-        }
-        int shortfall = foodPerVillage - netGoodsPerVillage;
-        int n = 0;
-        while (shortfall > 0)
-        {
-            if (n >= goodsNeeded.Count) n = 0;
-            goodsNeeded[n++].Amount += 1;
-            shortfall--;
-        }
-        return goodsNeeded;
-    }
 
-    public int NetFoodAvailable(List<string> foodTypes)
+    public NationMgr CreateMgr()
     {
-        int netFood = 0;
-        foreach (Asset asset in GoodsAvailable ?? [])
+        return new NationMgr()
         {
-            if (foodTypes.Contains(asset.Name) is false) continue;
-            netFood += asset.Amount;
+            Identity = Identity,
+            Naming = Naming,
+            OrdersState = OrdersState,
+            SeasonCount = SeasonCount,
+            Population = Population,
+            LastSeasonReport = NationReport,
+            SpyMgrs = AssembleSpyMgrs(),
+            TradeMgrs = AssembleTradeMgrs(),
+            ExpeditionMgrs = AssembleExpeditionMgrs(),
+        };
+
+        List<SpyMgr> AssembleSpyMgrs()
+        {
+            List<SpyMgr> mgrs = [];
+            foreach (Spy spy in Spies)
+            {
+                mgrs.Add(spy.CreateMgr());
+            }
+            return mgrs;
         }
-        return netFood;
+        List<TradeMgr> AssembleTradeMgrs()
+        {
+            List<TradeMgr> mgrs = [];
+            foreach (Trade trade in Trades ?? [])
+            {
+                mgrs.Add(trade.CreateMgr());
+            }
+            return mgrs;
+        }
+        List<ExpeditionMgr> AssembleExpeditionMgrs()
+        {
+            List<ExpeditionMgr> mgrs = [];
+            foreach (Expedition expedition in Expeditions)
+            {
+                mgrs.Add(expedition.CreateMgr(Identity.NationCode));
+            }
+            return mgrs;
+        }
     }
-    public bool UpdateHome(string newHome)
-    {
-        if (newHome is null) return false;
-        HomeDistrict = newHome;
-        return true;
-    }
+    // public List<Asset> FoodGoodsProratedPerVillage(int foodPerVillage, List<string> foodTypes)
+    // {
+    //     int foodAvail = NetFoodAvailable(foodTypes);
+    //     List<Asset> goodsNeeded = [];
+    //     int netGoodsPerVillage = 0;
+    //     foreach (Asset good in GoodsAvailable ?? [])
+    //     {
+    //         if (foodTypes.Contains(good.Name) is false) continue;
+    //         double ratio = (double)good.Amount / foodAvail;
+    //         int goodPerVillage = (int)Math.Floor(ratio * foodPerVillage);
+    //         goodsNeeded.Add(new Asset(good.Name, goodPerVillage));
+    //         netGoodsPerVillage += goodPerVillage;
+    //     }
+    //     int shortfall = foodPerVillage - netGoodsPerVillage;
+    //     int n = 0;
+    //     while (shortfall > 0)
+    //     {
+    //         if (n >= goodsNeeded.Count) n = 0;
+    //         goodsNeeded[n++].Amount += 1;
+    //         shortfall--;
+    //     }
+    //     return goodsNeeded;
+    // }
+
+    // public int NetFoodAvailable(List<string> foodTypes)
+    // {
+    //     int netFood = 0;
+    //     foreach (Asset asset in GoodsAvailable ?? [])
+    //     {
+    //         if (foodTypes.Contains(asset.Name) is false) continue;
+    //         netFood += asset.Amount;
+    //     }
+    //     return netFood;
+    // }
+    // public bool UpdateHome(string newHome)
+    // {
+    //     if (newHome is null) return false;
+    //     HomeDistrict = newHome;
+    //     return true;
+    // }
     public bool UpdateNaming(NationNaming? newNaming)
     {
         if (newNaming is null) return false;
@@ -156,21 +194,21 @@ public partial class Nation : IBlobObject
         return true;
     }
 }
-public static class NationExtensions
-{
-    public static string NameOf(this List<Nation> nations, int? nationCode)
-    {
-        return nations.Find(n => n.Identity.NationCode == nationCode)?.Naming.Name ?? "unknown";
-    }
-    public static List<Village> GatherVillages(this List<Nation> nations)
-    {
-        List<Village> villages = [];
-        foreach (Nation nation in nations)
-        {
-            villages.AddRange(nation.Villages ?? []);
-        }
-        return villages;
-    }
+// public static class NationExtensions
+// {
+//     public static string NameOf(this List<Nation> nations, int? nationCode)
+//     {
+//         return nations.Find(n => n.Identity.NationCode == nationCode)?.Naming.Name ?? "unknown";
+//     }
+//     // public static List<Village> GatherVillages(this List<Nation> nations)
+//     // {
+//     //     List<Village> villages = [];
+//     //     foreach (Nation nation in nations)
+//     //     {
+//     //         villages.AddRange(nation.Villages ?? []);
+//     //     }
+//     //     return villages;
+//     // }
 
 
-}
+// }

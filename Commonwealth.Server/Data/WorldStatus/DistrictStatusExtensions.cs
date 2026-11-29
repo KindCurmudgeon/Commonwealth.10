@@ -10,6 +10,7 @@ public partial class DistrictStatus
 {
     public void SeasonUpdate(DistrictMgr districtMgr,
                 Report? WorldNews,
+                List<NationMgr> nationMgrs,
                 List<NationNaming> namings,
                 EconParms econParms)
     {
@@ -18,6 +19,7 @@ public partial class DistrictStatus
         List<VillageMgr> villageMgrsHere = districtMgr.VillageMgrs;
         Goods = districtMgr.Final;
         UpdateFoodMetrics(econParms);
+
         UpdateOwnership();
         List<string> districtGoods = econParms.GoodParms.Where(p => p.Type != GOODTYPE.CURRENCY).Select(g => g.Name).ToList();
         LastSeasonGoodsReport = districtMgr.CreateGoodsReport("Last Season", districtGoods);
@@ -36,38 +38,74 @@ public partial class DistrictStatus
         }
         void UpdateOwnership()
         {
-            List<CensusItem> census = GetVillageCensus();
-            int maxVillageCount = 0;
-            foreach (CensusItem item in census) { if (item.ActiveVillageCount > maxVillageCount) maxVillageCount = item.ActiveVillageCount; }
-            if (maxVillageCount < econParms.MinVillagesNeededForDistrictOwnership) return;
-            int countAtMax = 0;
-            int winningNationCode = 0;
-            foreach (CensusItem item in census)
+            List<ExpeditionMgr> expeditionOrdersHere = nationMgrs.SelectMany(nm => nm.ExpeditionMgrs).Where(fm => fm.Order.District == districtMgr.Name).ToList();
+            expeditionOrdersHere.RemoveAll(f => f.Order.ExpeditionAction == ExpeditionAction.RETURN);
+            int previousOwner = Owner;
+            if (Owner == 0) HandleUnOwned(); else HandleOwned();
+            if (Owner != previousOwner)
             {
-                if (item.ActiveVillageCount == maxVillageCount)
-                {
-                    countAtMax++;
-                    winningNationCode = item.NationCode;
-                }
-            }
-            if (countAtMax >= 2) return;  // A tie!
-            if (winningNationCode != 0)
-            {
-                Owner = winningNationCode;
-                WorldNews?.AddTextEntry($"{Name} is now owned by {namings.NameOf(winningNationCode)}");
+                string newOwnerName = namings.Find(n=>n.NationCode == Owner)?.FormalNation ?? "Error";
+                WorldNews?.AddTextEntry($"{districtMgr.Name} now Owned by {newOwnerName}");
             }
 
-            List<CensusItem> GetVillageCensus()
+            void HandleUnOwned()
             {
-                List<CensusItem> censuses = [];
-                foreach (VillageMgr mgr in villageMgrsHere)
+                switch (expeditionOrdersHere.Count)
                 {
-                    CensusItem? census = censuses.Find(d => d.NationCode == mgr.Identity.Owner);
-                    if (census is null) censuses.Add(new CensusItem(mgr.Identity.Owner, mgr.Active));
-                    else census.ActiveVillageCount += mgr.Active;
+                    case 0:
+                     return;
+                    case 1: Owner = expeditionOrdersHere[0].OwnerId; return;
+                    default:
+                        Owner = 0;
+                        return;
                 }
-                return censuses;
             }
+
+            void HandleOwned()
+            {
+                switch (expeditionOrdersHere.Count)
+                {
+                    case 0: Owner = 0; return;
+                    case 1:
+                        if (expeditionOrdersHere[0].OwnerId == Owner) return;
+                        Owner = expeditionOrdersHere[0].OwnerId;
+                        return;
+                        default: return;
+                }
+            }
+
+            // List<CensusItem> census = GetVillageCensus();
+            // int maxVillageCount = 0;
+            // foreach (CensusItem item in census) { if (item.ActiveVillageCount > maxVillageCount) maxVillageCount = item.ActiveVillageCount; }
+            // if (maxVillageCount < econParms.MinVillagesNeededForDistrictOwnership) return;
+            // int countAtMax = 0;
+            // int winningNationCode = 0;
+            // foreach (CensusItem item in census)
+            // {
+            //     if (item.ActiveVillageCount == maxVillageCount)
+            //     {
+            //         countAtMax++;
+            //         winningNationCode = item.NationCode;
+            //     }
+            // }
+            // if (countAtMax >= 2) return;  // A tie!
+            // if (winningNationCode != 0)
+            // {
+            //     Owner = winningNationCode;
+            //     WorldNews?.AddTextEntry($"{Name} is now owned by {namings.NameOf(winningNationCode)}");
+            // }
+
+            // List<CensusItem> GetVillageCensus()
+            // {
+            //     List<CensusItem> censuses = [];
+            //     foreach (VillageMgr mgr in villageMgrsHere)
+            //     {
+            //         CensusItem? census = censuses.Find(d => d.NationCode == mgr.Identity.Owner);
+            //         if (census is null) censuses.Add(new CensusItem(mgr.Identity.Owner, mgr.Active));
+            //         else census.ActiveVillageCount += mgr.Active;
+            //     }
+            //     return censuses;
+            // }
         }
     }
     public FoodMetrics UpdateFoodMetrics(EconParms econParms)
@@ -103,7 +141,7 @@ public partial class DistrictStatus
         }
         List<Asset> GetAllocatedFoodConsumption(List<Asset> foodAvail, int foodNeededAmount)
         {
-           // if (foodAvail is null) return null;
+            // if (foodAvail is null) return null;
             int foodAvailableAmount = foodAvail.Sum(a => a.Amount);
             double foodRatio = (double)foodNeededAmount / foodAvailableAmount;
             List<Asset> allocated = [];
@@ -156,46 +194,60 @@ public partial class DistrictStatus
         public bool IsMax { get; set; } = false;
     }
 
+     public static DistrictMgr Create(DistrictStatus status, DistrictSetup setup, List<Nation> nations)
+     {
+          List<VillageMgr> villageMgrsHere = AssembleVillageMgrs(nations,status.Name);
+          return new DistrictMgr(status.Name, status.Goods, status.FoodMetrics, status.StaffAvailable, villageMgrsHere)
+          {
+               Owner = status.Owner,
+               Population = status.Population,
+               AllowedVillages = setup.AllowedVillages,
+               FoodMetrics = status.FoodMetrics,
+               ForeignVillageCount = status.ForeignVillageCount,
+               LastSeasonGoodsReport = status.LastSeasonGoodsReport,
+               LastSeasonVillageReport = status.LastSeasonVillageReport
+          };
+     }
 
     // public void CreateReport(DistrictMgr mgr, GameDate gameDate, List<Village>? VillagesHere, List<NationNaming> namings, List<VillageParm> villageParms)
     // {
     //     Report report = new Report($"{Name} - Last Season");
     //     report.AddTextEntry($"Owner: {namings.NameOf(Owner)}");
     //     report.AddTextEntry($"Population: {Population} ({Util.SignedWithPlus(DeltaPopulation)})");
-        
-        // report.AddTextEntry($"Goods Available: {Goods?.AssetString()}");
-        // report.AddTextEntry(FoodMetrics?.Summary ?? "");
-        // report.AddTitledList("<b><u>Economic Activity</u></b>:", mgr.CreateGoodsReport("Last Season", econ));
-        // report.AddTitledList("<b><u>Villages</u></b>:", GatherVillageSummaries());
-        // report.AddTextEntry($"Unemployed: {CreateEmploymentString()}");
-        // Report = report;
-        // List<string> GatherVillageSummaries()
-        // {
-            // List<string> summaries = [];
-            // foreach (Village village in VillagesHere?.Where(v => v.Identity.Owner == Owner).ToList() ?? [])
-            // {
-            //     NationNaming? naming = namings.Find(n => n.NationCode == village.Identity.Owner);
-            //     string item = $"{naming?.Possessive} {village.Identity.Name} village".Pluralize(village.Count);
-            //     summaries.Add(item);
-            // }
-            // List<Village> otherVillages = VillagesHere?.Where(v => v.Identity.Owner != Owner).ToList() ?? [];
-            // otherVillages.GroupBy(v => v.Identity.Owner).ToList();
-            // ForeignVillageCount = 0;
-            // foreach (Village village in otherVillages)
-            // {
-            //     NationNaming? naming = namings.Find(n => n.NationCode == village.Identity.Owner);
-            //     string item = $"{naming?.Possessive} {village.Identity.Name} village".Pluralize(village.Count);
-            //     summaries.Add(item);
-            //     ForeignVillageCount++;
-            // }
-        //     return summaries;
-        // }
-        // string CreateEmploymentString()
-        // {
-        //     int workers = 0;
-        //     foreach (Village village in VillagesHere ?? [])
-        //     {
-        //         VillageParm? parm = villageParms.Find(v => v.Name == village.Identity.Name);
+
+    // report.AddTextEntry($"Goods Available: {Goods?.AssetString()}");
+    // report.AddTextEntry(FoodMetrics?.Summary ?? "");
+    // report.AddTitledList("<b><u>Economic Activity</u></b>:", mgr.CreateGoodsReport("Last Season", econ));
+    // report.AddTitledList("<b><u>Villages</u></b>:", GatherVillageSummaries());
+    // report.AddTextEntry($"Unemployed: {CreateEmploymentString()}");
+    // Report = report;
+    // List<string> GatherVillageSummaries()
+    // {
+    // List<string> summaries = [];
+    // foreach (Village village in VillagesHere?.Where(v => v.Identity.Owner == Owner).ToList() ?? [])
+    // {
+    //     NationNaming? naming = namings.Find(n => n.NationCode == village.Identity.Owner);
+    //     string item = $"{naming?.Possessive} {village.Identity.Name} village".Pluralize(village.Count);
+    //     summaries.Add(item);
+    // }
+    // List<Village> otherVillages = VillagesHere?.Where(v => v.Identity.Owner != Owner).ToList() ?? [];
+    // otherVillages.GroupBy(v => v.Identity.Owner).ToList();
+    // ForeignVillageCount = 0;
+    // foreach (Village village in otherVillages)
+    // {
+    //     NationNaming? naming = namings.Find(n => n.NationCode == village.Identity.Owner);
+    //     string item = $"{naming?.Possessive} {village.Identity.Name} village".Pluralize(village.Count);
+    //     summaries.Add(item);
+    //     ForeignVillageCount++;
+    // }
+    //     return summaries;
+    // }
+    // string CreateEmploymentString()
+    // {
+    //     int workers = 0;
+    //     foreach (Village village in VillagesHere ?? [])
+    //     {
+    //         VillageParm? parm = villageParms.Find(v => v.Name == village.Identity.Name);
     //             workers += (parm?.Workers ?? 0) * village.Active;
     //         }
     //         int unemployed = Population - workers;

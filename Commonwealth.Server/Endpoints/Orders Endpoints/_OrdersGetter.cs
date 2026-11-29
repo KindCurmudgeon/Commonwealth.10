@@ -17,7 +17,6 @@ public static partial class OrdersEndpoints
 
         GameSetup gameSetup = await GameSetup.RetrieveAsync(gameName, blobService);
         List<Nation> nations = await GameFactory.GatherNationsAsync(gameName, blobService);
-        List<Village> villages = nations.GatherVillages();
         WorldSetup worldSetup = await WorldSetup.RetrieveAsync(gameName, blobService);
         WorldStatus worldStatus = await WorldStatus.RetrieveAsync(gameName, blobService);
         List<DistrictStatus> ownedDistricts = worldStatus.GetOwnedDistricts(nationCode);

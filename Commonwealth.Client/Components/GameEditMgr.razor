@@ -12,11 +12,11 @@
     [Parameter] public EventCallback Refresh { get; set; }
     GameEditPopup GameEditPopupRef = new();
 
-    public async Task Go(string gameName, bool isNew, bool isEditable)
+    public async Task Go(string? gameName, bool isNew, bool isEditable)
     {
         GamemasterRequest request = new()
         {
-            RequestType = GM_RequestType.GetDefn,
+            RequestType = (gameName is null) ? GM_RequestType.GetTemplate : GM_RequestType.GetDefn,
             GameName = gameName,
             Token = DataService.Token
         };
@@ -24,7 +24,9 @@
             (Endpoints.Gamemaster, request);
         if (ApiService.IsBadResponse(response)) return;
         GameDefn gameDefn = response!.GameDefn!;
+
         bool isUpdated = await GameEditPopupRef.Show(gameDefn!, isNew, isEditable);
+        
         if (isUpdated is false) return;
         request = new GamemasterRequest()
         {

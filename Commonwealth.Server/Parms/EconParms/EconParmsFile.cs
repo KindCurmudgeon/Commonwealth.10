@@ -13,6 +13,7 @@ public partial class EconParmsFile : IBlobObject
    public required List<GoodParm> GoodParms { get; set; }
    public required List<Resource> Resources { get; set; }
    public required List<VillageParm> VillageParms { get; set; }
+   public required ExpeditionParms ExpeditionParms {get;set;}
    public required SpyParms? SpyParms { get; set; }
    public required decimal TaxRate { get; set; }
    public required double ActivationCostFactor { get; set; }

@@ -39,4 +39,5 @@ public static class VillageExtensions
         return villages.Where(v => v.Identity.Owner != nationCode).ToList();
     }
 
+
 }

@@ -22,6 +22,7 @@ public static class EconParmsFactory
             FoodTypes = foodTypes,
             Resources = file?.Resources ?? Defaults.Resources,
             SpyParms = file?.SpyParms ?? Defaults.SpyParms,
+            ExpeditionParms = file?.ExpeditionParms ?? Defaults.ExpedtionParms,
             ProductionCapabilityCurve = file?.ProductionCapabilityCurve ?? Defaults.ProductionCapabilityCurve,
             FoodConsumptionPerCapita = file?.FoodConsumptionPerCapita ?? Defaults.FoodConsumptionPerCapita,
             FoodRationingThreshhold = file?.FoodRationingThreshhold ?? Defaults.FoodRationingThreshhold,
@@ -147,6 +148,13 @@ public static class Defaults
         Training = [new Asset("Gems", 20)],
         Operation = [new Asset("Gems", 10)],
         Transfer = [new Asset("Gems", 10)]
+    };
+    public static ExpeditionParms ExpedtionParms = new()
+    {
+        Claim = [new Asset("Gems", 50)],
+        Support =   [new Asset("Gems", 50)],
+        Maintain = [ new Asset("Gems", 20)],
+        Return = [new Asset("Gems",10)]
     };
     public static decimal TaxRate = 0.2M;
     public static double ActivationCostFactor = 0.5;

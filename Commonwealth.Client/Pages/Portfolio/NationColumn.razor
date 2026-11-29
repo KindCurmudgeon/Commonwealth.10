@@ -115,7 +115,7 @@ else
         NationRequest request = new()
         {
             RequestType = NationRequestType.AcceptReject,
-            NationSummary = nationSummary,
+           NationIdentity = nationSummary.Identity,
             IsAccepted = accept,
             Token = DataService.Token
         };

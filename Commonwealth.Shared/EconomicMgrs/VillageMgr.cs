@@ -5,7 +5,7 @@ using Commonwealth.Shared.EndpointDTOs;
 
 namespace Commonwealth.Shared.EconomicMgrs;
 
-public class VillageMgr : IOrderMgr<VillageOrder>
+public partial class VillageMgr : IOrderMgr<VillageOrder>
 {
     public bool HasChanged { get; set; } = false;
     public VillageIdentity Identity { get => Order.Identity; }

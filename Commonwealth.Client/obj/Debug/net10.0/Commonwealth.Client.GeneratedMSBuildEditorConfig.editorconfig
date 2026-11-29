@@ -81,6 +81,10 @@ build_metadata.AdditionalFiles.CssScope =
 build_metadata.AdditionalFiles.TargetPath = Q29tcG9uZW50cy9SZXBvcnQvUmVwb3J0VGFibGVSb3cucmF6b3I=
 build_metadata.AdditionalFiles.CssScope = 
 
+[/Users/michaelgrimes/Library/CloudStorage/Dropbox-Personal/Software Projects/Commonwealth.10/Commonwealth.Client/Components/SelectFromStrings.razor]
+build_metadata.AdditionalFiles.TargetPath = Q29tcG9uZW50cy9TZWxlY3RGcm9tU3RyaW5ncy5yYXpvcg==
+build_metadata.AdditionalFiles.CssScope = 
+
 [/Users/michaelgrimes/Library/CloudStorage/Dropbox-Personal/Software Projects/Commonwealth.10/Commonwealth.Client/Components/SelectStringPopup.razor]
 build_metadata.AdditionalFiles.TargetPath = Q29tcG9uZW50cy9TZWxlY3RTdHJpbmdQb3B1cC5yYXpvcg==
 build_metadata.AdditionalFiles.CssScope = 
@@ -95,6 +99,14 @@ build_metadata.AdditionalFiles.CssScope =
 
 [/Users/michaelgrimes/Library/CloudStorage/Dropbox-Personal/Software Projects/Commonwealth.10/Commonwealth.Client/Pages/Admin/Admin.razor]
 build_metadata.AdditionalFiles.TargetPath = UGFnZXMvQWRtaW4vQWRtaW4ucmF6b3I=
+build_metadata.AdditionalFiles.CssScope = 
+
+[/Users/michaelgrimes/Library/CloudStorage/Dropbox-Personal/Software Projects/Commonwealth.10/Commonwealth.Client/Pages/OrdersPages/ExpeditionsSection/ExpeditionPopup.razor]
+build_metadata.AdditionalFiles.TargetPath = UGFnZXMvT3JkZXJzUGFnZXMvRXhwZWRpdGlvbnNTZWN0aW9uL0V4cGVkaXRpb25Qb3B1cC5yYXpvcg==
+build_metadata.AdditionalFiles.CssScope = 
+
+[/Users/michaelgrimes/Library/CloudStorage/Dropbox-Personal/Software Projects/Commonwealth.10/Commonwealth.Client/Pages/OrdersPages/ExpeditionsSection/ExpeditionsSection.razor]
+build_metadata.AdditionalFiles.TargetPath = UGFnZXMvT3JkZXJzUGFnZXMvRXhwZWRpdGlvbnNTZWN0aW9uL0V4cGVkaXRpb25zU2VjdGlvbi5yYXpvcg==
 build_metadata.AdditionalFiles.CssScope = 
 
 [/Users/michaelgrimes/Library/CloudStorage/Dropbox-Personal/Software Projects/Commonwealth.10/Commonwealth.Client/Pages/OrdersPages/GoodsSection/DistrictGoodsPopup.razor]

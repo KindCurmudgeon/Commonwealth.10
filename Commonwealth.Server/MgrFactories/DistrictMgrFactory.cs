@@ -70,7 +70,7 @@ public static class DistrictMgrFactory
           {
                int myVillagesHereCount = villages?.Count(v => v.Identity.District == districtName) ?? 0;
                if (myVillagesHereCount > 0) return true;
-               return trades?.Any(t => t.Order.DistrictName == districtName) ?? false;
+               return trades?.Any(t => t.Order.Receiver?.Name == districtName) ?? false;
           }
      }
 }

@@ -2,6 +2,7 @@ using System.Diagnostics.CodeAnalysis;
 using System.Text.Json.Serialization;
 using Commonwealth.Server.Utilities;
 using Commonwealth.Shared.Common;
+using Commonwealth.Shared.EconomicMgrs;
 using Commonwealth.Shared.EndpointDTOs;
 
 namespace Commonwealth.Server.Data;
@@ -21,6 +22,7 @@ public partial class Nation : IBlobObject
   public List<Village> Villages { get; set; } = [];
   public List<Spy> Spies { get; set; } = [];
   public List<Trade> Trades { get; set; } = [];
+  public List<Expedition> Expeditions {get;set;} = [];
   public List<Asset> GoodsAvailable { get; set; } = [];
   public required int Population { get; set; }
   public Report? NationReport { get; set; }

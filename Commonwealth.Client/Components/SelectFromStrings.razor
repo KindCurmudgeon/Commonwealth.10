@@ -1,0 +1,29 @@
+@using Microsoft.AspNetCore.Authorization
+<select class="form-select" value="@Selection" @onchange="OnSelection">
+    <!-- 1. The default/null choice uses an empty string value -->
+    <option value="" hidden="@(!string.IsNullOrEmpty(Selection))">@(PlaceHolder ?? "Select")</option>
+    @foreach (string option in Options)
+    {
+        <!-- 2. Standard options display their text normally -->
+        <option value="@option" selected="@(option == Selection)">
+            @option
+        </option>
+    }
+</select>
+
+@code {
+    [Parameter, EditorRequired] public required List<string> Options { get; set; }
+    [Parameter] public string? PlaceHolder { get; set; }
+    [Parameter, EditorRequired] public string? Selection { get; set; }
+    [Parameter, EditorRequired] public EventCallback<string> SelectionChanged { get; set; }
+
+    async Task OnSelection(ChangeEventArgs e)
+    {
+        Selection = e.Value?.ToString();
+        Console.WriteLine(@$"Selection: {Selection}");
+        await SelectionChanged.InvokeAsync(Selection);
+    }
+
+
+
+}

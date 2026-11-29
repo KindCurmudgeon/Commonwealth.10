@@ -3,77 +3,78 @@ using System.Text.Json.Serialization;
 
 namespace Commonwealth.Shared.EconomicMgrs;
 
-public class TradeMgr : IOrderMgr<TradeOrder>
+public partial class TradeMgr : IOrderMgr<TradeOrder>
 {
     public Guid Id { get => Order.Id; }
     public bool HasChanged { get; set; } = false;
-    public TradeOrder Order { get; private set; }
+    public required TradeOrder Order { get; set; }
     public List<string> Adjustments { get; set; } = [];
-    [JsonConstructor] public TradeMgr(TradeOrder order, bool isNew = false) { Order = order; HasChanged = isNew; }
+    [JsonConstructor] public TradeMgr() {}
 
     public void ChangeOrder(TradeOrder tradeOrder)
     {
         Order = tradeOrder;
         HasChanged = true;
     }
-    public void HandleTransaction(NationMgr nationMgr, List<NationMgr> nationMgrs, List<DistrictMgr> districtMgrs, List<VillageMgr> villageMgrs, EconMath econMath)
-    {
-        if (Order is null) return;
-        if (Order.SendNeededGoods is true)
-        {
-            DistrictMgr? districtMgr = districtMgrs.Find(d => d.Name == Order.DistrictName);
-            List<VillageMgr> myVillageMgrsHere = villageMgrs.Where(v => v.Identity.District == districtMgr?.Name).
-                Where(v => v.Identity.Owner == Order.SendingNationCode).ToList();
-            Order.Send = districtMgr?.GetDistrictNeed(villageMgrs, econMath) ?? [];
-        }
-        HandleTradeSend(nationMgr);
-        HandleTradeReceive(nationMgr, nationMgrs, districtMgrs);
-    }
-    private void HandleTradeSend(NationMgr nationMgr)
-    {
-        bool isSufficient = nationMgr.Final?.IsSufficient(Order.Send) ?? false;
-        if (isSufficient is true)
-        {
-            nationMgr.ConsumeGoods(nameof(Accounting.Trades), Order.Send);
-        }
-        else
-        {
-            Order.IsNullified = true;
-            nationMgr.Adjustments?.Add($"Failed to send trade order of {Order.Send?.AssetString()} due to insufficient resources.");
-        }
-    }
-    private void HandleTradeReceive(Accounting source, List<NationMgr> nationMgrs, List<DistrictMgr> districtMgrs)
-    {
-        //  if (order?.Receive is null) return;
-        if (Order.IsNullified == true) return;
-        Accounting? target = null;
-        switch (Order.TradeType)
-        {
-            case TRADETYPE.NATION:
-                target = nationMgrs.Find(n => n.NationCode == Order.ReceiverNationCode);
-                target?.AddGoods(nameof(Accounting.Trades), Order.Send);
-                break;
-            case TRADETYPE.DISTRICT:
-                target = districtMgrs.Find(d => d.Name == Order.DistrictName);
-                target?.AddGoods(nameof(Accounting.Trades), Order.Send);
-                break;
-            case TRADETYPE.MARKET:
-                target = source;
-                if (Order.Receive is null) break;
-                target.AddGoods(nameof(Accounting.Trades), new List<Asset>() { Order.Receive });
-                break;
-            default: break;
-        }
-    }
+    // public void HandleTransaction(NationMgr nationMgr, List<NationMgr> nationMgrs, List<DistrictMgr> districtMgrs, List<VillageMgr> villageMgrs, EconMath econMath)
+    // {
+    //     if (Order is null) return;
+    //     if (Order.SendNeededGoods is true)
+    //     {
+    //         List<VillageMgr> myVillageMgrsHere = villageMgrs.Where(v => v.Identity.District == Order.Receiver?.Name).
+    //             Where(v => v.Identity.Owner == Order.SendingNationCode).ToList();
+    //         Order.Send =( Order.Receiver as DistrictMgr)?.GetDistrictNeed(accountingService) ?? [];
+    //     }
+    //     HandleTradeSend(nationMgr);
+    //     HandleTradeReceive(nationMgr, nationMgrs, districtMgrs);
+    // }
+    // private void HandleTradeSend(NationMgr nationMgr)
+    // {
+    //     bool isSufficient = nationMgr.Final?.IsSufficient(Order.Send) ?? false;
+    //     if (isSufficient is true)
+    //     {
+    //         nationMgr.ConsumeGoods(nameof(Accounting.Trades), Order.Send);
+    //     }
+    //     else
+    //     {
+    //         Order.IsNullified = true;
+    //         nationMgr.Adjustments?.Add($"Failed to send trade order of {Order.Send?.AssetString()} due to insufficient resources.");
+    //     }
+    // }
+    // private void HandleTradeReceive(Accounting source, List<NationMgr> nationMgrs, List<DistrictMgr> districtMgrs)
+    // {
+    //     //  if (order?.Receive is null) return;
+    //     if (Order.IsNullified == true) return;
+    //     Order.Receiver?.AddGoods(nameof(Accounting.Trades), Order.Send);
+    //     // Accounting? target = null;
+    //     // switch (Order.TradeType)
+    //     // {
+    //     //     case TRADETYPE.NATION:
+    //     //         target = nationMgrs.Find(n => n.NationCode == Order.ReceiverNationCode);
+    //     //         target?.AddGoods(nameof(Accounting.Trades), Order.Send);
+    //     //         break;
+    //     //     case TRADETYPE.DISTRICT:
+    //     //         target = districtMgrs.Find(d => d.Name == Order.DistrictName);
+    //     //         target?.AddGoods(nameof(Accounting.Trades), Order.Send);
+    //     //         break;
+    //     //     case TRADETYPE.MARKET:
+    //     //         target = source;
+    //     //         if (Order.Receive is null) break;
+    //     //         target.AddGoods(nameof(Accounting.Trades), new List<Asset>() { Order.Receive });
+    //     //         break;
+    //     //     default: break;
+    //     // }
+    // }
 }
-public partial class TradeOrder
+public class TradeOrder
 {
     public Guid Id { get; set; }
     public TRADETYPE TradeType { get; set; }
     public int SendingNationCode { get; set; }
-    public int? ReceiverNationCode { get; set; }
-    public string? ReceiverNationName { get; set; }
-    public string? DistrictName { get; set; }
+    public IAccountingManager? Receiver {get;set;} 
+  //  public int? ReceiverNationCode { get; set; }
+  //  public string? ReceiverNationName { get; set; }
+  //  public string? DistrictName { get; set; }
     public List<Asset> Send { get; set; } = [];
     public Asset? Receive { get; set; }
     public bool SendNeededGoods { get; set; }
@@ -89,9 +90,10 @@ public partial class TradeOrder
             Id = Id,
             SendingNationCode = SendingNationCode,
             TradeType = TradeType,
-            ReceiverNationCode = ReceiverNationCode,
-            ReceiverNationName = ReceiverNationName,
-            DistrictName = DistrictName,
+            Receiver = Receiver,
+            // ReceiverNationCode = ReceiverNationCode,
+            // ReceiverNationName = ReceiverNationName,
+            // DistrictName = DistrictName,
             Send = Send.DeepCopy(),
             SendNeededGoods = SendNeededGoods,
             Receive = Receive?.DeepCopy(),
@@ -101,7 +103,7 @@ public partial class TradeOrder
     }
     public bool IsValidTrade()
     {
-        if (string.IsNullOrEmpty(DistrictName)) return false;
+        if (string.IsNullOrEmpty(Receiver?.Name)) return false;
         if (SendNeededGoods is false)
         {
             if (Send is null) return false;
@@ -118,7 +120,7 @@ public partial class TradeOrder
         {
             case TRADETYPE.DISTRICT:
                 string asNeededString = (SendNeededGoods) ? " (as needed)" : "";
-                return $"Send {Send?.AssetString()} to {DistrictName}{asNeededString}";
+                return $"Send {Send?.AssetString()} to {Receiver?.Name}{asNeededString}";
             // case TRADETYPE.NATION:
             //     isValidTrade = ReceiverNationCode is not null;
             //     summary = $"Send {Send?.AssetString()} to {ReceiverNationName ?? "[]"}.";

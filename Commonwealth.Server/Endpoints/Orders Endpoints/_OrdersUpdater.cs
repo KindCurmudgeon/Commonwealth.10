@@ -15,6 +15,7 @@ public static partial class OrdersEndpoints
         GameSetup gameSetup = await GameSetup.RetrieveAsync(gameName, blobService);
         GameStatus gameStatus = await GameStatus.RetrieveAsync(gameName, blobService);
         gameStatus.ConfirmSameSeason(nation);
+        UpdateExpeditionOrders();
         UpdateVillageOrders();
         UpdateDistrictOrders();
         UpdateSpyOrders();
@@ -28,12 +29,12 @@ public static partial class OrdersEndpoints
         {
             foreach (VillageMgr mgr in request.VillageMgrs ?? [])
             {
-                Village? village = nation.Villages?.Find(v => v.Identity.Equals(mgr.Identity));
-                if (village is null)
+                Village? match = nation.Villages?.Find(v => v.Identity.Equals(mgr.Identity));
+                if (match is null)
                 {
                     (nation.Villages ??= new List<Village>()).Add(new Village(mgr));
                 }
-                else village.Order = mgr.Order;
+                else match.Order = mgr.Order;
             }
         }
         void UpdateDistrictOrders()
@@ -50,7 +51,7 @@ public static partial class OrdersEndpoints
         }
         void UpdateSpyOrders()
         {
-            foreach (SpyMgr mgr in request.UpdatedSpyMgrs ?? [])
+            foreach (SpyMgr mgr in request.SpyMgrs ?? [])
             {
                 switch (mgr.Order.Status)
                 {
@@ -74,6 +75,18 @@ public static partial class OrdersEndpoints
                 if (match is null)
                 {
                     (nation.Trades ??= []).Add(new Trade(mgr));
+                }
+                else match.Order = mgr.Order;
+            }
+        }
+        void UpdateExpeditionOrders()
+        {
+            foreach (ExpeditionMgr mgr in request.ExpeditionMgrs ?? [])
+            {
+                Expedition? match = nation.Expeditions.Find(t => t.Order.Id == mgr.Order.Id);
+                if (match is null)
+                {
+                    nation.Expeditions.Add(new Expedition(mgr.Order));
                 }
                 else match.Order = mgr.Order;
             }

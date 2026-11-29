@@ -2,15 +2,18 @@ namespace Commonwealth.Shared.EconomicMgrs;
 
 public static class SpyMgrFactory
 {
-     public static SpyMgr Create(int nationCode)
+     public static SpyMgr CreateNew(int nationCode)
      {
-          SpyOrder order = new SpyOrder()
+          return new SpyMgr()
           {
-               Status = SpyState.Added,
-          };
-          return new SpyMgr(order, isNew: true)
-          {
-            NationCode =  nationCode,
+               Id = Guid.NewGuid(),
+               District = null,
+               Report = null,
+               Order = new SpyOrder()
+               {
+                    Status = SpyState.Added,
+                    NewDistrict = null
+               }
           };
      }
 }
