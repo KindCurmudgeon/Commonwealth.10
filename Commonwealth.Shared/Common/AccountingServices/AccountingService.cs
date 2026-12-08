@@ -1,5 +1,6 @@
 using System.Reflection.Metadata;
 using Commonwealth.Shared.Common;
+using Commonwealth.Shared.Utilities;
 
 
 namespace Commonwealth.Shared.EconomicMgrs;
@@ -11,28 +12,30 @@ public partial class AccountingService
      public required IAccountingMath EconMath { get; set; }
      public List<DistrictMgr> AllDistrictMgrs { get; set; } = [];
      public List<NationMgr> AllNationMgrs { get; set; } = [];
-   //  public List<ExpeditionMgr> AllExpeditionMgrs { get; set; } = [];
-     public AccountingService(){}
+     public AccountingService() { }
 
-     public AccountingService(List<NationMgr> nationMgrs, List<DistrictMgr> districtMgrs, IAccountingMath math, EconParms parms)
+     public static AccountingService Create(List<NationMgr> nationMgrs, List<DistrictMgr> districtMgrs, IAccountingMath math, EconParms parms)
      {
-          EconMath = math;
-          EconParms = parms;
-          AllDistrictMgrs = districtMgrs;
-          AllNationMgrs = nationMgrs;
+          return new AccountingService()
+          {
+               EconMath = math,
+               EconParms = parms,
+               AllDistrictMgrs = districtMgrs,
+               AllNationMgrs = nationMgrs,
+          };
      }
-     
+
 
      public void Execute()
      {
-          ResetAccounting();
+          ResetAllAccounting();
 
           foreach (NationMgr nationMgr in AllNationMgrs) HandleNationTrades(nationMgr);
           foreach (DistrictMgr districtMgr in AllDistrictMgrs) HandlePopulationConsumption(districtMgr);
           foreach (DistrictMgr districtMgr in AllDistrictMgrs) HandleVillageCosts(districtMgr);
           foreach (DistrictMgr districtMgr in AllDistrictMgrs) HandleVillageProduction(districtMgr);
           foreach (NationMgr nationMgr in AllNationMgrs) HandleSpyCosts(nationMgr);
-          foreach (NationMgr nationMgr in AllNationMgrs) HandleExpeditionCosts(nationMgr);
+          foreach (DistrictMgr districtMgr in AllDistrictMgrs) HandleExpeditionCosts(districtMgr);
 
           void HandleNationTrades(NationMgr nationMgr)
           {
@@ -78,18 +81,18 @@ public partial class AccountingService
                     spyMgr.HandleSpyCosts(nationMgr, this);
                }
           }
-          void HandleExpeditionCosts(NationMgr nationMgr)
+          void HandleExpeditionCosts(DistrictMgr districtMgr)
           {
-               foreach (ExpeditionMgr expeditionMgr in nationMgr.ExpeditionMgrs)
+              foreach (ExpeditionMgr expeditionMgr in districtMgr.ExpeditionMgrs)
                {
-                    expeditionMgr.HandleExpeditionCosts(nationMgr, this);
+                    expeditionMgr.HandleExpeditionCosts(districtMgr,this);
                }
           }
      }
-     private void ResetAccounting()
+     private void ResetAllAccounting()
      {
-          foreach (NationMgr nationMgr in AllNationMgrs) nationMgr.Reset();
-          foreach (DistrictMgr districtMgr in AllDistrictMgrs) districtMgr.Reset();
+          foreach (NationMgr nationMgr in AllNationMgrs) nationMgr.AccountingReset();
+          foreach (DistrictMgr districtMgr in AllDistrictMgrs) districtMgr.AccountingReset();
      }
 
      public List<Asset> GetDistrictNeed(DistrictMgr? districtMgr)
@@ -99,7 +102,7 @@ public partial class AccountingService
           assets.ConsumeWithoutLimits(districtMgr.FoodMetrics.AllocatedFoodConsumed);
           foreach (VillageMgr villageMgr in districtMgr.VillageMgrs)
           {
-               VillageParm? villageParm = EconParms.VillageParms.Find(p => p.Name == villageMgr.Identity.Name);
+               VillageParm? villageParm = EconParms.VillageParms.Find(p => p.Name == villageMgr.VillageType);
 
                assets.ConsumeWithoutLimits(villageParm?.Activation?.MultiplyBy(villageMgr.Order.Activate) ?? []);
                assets.ConsumeWithoutLimits(villageParm?.Operation?.MultiplyBy(villageMgr.NetActive) ?? []);

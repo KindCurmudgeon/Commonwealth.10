@@ -1,22 +1,26 @@
 using System.Diagnostics.CodeAnalysis;
+using System.Runtime.InteropServices;
 using System.Text.Json.Serialization;
 using Commonwealth.Shared.Common;
 using Commonwealth.Shared.EndpointDTOs;
+using Commonwealth.Shared.Utilities;
 
 namespace Commonwealth.Shared.EconomicMgrs;
 
 public partial class VillageMgr : IOrderMgr<VillageOrder>
 {
+    public Guid Id {get;set;}
+    public required string District {get;set;}
     public bool HasChanged { get; set; } = false;
-    public VillageIdentity Identity { get => Order.Identity; }
-    public VillageOrder Order { get; private set; }
+    public required string VillageType {get;set;} 
+    public required VillageOrder Order { get; set; }
     public int NetActive { get => Active + Order!.Activate - Order!.Deactivate; }
     public List<string> Adjustments { get; set; } = [];
     public int WorkersAssigned { get; set; }
     public double StaffingScore { get; set; }
     public int Count { get; set; }
     public int Active { get; set; }
-    [JsonConstructor] public VillageMgr(VillageOrder order) { Order = order; }
+    [JsonConstructor] public VillageMgr() { }
 
     // [SetsRequiredMembers]
     // public VillageMgr(VillageOrder order, int? count = null, int? active = null)
@@ -31,12 +35,12 @@ public partial class VillageMgr : IOrderMgr<VillageOrder>
         Order = order;
         HasChanged = true;
     }
-    public string Summary(List<NationNaming> namings)
-    {
-        string? nationPssv = namings.Find(n => n.NationCode == Identity.Owner)?.Possessive;
-        string x = $"{nationPssv} {Identity.Name} Village";
-        return x.Pluralize(Count);
-    }
+    // public string Summary(List<NationNaming> namings)
+    // {
+    //     string? nationPssv = namings.Find(n => n.NationCode == Identity.Owner)?.Possessive;
+    //     string x = $"{nationPssv} {Identity.Name} Village";
+    //     return x.Pluralize(Count);
+    // }
     // public void Activation(DistrictMgr districtMgr, EconomicMgr econMgr, EconMath econMath)
     // {
     //     if (Order.Activate <= 0) return;
@@ -97,54 +101,52 @@ public partial class VillageMgr : IOrderMgr<VillageOrder>
 }
 public class VillageOrder
 {
-    public required VillageIdentity Identity { get; init; }
+  //  public required VillageIdentity Identity { get; init; }
     public int Build { get; set; }
     public int Activate { get; set; }
     public int Deactivate { get; set; }
     public int PremiumWages { get; set; }
     [JsonConstructor] public VillageOrder() { }
-    [SetsRequiredMembers]
-    public VillageOrder(VillageIdentity identity)
-    {
-        Identity = identity;
-        Build = 0;
-        Activate = 0;
-        Deactivate = 0;
-        PremiumWages = 0;
-    }
+  
     public VillageOrder DeepCopy()
     {
         return new VillageOrder()
         {
-            Identity = new VillageIdentity(Identity.District, Identity.Name, Identity.Owner),
+      //      Identity = new VillageIdentity(Identity.District, Identity.Name, Identity.Owner),
             Build = Build,
             Activate = Activate,
             Deactivate = Deactivate,
             PremiumWages = PremiumWages
         };
     }
+    public static VillageOrder Create()
+    {
+        return new VillageOrder()
+        {
+        };
+    }
 }
 
-public partial class VillageIdentity
-{
-    public required string District { get; set; }
-    public required string Name { get; set; }
-    public required int Owner { get; set; }
-    public bool Equals(VillageIdentity other)
-    {
-        if (Name != other.Name) return false;
-        if (District != other.District) return false;
-        if (Owner != other.Owner) return false;
-        return true;
-    }
-    [SetsRequiredMembers]
-    public VillageIdentity(string district, string name, int owner)
-    {
-        District = district;
-        Name = name;
-        Owner = owner;
-    }
-}
+// public partial class VillageIdentity
+// {
+//     public required string District { get; set; }
+//     public required string Name { get; set; }
+//     public required int Owner { get; set; }
+//     public bool Equals(VillageIdentity other)
+//     {
+//         if (Name != other.Name) return false;
+//         if (District != other.District) return false;
+//         if (Owner != other.Owner) return false;
+//         return true;
+//     }
+//     [SetsRequiredMembers]
+//     public VillageIdentity(string district, string name, int owner)
+//     {
+//         District = district;
+//         Name = name;
+//         Owner = owner;
+//     }
+// }
 
 // public partial class EconomicMgr
 // {
@@ -224,16 +226,16 @@ public partial class VillageIdentity
 //     }
 // }
 
-public static class VillageMgrExpansion
-{
-    public static List<VillageMgr> Here(this List<VillageMgr> source, string? districtName)
-    {
-        return source.Where(r => r.Identity.District == districtName).ToList();
-    }
-    public static List<VillageMgr> OwnedBy(this List<VillageMgr> source, int? nationCode)
-    {
-        if (nationCode is null || nationCode is 0) return [];
-        return source.Where(v => v.Identity.Owner == nationCode).ToList();
-    }
+// public static class VillageMgrExpansion
+// {
+//     public static List<VillageMgr> Here(this List<VillageMgr> source, string? districtName)
+//     {
+//         return source.Where(r => r.Identity.District == districtName).ToList();
+//     }
+//     public static List<VillageMgr> OwnedBy(this List<VillageMgr> source, int? nationCode)
+//     {
+//         if (nationCode is null || nationCode is 0) return [];
+//         return source.Where(v => v.Identity.Owner == nationCode).ToList();
+//     }
 
-}
+// }

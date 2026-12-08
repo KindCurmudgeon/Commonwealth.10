@@ -9,9 +9,7 @@ public static partial class GamemasterEndpoints
 {
     public static async Task RemoveGameAsync(string gameName, PlayerProfile requestor, BlobService blobService, ResponseBase response)
     {
-
         GameSetup gameSetup = await GameSetup.RetrieveAsync(gameName, blobService);
-        gameSetup.ConfirmRemovalAuthority(requestor);
         await GameFactory.Remove(gameSetup, blobService);
         response.AddMessage($"Game '{gameName}' removed!");
     }

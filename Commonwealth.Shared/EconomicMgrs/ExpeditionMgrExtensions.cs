@@ -7,7 +7,7 @@ public partial class ExpeditionMgr
     public void HandleExpeditionCosts(IAccountingManager source, AccountingService accountingService)
     {
            List<Asset> cost = GetCost();
-        (int adjustedCount, REASON reason) = accountingService.EconMath.Consume(1, cost, 0, source, nameof(Accounting.Spying));
+        (int adjustedCount, REASON reason) = accountingService.EconMath.Consume(1, cost, 0, source, nameof(Accounting.Expeditions));
         if (adjustedCount > 0)
         {
             Order.ExpeditionAction = ExpeditionAction.NONE;
@@ -19,10 +19,12 @@ public partial class ExpeditionMgr
             ExpeditionParms expeditionParms = accountingService.EconParms.ExpeditionParms;
             switch (Order.ExpeditionAction)
             {
-                case ExpeditionAction.CLAIM: return expeditionParms.Claim;
+                case ExpeditionAction.SUPPORT:
+                case ExpeditionAction.CLAIM: 
+                    return expeditionParms.Claim;
                 case ExpeditionAction.MAINTAIN: return expeditionParms.Maintain;
-                case ExpeditionAction.SUPPORT: return expeditionParms.Support;
-                case ExpeditionAction.RETURN: return expeditionParms.Return;
+                case ExpeditionAction.DISBAND: return expeditionParms.Disband;
+
                 default: return [];
             }
         }

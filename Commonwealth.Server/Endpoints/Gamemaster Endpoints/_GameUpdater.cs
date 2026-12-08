@@ -15,13 +15,6 @@ public static partial class GamemasterEndpoints
         string gameName = gameDTO.GameName;
         GameSetup gameSetup = await GameSetup.RetrieveAsync(gameName, blobService);
         gameSetup.ConfirmGamemasterAuthority(requestor);
-        if (gameDTO.GameState == GameState.ToBeRemoved)
-        {
-            gameSetup.ConfirmRemovalAuthority(requestor);
-            await GameFactory.Remove(gameSetup, blobService);
-            return;
-        }
-
         await GameFactory.UpdateAsync(gameDTO, gameSetup, blobService, response);
     }
 }

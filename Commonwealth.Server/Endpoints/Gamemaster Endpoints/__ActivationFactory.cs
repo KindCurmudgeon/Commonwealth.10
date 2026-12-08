@@ -21,14 +21,14 @@ public static class ActivationFactory
         InitParms initParms = await InitParms.Load(gameSetup.InitFileInfo, blobService);
         await AssignNations(worldSetup, nations, configuration.GetValue<bool>("GameDevelopment:PrescribedNationAssignments"));
         await FinalizeNationNamingAsync(nations, blobService, configuration.GetValue<bool>("GameDevelopment:PrescribedNationNaming"));
-        ActivateNations(nations, initParms);
 
-        WorldStatus worldStatus = new WorldStatus(worldSetup, nations, initParms, gameSetup.EconParms);
+        WorldStatus worldStatus = WorldStatus.Create(worldSetup, nations, initParms, gameSetup.EconParms);
         GameStatus gameStatus = GameStatus.Create(gameSetup, worldSetup, initParms);
+        ActivateNations();
 
-        SeasonService seasonService = new SeasonService(gameSetup,gameStatus, worldSetup, worldStatus, nations);
+        SeasonService seasonService = SeasonService.Create(gameSetup, gameStatus, worldSetup, worldStatus, nations);
         seasonService.ExecuteSeasonUpdate();
-    
+
 
         gameSetup.GameState = GameState.Activated;
 
@@ -36,6 +36,15 @@ public static class ActivationFactory
         await gameStatus.SaveAsync(blobService);
         await worldStatus.SaveAsync(blobService);
         foreach (Nation nation in nations) await nation.SaveAsync(blobService);
+
+        void ActivateNations()
+        {
+            foreach (Nation nation in nations)
+            {
+                District? home = worldStatus.Districts.Find(d=>d.Name == nation.HomeDistrict);
+                nation.Activate(home?.Population ?? 0, initParms);
+            }
+        }
     }
 
     public static async Task AssignNations(WorldSetup worldSetup, List<Nation> nations, bool prescribedNations = false)
@@ -84,13 +93,7 @@ public static class ActivationFactory
         }
     }
 
-    public static void ActivateNations(List<Nation> nations, InitParms initParms)
-    {
-        foreach (Nation nation in nations)
-        {
-            nation.Activate(initParms);
-        }
-    }
+
 
 
 }

@@ -10,7 +10,7 @@ public static class InfoPackageFactory
     public static InfoPackage Create(
  GameSetup gameSetup,
  GameStatus gamestatus,
-        List<DistrictStatus> ownedDistricts,
+        List<District> ownedDistricts,
         WorldSetup worldSetup,
         List<Nation> nations,
         int nationCode,

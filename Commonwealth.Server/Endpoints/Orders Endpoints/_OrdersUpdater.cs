@@ -14,6 +14,7 @@ public static partial class OrdersEndpoints
         int nationCode = nation.Identity.NationCode;
         GameSetup gameSetup = await GameSetup.RetrieveAsync(gameName, blobService);
         GameStatus gameStatus = await GameStatus.RetrieveAsync(gameName, blobService);
+        WorldStatus worldStatus = await WorldStatus.RetrieveAsync(gameName, blobService);
         gameStatus.ConfirmSameSeason(nation);
         UpdateExpeditionOrders();
         UpdateVillageOrders();
@@ -29,11 +30,10 @@ public static partial class OrdersEndpoints
         {
             foreach (VillageMgr mgr in request.VillageMgrs ?? [])
             {
-                Village? match = nation.Villages?.Find(v => v.Identity.Equals(mgr.Identity));
-                if (match is null)
-                {
-                    (nation.Villages ??= new List<Village>()).Add(new Village(mgr));
-                }
+                District? districtStatus = worldStatus.Districts.Find(d=>d.Name == mgr.District);
+                if (districtStatus is null) continue;
+                Village? match = districtStatus.Villages.Find(v => v.Id == mgr.Id);
+                if (match is null) districtStatus.Villages.Add(Village.Create(mgr));
                 else match.Order = mgr.Order;
             }
         }
@@ -56,7 +56,7 @@ public static partial class OrdersEndpoints
                 switch (mgr.Order.Status)
                 {
                     case SpyState.Added:
-                        Spy spy = new Spy(mgr) { Order = mgr.Order };
+                        Spy spy = Spy.Create(mgr);
                         spy.Order.Status = SpyState.Registered;
                         (nation.Spies ??= []).Add(spy);
                         break;
@@ -83,12 +83,7 @@ public static partial class OrdersEndpoints
         {
             foreach (ExpeditionMgr mgr in request.ExpeditionMgrs ?? [])
             {
-                Expedition? match = nation.Expeditions.Find(t => t.Order.Id == mgr.Order.Id);
-                if (match is null)
-                {
-                    nation.Expeditions.Add(new Expedition(mgr.Order));
-                }
-                else match.Order = mgr.Order;
+                worldStatus.Districts.Find(d => d.Name == mgr.Host)?.Expeditions.Select(e=>e.Order = mgr.Order);
             }
         }
     }

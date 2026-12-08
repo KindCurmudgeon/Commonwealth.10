@@ -69,6 +69,7 @@ public static class UserFactory
                         break;
                     case GameState.Activated:
                         if (nation.OrdersState == OrdersState.OrdersSubmitted) count++;
+                        if (nation.OrdersState == OrdersState.Resigned) count++;
                         break;
                 }
             }

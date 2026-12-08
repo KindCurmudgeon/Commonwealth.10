@@ -62,6 +62,7 @@ public partial class Spy
           return new SpyMgr()
           {
                Id = Id,
+               NameCode = CodeName,
                District = District,
                Report = Report,
                Order = Order,

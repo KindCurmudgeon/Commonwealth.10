@@ -24,7 +24,7 @@ public static partial class GamemasterEndpoints
         WorldSetup worldSetup = await WorldSetup.RetrieveAsync(gameName, blobService);
         WorldStatus worldStatus = await WorldStatus.RetrieveAsync(gameName, blobService);
         List<Nation> nations = await GameFactory.GatherNationsAsync(gameName, blobService);
-        SeasonService seasonService = new SeasonService(gameSetup, gameStatus, worldSetup, worldStatus, nations);
+        SeasonService seasonService = SeasonService.Create(gameSetup, gameStatus, worldSetup, worldStatus, nations);
         seasonService.ExecuteSeasonUpdate();
 
 // ******** SAVE EVERYTHING HERE -- INCLUDING ANY PLAYER UPDATES from Lineup Changes **********

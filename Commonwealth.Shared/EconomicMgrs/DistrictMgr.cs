@@ -10,32 +10,21 @@ namespace Commonwealth.Shared.EconomicMgrs;
 
 public partial class DistrictMgr : Accounting, IAccountingManager
 {
-    //   public bool HasChanged { get; set; } = false;
+    public Guid Id {get;set;}
     public required string Name { get; set; }
     public Report? LastSeasonGoodsReport { get; set; }
     public Report? LastSeasonVillageReport { get; set; }
     public List<string> Adjustments { get; set; } = [];
+    public int? NewOwner {get;set;}
     public int? Owner { get; set; }
     public int Population { get; set; }
     public List<string> AllowedVillages { get; set; } = [];
     public required FoodMetrics FoodMetrics { get; set; }
-    public int StaffAvailable { get; set; }
-    public int ForeignVillageCount { get; set; }
     public List<VillageMgr> VillageMgrs {get;set;} = [];
+    public List<string> Targets {get;set;} = [];
+    public List<ExpeditionMgr> ExpeditionMgrs { get; set; } = [];
 
-    [JsonConstructor] public DistrictMgr() { }
-    [SetsRequiredMembers]
-    public DistrictMgr(string name, List<Asset> goods, FoodMetrics foodMetrics, int staffAvailable, List<VillageMgr> villageMgrs) : base(goods, staffAvailable)
-    {
-        Name = name;
-        FoodMetrics = foodMetrics;
-        StaffAvailable = staffAvailable;
-        VillageMgrs = villageMgrs;
-    }
-    public void Reset()
-    {
-        ResetEconActivity(StaffAvailable);
-    }
+[JsonConstructor] public DistrictMgr() { }
     public Report CreateGoodsReport(string? appendix, List<string> goodNames)
     {
         Report report = new Report($"{Name} Goods - {appendix}");

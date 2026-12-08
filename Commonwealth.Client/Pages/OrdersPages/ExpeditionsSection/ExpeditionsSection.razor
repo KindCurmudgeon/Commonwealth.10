@@ -1,52 +1,58 @@
+@using System.ComponentModel.DataAnnotations
 @using System.Runtime.InteropServices
 @using Commonwealth.Shared.EconomicMgrs
 @using Commonwealth.Shared.EndpointDTOs
 
 <div class="tabletitle_left">Expeditions</div>
-<div class="clicktext" @onclick="@(() => ShowExisting = !ShowExisting)">Show Existing Expeditions</div>
+<div class="clicktext text-end" @onclick="@(() => ShowMaintaining = !ShowMaintaining)">@ShowLabel</div>
 <table class="table table-sm align-middle">
     <thead>
         <tr>
+            <th>Name</th>
             <th>District</th>
             <th>Actions</th>
         </tr>
     </thead>
     <tbody>
-        @foreach (ExpeditionMgr expeditionMgr in NewExpeditionMgrs)
+        @foreach (ExpeditionMgr expeditionMgr in ClaimingMgrs)
         {
             <tr>
-                <td>
-                    <span>@expeditionMgr.Order.District</span>
-                    @if (expeditionMgr.Order.ExpeditionAction == ExpeditionAction.SUPPORT)
-                    {
-                        <span class="ps-1">- Supporting Expedition</span>
-                    }
-                    @if (expeditionMgr.Order.ExpeditionAction == ExpeditionAction.CLAIM)
-                    {
-                        <span class="ps-1">- Claiming Expedition</span>
-                    }
-                </td>
-                <td class="clicktext" @onclick="@(() => Rescind(expeditionMgr))">Rescind</td>
+                <td>@expeditionMgr.Name</td>
+                <td>@expeditionMgr.Order.Target</td>
+                <td>Claiming Expedition</td>
             </tr>
         }
-
-        @if (ShowExisting)
+        @foreach (ExpeditionMgr expeditionMgr in SupportingMgrs)
         {
-            @foreach (ExpeditionMgr expeditionMgr in ExistingExpeditionMgrs)
+            <tr>
+                <td>@expeditionMgr.Name</td>
+                <td>@expeditionMgr.Order.Target</td>
+                <td>Supporting Expedition</td>
+            </tr>
+        }
+                @foreach (ExpeditionMgr expeditionMgr in ReplacingMgrs)
+        {
+            <tr>
+                <td>@expeditionMgr.Name</td>
+                <td>@expeditionMgr.Order.Target</td>
+                <td>Supporting Expedition</td>
+            </tr>
+        }
+        @if (ShowMaintaining)
+        {
+            @foreach (ExpeditionMgr expeditionMgr in MaintainingMgrs)
             {
                 <tr>
-                    <td>
-                        <span>@expeditionMgr.Order.District</span>
-                        <span class="ps-1">- Maintaining Ownership</span>
-                    </td>
-                    <td class="clicktext" @onclick="@(() => Rescind(expeditionMgr))">Recall</td>
+                    <td>@expeditionMgr.Name</td>
+                    <td>@expeditionMgr.Order.Target</td>
+                    <td>Maintaining Expedition</td>
                 </tr>
             }
         }
     </tbody>
 </table>
 <div class="clicktext" @onclick="(()=>EditExpedition(null))">Add Expedition</div>
-<ExpeditionPopup @ref="ExpeditionPopupRef" InfoPackage="InfoPackage" />
+<ExpeditionPopup @ref="ExpeditionPopupRef" InfoPackage="InfoPackage" MgrPackage="MgrPackage"/>
 
 @code
 {
@@ -55,32 +61,47 @@
     [Parameter, EditorRequired] public EventCallback RefreshOrders { get; set; }
     ExpeditionPopup ExpeditionPopupRef = new();
 
-    List<ExpeditionMgr> AllExpeditionMgrs { get; set; } = default!;
-    List<ExpeditionMgr> NewExpeditionMgrs { get; set; } = default!;
-    List<ExpeditionMgr> ExistingExpeditionMgrs { get; set; } = default!;
-    bool ShowExisting = false;
+    List<ExpeditionMgr> SupportingMgrs { get; set; } = default!;
+    List<ExpeditionMgr> ClaimingMgrs { get; set; } = default!;
+    List<ExpeditionMgr> MaintainingMgrs { get; set; } = default!;
+    List<ExpeditionMgr> ReplacingMgrs { get; set; } = default!;
+    int maintainingCount = 0;
+    bool ShowMaintaining = false;
+    string ShowLabel => (ShowMaintaining)? "Show Maintaining" : "Hide Maintaining";
 
     protected override void OnParametersSet()
     {
-        AllExpeditionMgrs= MgrPackage.NationMgr.ExpeditionMgrs;
-        NewExpeditionMgrs = AllExpeditionMgrs.Where(fm => fm.Order.Age == 0).ToList();
-        ExistingExpeditionMgrs = AllExpeditionMgrs.Where(fm => fm.Order.Age > 0).ToList();
+        List<ExpeditionMgr> allExpeditions = MgrPackage.DistrictMgrs.SelectMany(dm=>dm.ExpeditionMgrs).ToList(); 
+        SupportingMgrs= allExpeditions.Where(fm=>fm.Order.ExpeditionAction == ExpeditionAction.SUPPORT).ToList();
+        ClaimingMgrs = allExpeditions.Where(fm => fm.Order.ExpeditionAction == ExpeditionAction.CLAIM).ToList();
+        MaintainingMgrs = allExpeditions.Where(fm => fm.Order.ExpeditionAction == ExpeditionAction.MAINTAIN).ToList();
+        maintainingCount = MaintainingMgrs.Count;
     }
     async Task EditExpedition(ExpeditionMgr? expeditionMgr)
     {
-        if (expeditionMgr is null) expeditionMgr = ExpeditionMgrFactory.CreateNew(MgrPackage.NationMgr.NationCode);
+        bool isNew = false;
+        if (expeditionMgr is null) 
+        {
+            isNew = true;
+            expeditionMgr = ExpeditionMgrFactory.CreateNew(null, MgrPackage);
+        }
         bool result = await ExpeditionPopupRef.Show(expeditionMgr, UpdateAvailableTargets());
         if (result is false) return;
-        int index = MgrPackage.NationMgr.ExpeditionMgrs.FindIndex(fm=> fm.Order.Id == expeditionMgr.Order.Id);
-        if (index < 0) MgrPackage.NationMgr.ExpeditionMgrs.Add(expeditionMgr);
-        else MgrPackage.NationMgr.ExpeditionMgrs[index] = expeditionMgr;
+        DistrictMgr? districtMgr = MgrPackage.DistrictMgrs.Find(dm=> dm.Name == expeditionMgr.Order.Target);
+        if (isNew) districtMgr?.ExpeditionMgrs.Add(expeditionMgr);
+        else
+        {
+            districtMgr?.ExpeditionMgrs.Find(em=>em.Id == expeditionMgr.Id)?.ChangeOrder(expeditionMgr.Order);
+        }
         await RefreshOrders.InvokeAsync();
 
         List<string> UpdateAvailableTargets()
         {
             List<string> avail = new List<string>(InfoPackage.ConnectedDistrictNames);
-            List<string> taken = MgrPackage.NationMgr.ExpeditionMgrs.Select(fm=>fm.Order.District).ToList();
-            avail.RemoveAll(taken.Contains);
+            @* List<ExpeditionMgr> taken = MgrPackage.NationMgr.ExpeditionMgrs.
+                Where(em=>em.Order.ExpeditionAction == ExpeditionAction.MAINTAIN || em.Order.ExpeditionAction == ExpeditionAction.CLAIM).ToList();
+                Select(fm=>fm.Order.District).ToList();
+            avail.RemoveAll(taken.Contains); *@
             return avail;
         }
     }
@@ -88,7 +109,7 @@
     void Rescind(ExpeditionMgr expeditionMgr)
     {
         ExpeditionOrder order = expeditionMgr.Order.DeepCopy();
-        order.ExpeditionAction = ExpeditionAction.RETURN;
+        order.ExpeditionAction = ExpeditionAction.DISBAND;
         expeditionMgr.ChangeOrder(order);
     }
 }

@@ -106,8 +106,9 @@ else
         MgrPackage = response.MgrPackage;
         InfoPackage = response.InfoPackage;
         Status = (MgrPackage.NationMgr.OrdersState == OrdersState.OrdersSubmitted) ? OrderStatus.Submitted : OrderStatus.Saved;
+       
         List<NationMgr> nationMgrs = new List<NationMgr> { MgrPackage.NationMgr };
-        Accounting = new AccountingService(nationMgrs, MgrPackage.DistrictMgrs, new ClientEconMath(), InfoPackage.EconParms);
+        Accounting = AccountingService.Create(nationMgrs, MgrPackage.DistrictMgrs, new ClientEconMath(), InfoPackage.EconParms);
 
         Accounting.Execute();
         IsVisible = true;
@@ -133,7 +134,7 @@ else
             VillageMgrs = Accounting.AllDistrictMgrs.SelectMany(d=>d.VillageMgrs).Where(f=>f.HasChanged == true).ToList(),
             SpyMgrs = Accounting.AllNationMgrs.SelectMany(n=>n.SpyMgrs).Where(f=>f.HasChanged == true).ToList(),
             TradeMgrs = Accounting.AllNationMgrs.SelectMany(n=>n.TradeMgrs).Where(f=>f.HasChanged == true).ToList(),
-            ExpeditionMgrs = Accounting.AllNationMgrs.SelectMany(n=>n.ExpeditionMgrs).Where(f=>f.HasChanged == true).ToList(),
+            ExpeditionMgrs = Accounting.AllDistrictMgrs.SelectMany(d=>d.ExpeditionMgrs).Where(e=>e?.HasChanged == true).ToList()!,
             SeasonCount = MgrPackage.NationMgr.SeasonCount,
             Token = DataService.Token
         };

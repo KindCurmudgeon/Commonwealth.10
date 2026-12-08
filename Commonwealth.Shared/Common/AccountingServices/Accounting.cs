@@ -7,31 +7,35 @@ namespace Commonwealth.Shared.EconomicMgrs;
 
 public class Accounting
 {
-    [JsonInclude] public List<Asset> Initial { get; private set; } =[];
-    [JsonInclude] public List<Asset> Trades { get; private set; }=[];
-    [JsonInclude] public List<Asset> Food { get; private set; }=[];
-    [JsonInclude] public List<Asset> Villages { get; private set; }=[];
-    [JsonInclude] public List<Asset> Production { get; private set; }=[];
-    [JsonInclude] public List<Asset> Spying { get; private set; }=[];
-    [JsonInclude] public List<Asset> Final { get; private set; }=[];
+    [JsonInclude] public List<Asset> Initial { get; private set; } = [];
+    [JsonInclude] public List<Asset> Trading { get; private set; } = [];
+    [JsonInclude] public List<Asset> Food { get; private set; } = [];
+    [JsonInclude] public List<Asset> Villages { get; private set; } = [];
+    [JsonInclude] public List<Asset> Production { get; private set; } = [];
+    [JsonInclude] public List<Asset> Spying { get; private set; } = [];
+    [JsonInclude] public List<Asset> Expeditions { get; private set; } = [];
+    [JsonInclude] public List<Asset> Final { get; private set; } = [];
     [JsonInclude] public int StaffRemaining { get; private set; }
-    
-    [JsonConstructor] public Accounting(){}
-    [SetsRequiredMembers] public Accounting(List<Asset> goods, int staffAvailable)
+    [JsonInclude] public int StaffAvailable { get; private set; }
+
+    [JsonConstructor] public Accounting() { }
+    public void AccountingInit(List<Asset> initialGoods, int staffAvailable)
     {
-        Initial = goods.DeepCopy();
-        Final = Initial.DeepCopy();
-        ResetEconActivity(staffAvailable);
+        Initial = initialGoods.DeepCopy();
+        StaffAvailable = staffAvailable;
+        AccountingReset();
     }
-    protected void ResetEconActivity(int staffAvailable)
+
+    public void AccountingReset()
     {
-        Trades = [];
+        Trading = [];
         Food = [];
         Villages = [];
         Production = [];
         Spying = [];
+        Expeditions = [];
         Final = Initial.DeepCopy();
-        StaffRemaining = staffAvailable;
+        StaffRemaining = StaffAvailable;
     }
 
     public bool ConsumeGoods(string accountName, List<Asset> amount)
@@ -46,7 +50,7 @@ public class Accounting
     }
     public bool ConsumeStaff(int amount)
     {
-  if (StaffRemaining < 0) return false;
+        if (StaffRemaining < 0) return false;
         StaffRemaining -= amount;
         return true;
     }
@@ -73,7 +77,7 @@ public class Accounting
     {
         List<RowData> rows = [];
         if (HasActivity()) rows.Add(new RowData("Initial", CreateItems(Initial)));
-        if (HasContent(Trades)) rows.Add(new RowData("Traded", CreateItems(Trades)));
+        if (HasContent(Trading)) rows.Add(new RowData("Traded", CreateItems(Trading)));
         if (HasContent(Food)) rows.Add(new RowData("Food", CreateItems(Food)));
         if (HasContent(Villages)) rows.Add(new RowData("Villages", CreateItems(Villages)));
         if (HasContent(Production)) rows.Add(new RowData("Produced", CreateItems(Production)));
@@ -90,7 +94,7 @@ public class Accounting
         }
         bool HasActivity()
         {
-            if (HasContent(Trades)) return true;
+            if (HasContent(Trading)) return true;
             if (HasContent(Food)) return true;
             if (HasContent(Villages)) return true;
             if (HasContent(Production)) return true;

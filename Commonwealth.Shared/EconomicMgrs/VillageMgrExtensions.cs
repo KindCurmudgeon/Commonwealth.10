@@ -7,7 +7,7 @@ public partial class VillageMgr
     public void HandleVillageActivations(IAccounting source, AccountingService accountingService)
     {
         if (Order.Activate == 0) return;
-        List<Asset>? activationCost = accountingService.EconParms.FindVillageParm(Identity.Name)?.Activation;
+        List<Asset>? activationCost = accountingService.EconParms.FindVillageParm(VillageType)?.Activation;
         if (activationCost is not null)
         {
             (int alteredVillages, REASON reason) = accountingService.EconMath.Consume(Order.Activate, activationCost, 0, source, nameof(Accounting.Villages));
@@ -22,7 +22,7 @@ public partial class VillageMgr
     public void HandleVillageOperation(IAccounting source, AccountingService accountingService)
     {
         if (NetActive == 0) return;
-        List<Asset>? operationCost = accountingService.EconParms.FindVillageParm(Identity.Name)?.Operation;
+        List<Asset>? operationCost = accountingService.EconParms.FindVillageParm(VillageType)?.Operation;
         if (operationCost is not null)
         {
             (int alteredVillages, REASON reason) = accountingService.EconMath.Consume(NetActive, operationCost, 0, source, nameof(Accounting.Villages));
@@ -37,7 +37,7 @@ public partial class VillageMgr
     public void HandleVillageConstruction(IAccounting source, AccountingService accountingService)
     {
         if (Order.Build == 0) return;
-        List<Asset>? constructionCost = accountingService.EconParms.FindVillageParm(Identity.Name)?.Construction;
+        List<Asset>? constructionCost = accountingService.EconParms.FindVillageParm(VillageType)?.Construction;
         if (constructionCost is not null)
         {
             (int alteredVillages, REASON reason) = accountingService.EconMath.Consume(Order.Build, constructionCost, 0, source, nameof(Accounting.Villages));
@@ -52,11 +52,12 @@ public partial class VillageMgr
      public void HandleVillageProduction(IAccounting recipient, AccountingService accountingService)
     {
         if (Active <= 0) return;
-        Asset? production = accountingService.EconParms.FindVillageParm(Identity.Name)?.Production;
+        Asset? production = accountingService.EconParms.FindVillageParm(VillageType)?.Production;
         if (production is null) return;
         production = production.MultiplyBy(Active);
         recipient.AddGoods(nameof(Accounting.Production), new List<Asset>() { production });
     }
+ 
 
 
 

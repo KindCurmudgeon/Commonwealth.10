@@ -19,7 +19,7 @@ public static partial class OrdersEndpoints
         List<Nation> nations = await GameFactory.GatherNationsAsync(gameName, blobService);
         WorldSetup worldSetup = await WorldSetup.RetrieveAsync(gameName, blobService);
         WorldStatus worldStatus = await WorldStatus.RetrieveAsync(gameName, blobService);
-        List<DistrictStatus> ownedDistricts = worldStatus.GetOwnedDistricts(nationCode);
+        List<District> ownedDistricts = worldStatus.GetOwnedDistricts(nationCode);
 
         response.MgrPackage = MgrPackageFactory.Create(nation, worldSetup, worldStatus, nations);
         response.InfoPackage = InfoPackageFactory.Create(gameSetup, gameStatus, ownedDistricts, worldSetup, nations, nationCode, response.MgrPackage);

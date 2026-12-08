@@ -81,8 +81,8 @@ public partial class ExpeditionParms
 {
     public List<Asset> Claim { get; set; } = default!;
     public List<Asset> Maintain { get; set; } = default!;
-    public List<Asset> Support { get; set; } = default!;
-    public List<Asset> Return { get; set; } = default!;
+    public List<Asset> ProvisionalClaim { get; set; } = default!;
+    public List<Asset> Disband { get; set; } = default!;
 
 }
 public partial class MarketParms

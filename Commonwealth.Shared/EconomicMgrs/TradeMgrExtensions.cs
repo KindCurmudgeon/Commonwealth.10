@@ -10,7 +10,7 @@ public partial class TradeMgr
             DistrictMgr? districtMgr = accountingService.AllDistrictMgrs.Find(d => d.Name == source.Name);
             Order.Send = districtMgr?.GetDistrictNeed(accountingService) ?? [];
         }
-        (int tradeAltered, REASON reason) = accountingService.EconMath.Consume(1, Order.Send, 0, source, nameof(Accounting.Trades));
+        (int tradeAltered, REASON reason) = accountingService.EconMath.Consume(1, Order.Send, 0, source, nameof(Accounting.Trading));
         if (tradeAltered > 0)
         {
             Order.IsNullified = true;
@@ -27,7 +27,7 @@ public partial class TradeMgr
         {
             case TRADETYPE.NATION:
             case TRADETYPE.DISTRICT:
-                order.Receiver?.AddGoods(nameof(Accounting.Trades), order.Send);
+                order.Receiver?.AddGoods(nameof(Accounting.Trading), order.Send);
                 break;
             case TRADETYPE.MARKET:
                 if (order.Receive is null) break;

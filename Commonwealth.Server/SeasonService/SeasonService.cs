@@ -23,20 +23,9 @@ public partial class SeasonService
     Report WorldNews { get; set; } = default!;
     Report GameNews { get; set; } = default!;
 
-    // public SeasonService(GameSetup gameSetup, GameStatus gameStatus, WorldSetup worldSetup, WorldStatus worldStatus, List<Nation> nations)
-    // {
-    //     WorldSetup = worldSetup;
-    //     WorldStatus = worldStatus;
-    //     GameSetup = gameSetup;
-    //     GameStatus = gameStatus;
-    //     Nations = nations;
-    //     List<NationMgr> nationMgrs = NationMgrFactory.AssembleNationMgrs(nations);
-    //     List<DistrictMgr> districtMgrs = DistrictMgrFactory.AssembleDistrictMgrs(worldStatus.Districts, worldSetup, nations);
-    //     AccountingService = new AccountingService(nationMgrs, districtMgrs, new ServerEconMath(), gameSetup.EconParms);
-    // }
     public static SeasonService Create(GameSetup gameSetup, GameStatus gameStatus, WorldSetup worldSetup, WorldStatus worldStatus, List<Nation> nations)
     {
-        List<NationMgr> nationMgrs = AssembleNationMgrs();
+        List<NationMgr> nationMgrs = nations.Select(n=>n.CreateMgr()).ToList();
         List<DistrictMgr> districtMgrs = AssembleDistrictMgrs();
         return new SeasonService()
         {
@@ -51,25 +40,19 @@ public partial class SeasonService
             GameStatus = gameStatus,
             WorldSetup = worldSetup,
             WorldStatus = worldStatus,
+            Nations = nations,
+            WorldNews = new Report($"World News for {gameStatus.GameDate.ToString()}"),
+            GameNews = new Report($"Game Updates for {gameStatus.GameDate.ToString()}"),
         };
 
-        List<NationMgr> AssembleNationMgrs()
-        {
-            List<NationMgr> mgrs = [];
-            foreach (Nation nation in nations)
-            {
-                mgrs.Add(nation.CreateMgr());
-            }
-            return mgrs;
-        }
         List<DistrictMgr> AssembleDistrictMgrs()
         {
             List<DistrictMgr> districtMgrs = [];
-            foreach (DistrictStatus status in worldStatus.Districts)
+            foreach (District status in worldStatus.Districts)
             {
                 string districtName = status.Name;
                 DistrictSetup setup = worldSetup.GetDistrict(districtName);
-                DistrictMgr mgr = status.CreateMgr(setup, nations);
+                DistrictMgr mgr = status.CreateMgr(setup, worldStatus.Districts);
                 districtMgrs.Add(mgr);
             }
             return districtMgrs;
@@ -80,7 +63,8 @@ public partial class SeasonService
     public void ExecuteSeasonUpdate()
     {
         AccountingService.Execute();  // Also in Client
-        HandleExpeditionResults(); // ( ) Add to SeasonService
+        DetermineExpeditionResults(); // ( ) Add to SeasonService
+        HandleExpeditionResults();
         HandleImmigration();    // (X) Add to SeasonService
         UpdateWorldStatus();    // (X) Add to SeasonService
         UpdateGameStatus();     // (X) Add to SeasonService

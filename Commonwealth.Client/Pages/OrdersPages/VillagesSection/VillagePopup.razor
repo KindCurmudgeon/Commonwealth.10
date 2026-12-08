@@ -87,7 +87,7 @@
         _Completion = new TaskCompletionSource<bool>();
         VillageMgr = villageMgr;
         OrderCopy = villageMgr.Order.DeepCopy();
-        Title = $"Adjust {villageMgr.Identity.District}: {villageMgr.Identity.Name}";
+        Title = $"Adjust {villageMgr.District}: {villageMgr.VillageType}";
         UpdateImpact();
         IsVisible = true;
         StateHasChanged();
@@ -96,7 +96,7 @@
 
     private void UpdateImpact()
     {
-        VillageParm? villageParm = InfoPackage.EconParms.FindVillageParm(VillageMgr?.Identity.Name);
+        VillageParm? villageParm = InfoPackage.EconParms.FindVillageParm(VillageMgr?.VillageType);
         int netActive = VillageMgr!.NetActive;
         ActivationCosts = villageParm?.Activation?.MultiplyBy(OrderCopy?.Activate).AssetString() ?? "none";
         ConstructionCosts = villageParm?.Construction?.MultiplyBy(OrderCopy?.Build).AssetString() ?? "none";

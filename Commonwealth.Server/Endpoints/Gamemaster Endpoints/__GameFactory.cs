@@ -29,13 +29,18 @@ public static class GameFactory
         await worldSetup.SaveAsync(blobService);
         response.AddMessage($"Game '{gameName}' created!");
 
-        await LineupFactory.HandleAnyAddedNationsAsync(gameSetup, null, gameDTO.LineupDTOs, blobService, response, addCreator: true);
+        LineupService lineupService = new(gameSetup, gameDTO.LineupDTOs, null, blobService, response);
+        bool creatorFound = await lineupService.AddCreator(gameDTO.Creator);
+        if (creatorFound is false) throw new AppException(ExceptionType.Blob, BlobFailType.NotFound, gameDTO.Creator);
+        await lineupService.HandleAnyAdditionsAsync();
+        await lineupService.SaveModifiedPlayersAndNations();
     }
     public static async Task UpdateAsync(GameDefn gameDTO, GameSetup gameSetup, BlobService blobService, ResponseBase response)
     {
         bool hasChanges = await UpdateGameSetup(gameDTO, gameSetup, blobService);
         GameStatus? gameStatus = await GameStatus.TryRetrieveAsync(gameSetup.GameName, blobService);
-        await LineupFactory.UpdateLineup(gameSetup, gameStatus, gameDTO.LineupDTOs, blobService, response);
+        LineupService lineupService = new(gameSetup, gameDTO.LineupDTOs, gameStatus?.GameNews, blobService, response);
+        await lineupService.UpdateLineup(gameSetup, gameStatus, gameDTO.LineupDTOs, blobService, response);
         response.AddMessage($"Game '{gameSetup.GameName}' updated");
     }
     private static async Task<bool> UpdateGameSetup(GameDefn gameDTO, GameSetup gameSetup, BlobService blobService)
@@ -49,6 +54,7 @@ public static class GameFactory
                 result = true;
             }
         }
+
         if (result) await gameSetup.SaveAsync(blobService);
         return result;
     }

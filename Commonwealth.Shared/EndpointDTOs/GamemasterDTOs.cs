@@ -100,8 +100,7 @@ public class LineupDTO
         {
             case OrdersState.AwaitOrders: return "Awaiting Orders Submission";
             case OrdersState.OrdersSubmitted: return "Orders Submitted";
-            case OrdersState.Remove: return "Marked for Removal";
-            case OrdersState.Replaced: return "Marked for Replacement";
+            case OrdersState.Resigned: return "Resigned";
             default: return null;
         }
     }
@@ -109,9 +108,9 @@ public class LineupDTO
 
 public enum GameState
 {
-    None = 0, Created = 10, Activated = 100, Completed = 500, Archived = 600, Error=900, ToBeRemoved = -999
+    None = 0, Created = 10, Activated = 100, Completed = 500, Archived = 600, Error=900
 }
 public enum LineupState
 {
-    NotFound = 0, Added = 10, Invited = 30, Accepted = 40, Regrets = -10
+    NotFound = 0, Added = 10, Invited = 30, Accepted = 40, Regrets = -10, Replace = 50, Resign = -50
 }

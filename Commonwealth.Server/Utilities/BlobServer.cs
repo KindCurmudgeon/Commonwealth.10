@@ -79,6 +79,7 @@ public class BlobService
         }
         catch (Exception ex)
         {
+            string xxxx = ex.Message;
             throw new AppException(ExceptionType.Blob, BlobFailType.Unexpected, ex);
         }
         // void ValidateFileContents(IBlobObject? result)

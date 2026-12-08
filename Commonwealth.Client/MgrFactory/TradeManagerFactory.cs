@@ -4,11 +4,17 @@ public static class TradeMgrFactory
 {
      public static TradeMgr Create(TRADETYPE type)
      {
-          TradeOrder order = new TradeOrder()
+          return new TradeMgr()
           {
                Id = Guid.NewGuid(),
-               TradeType = type
+               HasChanged = true,
+               Order = new TradeOrder()
+               {
+                    TradeType = type,
+                    SendNeededGoods =false,
+                    IsStandingTrade = false,
+                    IsNullified = false
+               }
           };
-          return new TradeMgr(order, isNew: true) {};
      }
 }

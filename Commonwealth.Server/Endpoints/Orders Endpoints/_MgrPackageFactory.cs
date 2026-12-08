@@ -17,31 +17,14 @@ public static class MgrPackageFactory
 
           List<DistrictMgr> AssembleDistrictMgrs()
           {
-               List<DistrictStatus> districts = worldStatus.Districts.Where(d => d.Owner == nation.Identity.NationCode).ToList();
-               foreach (Village village in nation.Villages)
-               {
-                    AddIfNew(village.Identity.District);
-               }
-               foreach (Trade trade in nation.Trades)
-               {
-                    if (trade.Order.TradeType == TRADETYPE.DISTRICT) AddIfNew(trade.Order.Receiver?.Name);
-               }
+               List<District> districtsOwned = worldStatus.Districts.Where(d => d.Owner == nation.Identity.NationCode).ToList();
                List<DistrictMgr> districtMgrs = [];
-               foreach (DistrictStatus status in districts)
+               foreach (District status in districtsOwned)
                {
                     DistrictSetup setup = worldSetup.GetDistrict(status.Name);
-                    districtMgrs.Add(DistrictMgrFactory.Create(status, setup, nations));
+                    districtMgrs.Add(status.CreateMgr(setup, districtsOwned));
                }
                return districtMgrs;
-
-               void AddIfNew(string? districtName)
-               {
-                    DistrictStatus? existing = districts.Find(d => d.Name == districtName);
-                    if (existing is null)
-                    {
-                         districts.Add(worldStatus.GetDistrict(districtName));
-                    }
-               }
           }
      }
 }

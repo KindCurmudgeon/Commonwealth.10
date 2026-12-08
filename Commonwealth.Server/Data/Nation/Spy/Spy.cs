@@ -5,7 +5,7 @@ using Commonwealth.Shared.EconomicMgrs;
 
 namespace Commonwealth.Server.Data;
 
-public partial class Spy: ICreationFactory<Spy, SpyMgr>
+public partial class Spy
 {
     public Guid Id { get; set; }
     public int CodeName { get; set; }

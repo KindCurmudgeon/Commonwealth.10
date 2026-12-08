@@ -17,7 +17,7 @@ public partial class DistrictMgr
         accum.ConsumeWithoutLimits(FoodMetrics.AllocatedFoodConsumed);
         foreach (VillageMgr villageMgr in VillageMgrs)
         {
-            VillageParm? villageParm = accountingService.EconParms.FindVillageParm(villageMgr.Identity.Name);
+            VillageParm? villageParm = accountingService.EconParms.FindVillageParm(villageMgr.VillageType);
 
             accum.ConsumeWithoutLimits(villageParm?.Activation?.MultiplyBy(villageMgr.Order.Activate) ?? []);
             accum.ConsumeWithoutLimits(villageParm?.Operation?.MultiplyBy(villageMgr.NetActive) ?? []);

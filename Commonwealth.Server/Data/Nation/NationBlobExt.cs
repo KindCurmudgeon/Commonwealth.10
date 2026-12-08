@@ -45,6 +45,17 @@ public partial class Nation : IBlobObject
             throw;
         }
     }
+    public static async Task<Nation?> TryRetrieveAsync(NationIdentity identity, BlobService blobService)
+    {
+        try
+        {
+            return await blobService.RetrieveAsync<Nation>(BlobPath(identity));
+        }
+        catch 
+        {
+            return null;
+        }
+    }
     public static async Task RemoveAsync(NationIdentity identity, BlobService blobService)
     {
         await blobService.RemoveJsonAsync(BlobPath(identity));

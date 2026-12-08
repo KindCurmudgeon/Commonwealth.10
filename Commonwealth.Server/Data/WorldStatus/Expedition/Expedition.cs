@@ -6,7 +6,7 @@ using Microsoft.AspNetCore.Http.HttpResults;
 public partial class Expedition
 {
     public Guid Id {get;set;}
-    public string? District {get;set;}
+    public string? Host {get;set;}
     public int NameCode {get;set;}
     public required ExpeditionOrder Order {get;set;}
     [JsonConstructor] public Expedition(){}

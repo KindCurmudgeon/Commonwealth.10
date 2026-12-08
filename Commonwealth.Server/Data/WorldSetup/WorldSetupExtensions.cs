@@ -8,10 +8,10 @@ public partial class WorldSetup : IBlobObject
      {
           return Districts.First(d => d.Name == districtName);
      }
-     public List<string> GatherConnections(List<DistrictStatus> districts)
+     public List<string> GatherConnections(List<District> districts)
      {
           List<string> connections = [];
-          foreach (DistrictStatus status in districts)
+          foreach (District status in districts)
           {
                DistrictSetup setup = GetDistrict(status.Name);
                foreach (string connection in setup.Connections)

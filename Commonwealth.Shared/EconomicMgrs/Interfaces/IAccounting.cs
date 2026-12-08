@@ -4,7 +4,7 @@ namespace Commonwealth.Shared.EconomicMgrs;
 public interface IAccounting 
 {
     public List<Asset> Initial { get; }
-    public List<Asset> Trades { get; }
+    public List<Asset> Trading { get; }
     public List<Asset> Food { get; }
     public List<Asset> Villages { get; }
     public List<Asset> Production { get; }
@@ -14,5 +14,6 @@ public interface IAccounting
     public bool ConsumeGoods(string accountName, List<Asset> amount);
     public bool ConsumeStaff(int amount);
     public bool AddGoods(string account, List<Asset> goods);
-    public void Reset();
+    public void AccountingReset();
+    public void AccountingInit(List<Asset> initialGoods, int staffAvailable);   
 }

@@ -1,4 +1,5 @@
 using System.Reflection.Metadata.Ecma335;
+using System.Runtime.InteropServices;
 using Commonwealth.Server.Endpoints.ExceptionHandling;
 using Commonwealth.Server.Parameters;
 using Commonwealth.Server.Utilities;
@@ -10,10 +11,12 @@ namespace Commonwealth.Server.Data;
 
 public partial class Nation : IBlobObject
 {
-    public void Activate(InitParms initParms)
+    public void Activate(int population,InitParms initParms)
     {
         GoodsAvailable = GoodStat.GetRandomGoodStat(initParms.InitialNationGoods);
+        Population = population;
         OrdersState = OrdersState.AwaitOrders;
+   //     Expeditions.Add(Expedition.CreateHomeExpedition(HomeDistrict ?? "Error"));
         // DistrictSetup? home = gameSetup.FindDistrictSetup(HomeDistrict);
         // Population = home?.Population ?? 0;
         // NationReport = new($"Report for {Naming.FormalNation} - {game.GameDate}");
@@ -70,113 +73,43 @@ public partial class Nation : IBlobObject
         Trades.RemoveAll(t => t.Order.IsStandingTrade == false);
     }
 
-    public void SeasonUpdateExpeditions(List<ExpeditionMgr> expeditionMgrs)
-    {
-        foreach (ExpeditionMgr expeditionMgr in expeditionMgrs)
-        {
-            Expedition? expedition = Expeditions.Find(e => e.Order.Id == expeditionMgr.Order.Id);
-            expedition?.SeasonUpdate(expeditionMgr);
-        }
-    }
-    public void SeasonUpdateVillages(List<VillageMgr> myVillageMgrs)
-    {
-        foreach (VillageMgr villageMgr in myVillageMgrs)
-        {
-            Village? village = Villages.Find(v => v.Identity.District == villageMgr.Identity.District && v.Identity.Name == villageMgr.Identity.Name);
-            village?.SeasonUpdate(villageMgr);
-        }
-    }
-
     public void ConfirmPlayerAllowed(PlayerProfile profile)
     {
         if (profile.UserName == PlayerName) return;
         if (profile.AuthorityLevel >= RoleLevel.Admin) return;
         throw new AppException(ExceptionType.Auth, AuthFailType.UserNotAuthorized, profile.UserName);
     }
+    public static Nation Create(string gameName, int nationCode, string playerName)
+    {
+        return new Nation()
+        {
+            Id = Guid.NewGuid(),
+            Identity = new NationIdentity(gameName, nationCode),
+            PlayerName = playerName,
+            SeasonCount = -1,
+            Naming = new NationNaming() { NationCode = nationCode },
+            LineupState = LineupState.Invited,
+            OrdersState = OrdersState.None
+        };
+    }
 
     public NationMgr CreateMgr()
     {
-        return new NationMgr()
+        NationMgr mgr = new NationMgr()
         {
+            Id = Id,
             Identity = Identity,
             Naming = Naming,
             OrdersState = OrdersState,
             SeasonCount = SeasonCount,
             Population = Population,
             LastSeasonReport = NationReport,
-            SpyMgrs = AssembleSpyMgrs(),
-            TradeMgrs = AssembleTradeMgrs(),
-            ExpeditionMgrs = AssembleExpeditionMgrs(),
+            SpyMgrs = Spies.Select(s => s.CreateMgr()).ToList(),
+            TradeMgrs = Trades.Select(s => s.CreateMgr()).ToList(),
         };
-
-        List<SpyMgr> AssembleSpyMgrs()
-        {
-            List<SpyMgr> mgrs = [];
-            foreach (Spy spy in Spies)
-            {
-                mgrs.Add(spy.CreateMgr());
-            }
-            return mgrs;
-        }
-        List<TradeMgr> AssembleTradeMgrs()
-        {
-            List<TradeMgr> mgrs = [];
-            foreach (Trade trade in Trades ?? [])
-            {
-                mgrs.Add(trade.CreateMgr());
-            }
-            return mgrs;
-        }
-        List<ExpeditionMgr> AssembleExpeditionMgrs()
-        {
-            List<ExpeditionMgr> mgrs = [];
-            foreach (Expedition expedition in Expeditions)
-            {
-                mgrs.Add(expedition.CreateMgr(Identity.NationCode));
-            }
-            return mgrs;
-        }
+        mgr.AccountingInit(GoodsAvailable, Population);
+        return mgr;
     }
-    // public List<Asset> FoodGoodsProratedPerVillage(int foodPerVillage, List<string> foodTypes)
-    // {
-    //     int foodAvail = NetFoodAvailable(foodTypes);
-    //     List<Asset> goodsNeeded = [];
-    //     int netGoodsPerVillage = 0;
-    //     foreach (Asset good in GoodsAvailable ?? [])
-    //     {
-    //         if (foodTypes.Contains(good.Name) is false) continue;
-    //         double ratio = (double)good.Amount / foodAvail;
-    //         int goodPerVillage = (int)Math.Floor(ratio * foodPerVillage);
-    //         goodsNeeded.Add(new Asset(good.Name, goodPerVillage));
-    //         netGoodsPerVillage += goodPerVillage;
-    //     }
-    //     int shortfall = foodPerVillage - netGoodsPerVillage;
-    //     int n = 0;
-    //     while (shortfall > 0)
-    //     {
-    //         if (n >= goodsNeeded.Count) n = 0;
-    //         goodsNeeded[n++].Amount += 1;
-    //         shortfall--;
-    //     }
-    //     return goodsNeeded;
-    // }
-
-    // public int NetFoodAvailable(List<string> foodTypes)
-    // {
-    //     int netFood = 0;
-    //     foreach (Asset asset in GoodsAvailable ?? [])
-    //     {
-    //         if (foodTypes.Contains(asset.Name) is false) continue;
-    //         netFood += asset.Amount;
-    //     }
-    //     return netFood;
-    // }
-    // public bool UpdateHome(string newHome)
-    // {
-    //     if (newHome is null) return false;
-    //     HomeDistrict = newHome;
-    //     return true;
-    // }
     public bool UpdateNaming(NationNaming? newNaming)
     {
         if (newNaming is null) return false;

@@ -9,6 +9,7 @@ namespace Commonwealth.Shared.EconomicMgrs;
 
 public partial class NationMgr : Accounting, IAccountingManager
 {
+    public Guid Id {get;set;}
     public required NationIdentity Identity { get; init; }
     public string? Name {get => Naming?.Name;}
     public NationNaming? Naming { get; set; }
@@ -20,10 +21,8 @@ public partial class NationMgr : Accounting, IAccountingManager
     public Report? LastSeasonReport { get; set; }
     public List<TradeMgr> TradeMgrs { get; set; } = [];
     public List<SpyMgr> SpyMgrs { get; set; } = [];
-    public List<ExpeditionMgr> ExpeditionMgrs {get;set;} = [];
+ //   public List<ExpeditionMgr> ExpeditionMgrs {get;set;} = [];
     [JsonConstructor] public NationMgr() { }
-    public void Reset() { ResetEconActivity(Population); }
-
     public Report CreateReport(string? subTitle, List<DistrictMgr> ownedDistrictMgrs, List<string> goodNames)
     {
         Report report = new Report($"{Naming?.FormalNation} - Goods {subTitle}");

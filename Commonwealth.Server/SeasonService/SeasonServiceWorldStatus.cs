@@ -9,8 +9,8 @@ public partial class SeasonService
     {
         foreach (DistrictMgr districtMgr in AccountingService.AllDistrictMgrs)
         {
-            DistrictStatus? districtStatus = WorldStatus.Districts.Find(d => d.Name == districtMgr.Name);
-            districtStatus?.SeasonUpdate(districtMgr, WorldNews, AccountingService.AllNationMgrs, Nations.AssembleNationNamings(), AccountingService.EconParms);
+            District? districtStatus = WorldStatus.Districts.Find(d => d.Name == districtMgr.Name);
+            districtStatus?.SeasonUpdate(districtMgr, WorldNews, AccountingService.EconParms);
         }
     }
 }

@@ -4,25 +4,37 @@
 @if (IsVisible)
 {
     <ModalBase Title="Expedition" OnClose="Close" Submit="OnSubmit" Size="">
-        <SelectFromStrings Options="@Districts" @bind-Selection="@OrderCopy.District" PlaceHolder="Select District"/>
+        @if (isNew)
+        {
+            <SelectFromStrings Options="@DistrictNames" Selection="Expedition.District" SelectionChanged="OnHostChanged"
+                               PlaceHolder="Select Host District" />
+        }
+        else
+        {
+            <div>@($"Host District: {ExpeditionMgr.Host}")</div>
+        }
+        <div class="mb-3">
+            <label class="form-label d-block">Choose an Action:</label>
+            <InputRadioGroup @bind-Value="OrderCopy.ExpeditionAction" Name="editorActions">
+                <div class="btn-group" role="group">
+                    @foreach (ExpeditionAction action in Enum.GetValues<ExpeditionAction>())
+                    {
+                        var id = $"action_{action}";
+                        var disabled = IsActionDisabled(action);
 
- <div class="form-check">
-    <input class="form-check-input" type="radio" name="ExpeditionActionGroup" id="radioClaim"
-           checked="@(OrderCopy.ExpeditionAction == ExpeditionAction.CLAIM)"
-           @onchange="@(() => OrderCopy.ExpeditionAction = ExpeditionAction.CLAIM)" />
-    <label class="form-check-label" for="radioClaim">
-        Claim
-    </label>
-</div>
+                        <InputRadio Value="action" class="btn-check" id="@id" disabled="@disabled" />
+                        <label class="btn btn-outline-primary @(disabled ? "disabled opacity-50" : "")" for="@id">
+                            @GetActionLabel(action)
+                        </label>
+                    }
+                </div>
+            </InputRadioGroup>
+        </div>
+        @if (NeedsTarget())
+        {
+            <SelectFromStrings Options="@Targets" Selection="OrderCopy.Target" PlaceHolder="Select Target" SelectionChanged="OnTargetChanged" />
 
-<div class="form-check">
-    <input class="form-check-input" type="radio" name="ExpeditionActionGroup" id="radioMaintain"
-           checked="@(OrderCopy.ExpeditionAction == ExpeditionAction.MAINTAIN)"
-           @onchange="@(() => OrderCopy.ExpeditionAction = ExpeditionAction.MAINTAIN)" />
-    <label class="form-check-label" for="radioMaintain">
-        Maintain
-    </label>
-</div>
+        }
 
     </ModalBase>
 }
@@ -31,27 +43,66 @@
 @code
 {
     [Parameter, EditorRequired] public InfoPackage InfoPackage { get; set; }
+    [Parameter, EditorRequired] public MgrPackage MgrPackage { get; set; }
     TaskCompletionSource<bool>? _Completion { get; set; }
     bool IsVisible { get; set; }
-    ExpeditionMgr ExpeditionMgr {get;set;} = default!;
+    bool isNew;
+    ExpeditionMgr ExpeditionMgr { get; set; } = default!;
     ExpeditionOrder OrderCopy { get; set; } = default!;
-    List<string> Districts { get; set; } = default!;
-    
+    List<DistrictMgr> DistrictMgrs { get; set; } = default!;
+    List<string> DistrictNames { get; set; } = default!;
+    List<string>? Targets {get;set;}
+
 
     public Task<bool> Show(ExpeditionMgr expeditionMgr, List<string> districts)
     {
         _Completion = new TaskCompletionSource<bool>();
+        isNew = expeditionMgr.Order.ExpeditionAction == ExpeditionAction.NONE;
         ExpeditionMgr = expeditionMgr;
         OrderCopy = expeditionMgr.Order.DeepCopy();
-        Districts = districts;
+        DistrictMgrs = MgrPackage.DistrictMgrs;
+        DistrictNames = DistrictMgrs.Select(d => d.Name).ToList();
         IsVisible = true;
         StateHasChanged();
         return _Completion.Task;
     }
+    bool IsActionDisabled(ExpeditionAction action)
+    {
+        if (isNew)
+        {
+            if (action == ExpeditionAction.DISBAND) return true;
+        }
+        return false;
+    }
+    bool NeedsTarget()
+    {
+        if (OrderCopy.ExpeditionAction is ExpeditionAction.CLAIM or ExpeditionAction.SUPPORT) return true;
+        return false;
+    }
+    async Task OnTargetChanged(string target)
+    {
+        OrderCopy.Target = target;
+    }
+
+    string GetActionLabel(ExpeditionAction action)
+    {
+        return action switch
+        {
+            ExpeditionAction.CLAIM => "Claim",
+            ExpeditionAction.SUPPORT => "Provisional Claim",
+            ExpeditionAction.MAINTAIN => "Maintain",
+            ExpeditionAction.DISBAND => "Disband",
+            _ => "Error"
+        };
+    }
+    async Task OnHostChanged(string host)
+    {
+        DistrictMgr? districtMgr = MgrPackage.DistrictMgrs.Find(dm=>dm.Name == host);
+        Targets = districtMgr?.Targets;
+    }
     void OnSubmit()
     {
-Console.WriteLine($"OnSubmit: {OrderCopy.District}"); 
-        ExpeditionMgr.ChangeOrder(OrderCopy);     
+        ExpeditionMgr.ChangeOrder(OrderCopy);
         IsVisible = false;
         StateHasChanged();
         _Completion?.SetResult(true);

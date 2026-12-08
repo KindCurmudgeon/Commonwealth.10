@@ -69,6 +69,6 @@ public class Commodity
 }
 
 
-public enum OrdersState { None = 0, AwaitOrders = 10, OrdersSubmitted = 20, Replaced = 90, Remove = 99 }
+public enum OrdersState { None = 0, AwaitOrders = 10, OrdersSubmitted = 20, Resigned = 99, Remove = -99}
 
 public enum OrdersRequestType { NONE = 0, GET = 10, UPDATE = 20 }

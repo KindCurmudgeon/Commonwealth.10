@@ -20,10 +20,7 @@
     async Task OnSelection(ChangeEventArgs e)
     {
         Selection = e.Value?.ToString();
-        Console.WriteLine(@$"Selection: {Selection}");
+     //   Console.WriteLine(@$"Selection: {Selection}");
         await SelectionChanged.InvokeAsync(Selection);
     }
-
-
-
 }

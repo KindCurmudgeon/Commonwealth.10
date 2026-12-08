@@ -12,20 +12,6 @@
             <span>@DistrictMgr.Population</span>
         </div>
         <div>@EmploymentString</div>
-@*         @if (ForeignVillagesHere is null || ForeignVillagesHere?.Count == 0)
-        {
-            <div>No Foreign Villages</div>
-        }
-        else
-        {
-            foreach (VillageMgr village in ForeignVillagesHere ?? [])
-            {
-
-                string? nationName = InfoPackage.NationNamings?.NameOf(village.Identity.Owner);
-                <div>$"{@nationName}: {@village.Identity.Name.Pluralize(@village.Count)}"</div>
-            }
-        } *@
-
     </ModalBase>
 }
 @code {

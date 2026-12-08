@@ -44,7 +44,7 @@ public static class DTOFactory
                 NationName = nation.Naming?.Name,
                 HomeDistrict = nation.HomeDistrict,
                 LineupState = nation.LineupState,
-                OrdersState = nation.OrdersState
+               OrdersState = nation.OrdersState
             };
         }
     }

@@ -5,7 +5,7 @@ namespace Commonwealth.Shared.EconomicMgrs;
 
 public partial class TradeMgr : IOrderMgr<TradeOrder>
 {
-    public Guid Id { get => Order.Id; }
+    public Guid Id { get; set;}
     public bool HasChanged { get; set; } = false;
     public required TradeOrder Order { get; set; }
     public List<string> Adjustments { get; set; } = [];
@@ -70,7 +70,7 @@ public class TradeOrder
 {
     public Guid Id { get; set; }
     public TRADETYPE TradeType { get; set; }
-    public int SendingNationCode { get; set; }
+   // public int SendingNationCode { get; set; }
     public IAccountingManager? Receiver {get;set;} 
   //  public int? ReceiverNationCode { get; set; }
   //  public string? ReceiverNationName { get; set; }
@@ -88,7 +88,7 @@ public class TradeOrder
         return new TradeOrder()
         {
             Id = Id,
-            SendingNationCode = SendingNationCode,
+ //           SendingNationCode = SendingNationCode,
             TradeType = TradeType,
             Receiver = Receiver,
             // ReceiverNationCode = ReceiverNationCode,

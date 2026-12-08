@@ -17,8 +17,6 @@ public partial class GameStatus
             Id = gameSetup.Id,
             GameName = gameSetup.GameName,
             GameDate = new GameDate(Util.GetRandomInclusive(initParms.InitialYearsStat ?? new Stat(600, 1300))),
-            WorldNews = new Report("World News - Last Season"),
-            GameNews = new Report("Game News - Last Season")
         };
         //  CreateDistrictStatuses();
         // CreateWorldNews();
@@ -337,15 +335,14 @@ public partial class GameStatus
 
         void WorldReports()
         {
-            WorldNews = new Report($"World News - Last Season");
-            WorldNews.AddTextEntry(AddFoodStatusNews(FoodStatus.FAMINE));
-            WorldNews.AddTextEntry(AddFoodStatusNews(FoodStatus.RATIONING));
-            WorldNews.AddTitledList("Other News", worldNewsItems);
+            WorldNews?.AddTextEntry(AddFoodStatusNews(FoodStatus.FAMINE));
+            WorldNews?.AddTextEntry(AddFoodStatusNews(FoodStatus.RATIONING));
+            WorldNews?.AddTitledList("Other News", worldNewsItems);
 
             string? AddFoodStatusNews(FoodStatus foodStatus)
             {
                 List<string> districts = [];
-                foreach (DistrictStatus status in worldStatus.Districts)
+                foreach (District status in worldStatus.Districts)
                 {
                     if (status.FoodMetrics?.FoodStatus == foodStatus)
                     {
@@ -358,7 +355,6 @@ public partial class GameStatus
         }
         void GameReports()
         {
-            GameNews = new Report($"Game News");
             GameNews?.AddTextEntry($"Orders Due: {OrdersDueDate:yyyy.MM.dd HH:mm} GMT");
         }
     }
@@ -369,7 +365,7 @@ public static class GameStatusExtensions
     // {
     //     return source.Where(d => d.Owner == nationCode).ToList();
     // }
-    public static DistrictStatus? FindDistrictStatus(this List<DistrictStatus> source, string? name)
+    public static District? FindDistrictStatus(this List<District> source, string? name)
     {
         if (name is null) return null;
         return source.Find(d => d.Name == name);

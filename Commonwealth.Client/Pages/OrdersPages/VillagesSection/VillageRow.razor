@@ -9,35 +9,31 @@
 
 @if (IsVisible)
 {
-    <tr class="@RowClass">
+    <tr class="tablevillage-row">
         <th scope="row">
             <div>
                 <span class="clicktext" @onclick="OnDistrictLeftClick" @oncontextmenu:preventDefault="true"
                     @oncontextmenu="OnDistrictRightClick">@DistrictMgr.Name</span>
-                @if (DistrictMgr.ForeignVillageCount > 0)
-                {
-                    <span class="ms-1">$"({DistrictMgr.ForeignVillageCount} F)"</span>
-                }
-@*                 @if (DistrictMgr.Owner != NationMgr.NationCode)
-                {
-                    <span class="ms-1 text-danger clicktext" @onclick="RemoveExpansion">&#x274C</span>
-                } *@
             </div>
         </th>
-        @foreach (string villageName in InfoPackage?.VillageNames ?? [])
+        @foreach (string villageType in InfoPackage?.VillageNames ?? [])
         {
-
-            CellData cell = GetCellData(villageName);
-            if (cell.Click is true)
+            bool canBuildHere = DistrictMgr?.AllowedVillages?.Contains(villageType) ?? false;
+            @if (canBuildHere is false)
             {
-                <td class="text-center cellclick" @onclick="(() => VillagePopupWrapper(villageName))">
-                    <div>@cell.Contents</div>
-                    <div>@cell.Activity</div>
-                </td>
+                <td class="text-center">-</td>
             }
-            else
+            @if (canBuildHere is true)
             {
-                <td class="text-center">@cell.Contents</td>
+                VillageMgr? villageMgr = DistrictMgr?.VillageMgrs.Find(vm=>vm.VillageType == villageType);
+                if (villageMgr is null)
+                {
+                    <td class="text-center cellclick" @onclick="(()=>SelectNewVillage(villageType))">+</td>
+                }
+                if (villageMgr is not null)
+                {
+                    <td class="text=center cellclick" @onclick="(()=>VillageSelectedWrapper(villageMgr))">@(()=>GetCellContents(villageMgr))</td>
+                }
             }
         }
     </tr>
@@ -49,90 +45,52 @@
     [Parameter, EditorRequired] public InfoPackage InfoPackage { get; set; } = default!;
     [Parameter, EditorRequired] public MgrPackage MgrPackage { get; set; } = default!;
     [Parameter, EditorRequired] public DistrictMgr DistrictMgr { get; set; } = default!;
-    [Parameter, EditorRequired] public required List<VillageMgr> VillagesHere { get; set; }
-    [Parameter, EditorRequired] public required Func<string,string,Task> OnVillageSelected { get; set; }
+    [Parameter, EditorRequired] public EventCallback<(DistrictMgr,VillageMgr?)> OnVillageSelected {get;set;}
     [Parameter] public Action<DistrictMgr>? DistrictLeftClick { get; set; }
     [Parameter] public Action<DistrictMgr>? DistrictRightClick { get; set; }
-    [Parameter] public Action<DistrictMgr>? RemoveExpansionDistrict { get; set; }
     [Parameter] public string? RowClass { get; set; }
 
     private string? YearsOfFood;
 
-  //  private NationMgr NationMgr { get; set; } = default!;
-  
+    //  private NationMgr NationMgr { get; set; } = default!;
+
 
     protected override void OnParametersSet()
     {
-     //   NationMgr = InfoPackage.EconomicsUpdater.NationMgr;
-        if (RowClass is null)  RowClass = 
-            (DistrictMgr.Owner == MgrPackage.NationMgr.NationCode) ? "tablevillage-owned" :  "tablevillage-foreign";
+        //   NationMgr = InfoPackage.EconomicsUpdater.NationMgr;
         YearsOfFood = DistrictMgr.FoodMetrics?.SeasonsOfFood.ToString("F1");
         IsVisible = true;
     }
 
-
-    private record CellData(string? Contents, string? Activity = null, bool Click = false);
-
-    private CellData GetCellData(string colName)
+    private (string, string?) GetCellContents(VillageMgr villageMgr)
     {
-        VillageMgr? vMgr = VillagesHere?.Find(o => o.Identity.Name == colName);
-        if (vMgr is null) return GetNoVillageCellData();
-Console.WriteLine($"GetCellData: Found Village {colName}: Build: {vMgr.Order.Build}");
-        return GetVillageCellData(vMgr);
+        VillageOrder orders = villageMgr.Order;
+        string contents = (villageMgr!.Count == villageMgr.Active) ? 
+                villageMgr.Count.ToString() :  $"{villageMgr.Active}/{villageMgr.Count}";        
+        return (contents, Activity());
 
-        CellData GetNoVillageCellData()
+        string? Activity()
         {
+            if (orders.Build > 0) return $"\u21D2{villageMgr.Count + orders.Build}";
+            if (orders.Activate > 0)
             {
-                bool? canBuildHere = DistrictMgr?.AllowedVillages?.Contains(colName);
-                if (canBuildHere == true) return new CellData("+", null, true);
-                if (canBuildHere is null) return new CellData("?", null, true);
-                return new CellData("", null, false);
+                if (villageMgr.Active + orders.Activate == villageMgr.Count) return $"\u21D2{villageMgr.Count}";
+                return $"\u21D2{villageMgr.Active + orders.Activate}/{villageMgr.Count}";
             }
-        }
-        CellData GetVillageCellData(VillageMgr villageMgr)
-        {
-            VillageOrder orders = villageMgr.Order;
-            string contents = "";
-            string? activity = Activity();
-            if (villageMgr.Count == 0)
-            {
-                contents = (activity is null) ? "-" : "";
-            }
-            else
-            {
-                contents = (villageMgr!.Count == villageMgr.Active) ? villageMgr.Count.ToString() :
-                $"{villageMgr.Active}/{villageMgr.Count}";
-            }
-            return new CellData(contents, Activity(), true);
-
-            string? Activity()
-            {
-                if (orders.Build > 0) return $"\u21D2{villageMgr.Count + orders.Build}";
-                if (orders.Activate > 0)
-                {
-                    if (villageMgr.Active + orders.Activate == villageMgr.Count) return $"\u21D2{villageMgr.Count}";
-                    return $"\u21D2{villageMgr.Active + orders.Activate}/{villageMgr.Count}";
-                }
-                if (orders.Deactivate > 0) return $"\u21D2{villageMgr.Active - orders.Deactivate}/{villageMgr.Count}";
-                return null;
-            }
+            if (orders.Deactivate > 0) return $"\u21D2{villageMgr.Active - orders.Deactivate}/{villageMgr.Count}";
+            return null;
         }
     }
 
-    private void VillagePopupWrapper(string villageName)
+    private async Task SelectNewVillage(string villageType)
     {
-        @* VillageMgr? result = VillagesHere?.Find(v => v.Identity.Name == villageName);
-        if (result is null)
-        {
-            VillageIdentity identity = new VillageIdentity(DistrictMgr.Name, villageName, MgrPackage.NationMgr.NationCode);
-            result = new VillageMgr(new VillageOrder(identity)) { HasChanged = true };
-            result.Order.Build = 1;
-        } *@
-        OnVillageSelected.Invoke(DistrictMgr.Name, villageName);
+        VillageMgr villageMgr = VillageMgrFactory.Create(DistrictMgr.Name, villageType);
+        villageMgr.Order.Build = 1;
+        await VillageSelectedWrapper(villageMgr);
     }
-    private void RemoveExpansion()
+    private async Task VillageSelectedWrapper(VillageMgr villageMgr)
     {
-        RemoveExpansionDistrict?.Invoke(DistrictMgr);
+        await OnVillageSelected.InvokeAsync((DistrictMgr, villageMgr));
     }
     private void OnDistrictLeftClick()
     {

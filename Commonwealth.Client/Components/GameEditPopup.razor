@@ -30,12 +30,12 @@
                     @if (IsEditDisabled == false)
                     {
                         <span class="ms-3">[</span>
-                        <span class="clicktext text-danger" @onclick="(() => RemovePlayer(dto))">Remove</span>
+                        <span class="clicktext text-danger" @onclick="(() => RemoveNation(dto))">Remove</span>
                         <span>]</span>
                         @if (GameDefn.GameState == GameState.Activated)
                         {
                             <span class="ms-2">[</span>
-                            <span class="clicktext text-primary ms-1" @onclick="(() => ReassignClick(dto))">Reassign</span>
+                            <span class="clicktext text-primary ms-1" @onclick="(() => ReassignNation(dto))">Reassign</span>
                             <span>]</span>
                         }
                     }
@@ -47,7 +47,7 @@
             <span>
                 <input type="text" @bind-value="NewPlayerName" />
             </span>
-            <span class="clicktext ms-3" onclick="@AddPlayer">Add Player Nation</span>
+            <span class="clicktext ms-3" onclick="@AddNation">Add Player Nation</span>
         }
 
         <hr style="height:4px;color:black; opacity:100">
@@ -82,14 +82,14 @@
         StateHasChanged();
         return _Completion.Task;
     }
-    void AddPlayer()
+    void AddNation()
     {
         if (String.IsNullOrEmpty(NewPlayerName)) return;
         LineupDTO dto = LineupDTOFactory.Create(NewPlayerName);
         NewPlayerName = null;
         LineupDTOs!.Add(dto);
     }
-    void RemovePlayer(LineupDTO dto)
+    void RemoveNation(LineupDTO dto)
     {
         if (dto.LineupState == LineupState.Added)
         {
@@ -97,16 +97,16 @@
         }
         else
         {
-            dto.OrdersState = OrdersState.Remove;
+            dto.LineupState = LineupState.Resign;
         }
     }
-    async Task ReassignClick(LineupDTO dto)
+    async Task ReassignNation(LineupDTO lineupDTO)
     {
         if (String.IsNullOrEmpty(NewPlayerName)) return;
-        if (dto.PlayerName.Equals(NewPlayerName, StringComparison.OrdinalIgnoreCase)) return;
-        dto.OrdersState = OrdersState.Replaced;
-        dto.NewPlayer = NewPlayerName;
+        if (lineupDTO.PlayerName.Equals(NewPlayerName, StringComparison.OrdinalIgnoreCase)) return;
+        lineupDTO.NewPlayer = NewPlayerName;
         NewPlayerName = null;
+        lineupDTO.LineupState = LineupState.Replace;
     }
     
     async Task HandleSubmit()

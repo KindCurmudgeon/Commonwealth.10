@@ -2,16 +2,28 @@ using Commonwealth.Shared.EconomicMgrs;
 
 public partial class Expedition
 {
-    public Expedition Create(ExpeditionMgr expeditionMgr)
+    public static Expedition Create(ExpeditionMgr expeditionMgr)
     {
         return new Expedition()
         {
             Id = expeditionMgr.Id,
-            District = expeditionMgr.District,
+            Host = expeditionMgr.Host,
             NameCode = expeditionMgr.NameCode,
             Order = expeditionMgr.Order
         };
-
+    }
+    public static Expedition CreateHomeExpedition(string homeDistrict)
+    {
+        return new Expedition()
+        {
+            Id = Guid.NewGuid(),
+            Host = homeDistrict,
+            NameCode = 0,
+            Order = new ExpeditionOrder()
+            {
+                ExpeditionAction = ExpeditionAction.MAINTAIN,
+            }
+        };
     }
     public ExpeditionMgr CreateMgr(int nationCode)
     {
@@ -20,7 +32,7 @@ public partial class Expedition
             Id = Id,
             Order = Order,
             HasChanged = false,
-            District = District,
+            Host = Host,
             OwnerId = nationCode,
             NameCode = NameCode,
         };
@@ -35,7 +47,7 @@ public partial class Expedition
                 break;
             case ExpeditionAction.SUPPORT:
                 break;
-            case ExpeditionAction.RETURN:
+            case ExpeditionAction.DISBAND:
                 break;
         }
     }

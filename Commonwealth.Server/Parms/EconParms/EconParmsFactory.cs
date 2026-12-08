@@ -152,9 +152,9 @@ public static class Defaults
     public static ExpeditionParms ExpedtionParms = new()
     {
         Claim = [new Asset("Gems", 50)],
-        Support =   [new Asset("Gems", 50)],
+        ProvisionalClaim =   [new Asset("Gems", 50)],
         Maintain = [ new Asset("Gems", 20)],
-        Return = [new Asset("Gems",10)]
+        Disband = [new Asset("Gems",10)]
     };
     public static decimal TaxRate = 0.2M;
     public static double ActivationCostFactor = 0.5;

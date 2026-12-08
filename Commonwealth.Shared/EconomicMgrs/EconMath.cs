@@ -1,4 +1,5 @@
 using Commonwealth.Shared.Common;
+using Commonwealth.Shared.Utilities;
 
 namespace Commonwealth.Shared.EconomicMgrs;
 
@@ -129,7 +130,7 @@ public class EconMath
           assets.ConsumeWithoutLimits(districtMgr.FoodMetrics.AllocatedFoodConsumed);
           foreach (VillageMgr villageMgr in myVillagesHere)
           {
-               VillageParm? villageParm = EconParms.VillageParms.Find(p => p.Name == villageMgr.Identity.Name);
+               VillageParm? villageParm = EconParms.VillageParms.Find(p => p.Name == villageMgr.VillageType);
 
                assets.ConsumeWithoutLimits(villageParm?.Activation?.MultiplyBy(villageMgr.Order.Activate) ?? []);
                assets.ConsumeWithoutLimits(villageParm?.Operation?.MultiplyBy(villageMgr.NetActive) ?? []);
